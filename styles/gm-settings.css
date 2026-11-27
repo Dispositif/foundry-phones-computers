@@ -165,6 +165,11 @@
 .spt-phone-form .spt-tag-comp:has(input:checked), .spt-phone-form .spt-tag-signal:has(input:checked) { border-color: #d2402f; background: rgba(210, 64, 47, 0.2); }
 /* Option icons (secure, satellite) in the text colour. */
 body :is(#spt-phone-panel, .spt-dialog) .spt-phone-form .spt-secure-check i { color: inherit; }
+/* GM window for a PC's call to an NPC: the caller's portrait above the ringing icon. */
+.spt-gm-ring .spt-ring-face { display: block; width: 72px; height: 72px; margin: 0 auto 6px; object-fit: cover; border-radius: 50%; border: 2px solid var(--spt-line, rgba(255,255,255,0.2)); }
+/* GM window for a PC's call to an NPC: Answer (and Answer secure) green, the refusals red. */
+body :is(#spt-phone-panel, .spt-dialog).spt-gm-ring .form-footer button:is([data-action="answer"], [data-action="answerSecure"]) { background: rgba(46, 158, 79, 0.28); border-color: #2e9e4f; }
+body :is(#spt-phone-panel, .spt-dialog).spt-gm-ring .form-footer button:is([data-action="noanswer"], [data-action="unreachable"], [data-action="unassigned"]) { background: rgba(210, 64, 47, 0.28); border-color: #d2402f; }
 /* Edit device and Give windows (.spt-okcancel): OK light green, Cancel red. */
 body :is(#spt-phone-panel, .spt-dialog).spt-okcancel .form-footer button[data-action="ok"] { background: rgba(46, 158, 79, 0.28); border-color: #2e9e4f; }
 body :is(#spt-phone-panel, .spt-dialog).spt-okcancel .form-footer button[data-action="cancel"] { background: rgba(210, 64, 47, 0.28); border-color: #d2402f; }

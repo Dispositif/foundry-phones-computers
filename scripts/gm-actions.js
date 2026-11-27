@@ -177,11 +177,13 @@ export async function onPlayerCall({ fromItemUuid, to, callId, userId }) {
     // Hung up by the agent: finishOrigin was skipped, so the history gets the entry here (other outcomes are already logged).
     else if (result === "cancelled") addLog(from, { kind: "call", call: callId, dir: "out", with: key, result: "cancelled" });
   };
+  // The calling PC's portrait: the character carrying the device, else the player's character (shared device).
+  const face = (from.parent instanceof Actor ? from.parent : game.users.get(userId)?.character)?.img ?? null;
   const dialog = new RingDialog({
     window: { title: emptyRooms ? t("Gm.EmptyLandlineCall") : t("Gm.AgentCalling"), icon: emptyRooms ? "fas fa-phone" : "fas fa-mobile-screen" },
-    classes: ["spt-phone-ring-dialog"],
+    classes: ["spt-dialog", "spt-phone-ring-dialog", "spt-gm-ring"],
     position: { width: 520 },
-    content: `<div class="spt-phone-ring"><i class="fas fa-phone-volume"></i><p class="spt-caller">${esc(gmName(fromPhone, key))}${unknown ? ` <small>(${t("Directory.Unknown")})</small>` : ""}</p>${unknown ? `<p class="spt-unknown-name"><input type="text" name="sptNpcName" placeholder="${esc(t("Directory.WhoAnswers"))}" aria-label="${esc(t("Directory.WhoAnswers"))}" autocomplete="off"></p>` : ""}${place ? `<p><strong>${esc(place)}</strong><br><em>${t("Gm.NobodyThere")}</em></p>` : ""}${npcDevice ? `<p><i class="fas fa-mobile-screen"></i> <strong>${esc(npcDevice)}</strong></p>` : ""}<p>${t("Gm.CalledBy", { who: `<strong>${esc(who)}</strong>` })}</p>${fromPhone.compromised ? `<p class="spt-compromised"><i class="fas fa-triangle-exclamation"></i> ${t("Gm.CompromisedDevice", { label: esc(fromPhone.label) })}</p>` : ""}</div>`,
+    content: `<div class="spt-phone-ring">${face ? `<img class="spt-ring-face" src="${esc(face)}" alt="">` : ""}<i class="fas fa-phone-volume"></i><p class="spt-caller">${esc(gmName(fromPhone, key))}${unknown ? ` <small>(${t("Directory.Unknown")})</small>` : ""}</p>${unknown ? `<p class="spt-unknown-name"><input type="text" name="sptNpcName" placeholder="${esc(t("Directory.WhoAnswers"))}" aria-label="${esc(t("Directory.WhoAnswers"))}" autocomplete="off"></p>` : ""}${place ? `<p><strong>${esc(place)}</strong><br><em>${t("Gm.NobodyThere")}</em></p>` : ""}${npcDevice ? `<p><i class="fas fa-mobile-screen"></i> <strong>${esc(npcDevice)}</strong></p>` : ""}<p>${t("Gm.CalledBy", { who: `<strong>${esc(who)}</strong>` })}</p>${fromPhone.compromised ? `<p class="spt-compromised"><i class="fas fa-triangle-exclamation"></i> ${t("Gm.CompromisedDevice", { label: esc(fromPhone.label) })}</p>` : ""}</div>`,
     buttons: Object.entries(NPC_OUTCOMES).flatMap(([action, o]) => {
       const button = { action, label: o.label, icon: o.icon, default: action === "answer" && !(canSecure && remembered), callback: () => action };
       if (action !== "answer" || !canSecure) return [button];

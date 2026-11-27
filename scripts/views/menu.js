@@ -52,7 +52,7 @@ export const menuViews = {
     return `<header class="spt-phone-top conv">
         <a data-action="photoBack" title="${t("Back")}"><i class="fas fa-chevron-left"></i></a>
         <strong>${esc(displayName(p.phone, e.with))}</strong>
-        <span class="spt-top-actions"><a class="spt-photo-full" data-att-img="${esc(e.att.src)}" title="${t("Files.Enlarge")}"><i class="fas fa-expand"></i></a>${show}</span>
+        <span class="spt-top-actions">${show}</span>
       </header>
       <div class="spt-photo"><img src="${esc(e.att.src)}" data-att-img="${esc(e.att.src)}" title="${t("Enlarge")}"></div>`;
   },
