@@ -87,6 +87,10 @@ The **Network** panel (Ctrl+Shift+P, or the telecom button).
 
 **Journal links:** `@SMS[recipient|sender]{text}` and `@Call[recipient|sender]` (also `@Mail`, `@SecureSMS`, `@SecureMail`, `@SecureCall`) become buttons in your scenario notes. The panel's link button writes them for you. Players see only the text.
 
+## Feedback
+
+A bug, an idea, a feature you miss? Tell me in the [feedback survey](https://soren-phones.netlify.app/feedback/). The GM's "What's new" window links to it too.
+
 ---
 
 ## For developers

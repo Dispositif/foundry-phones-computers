@@ -89,6 +89,10 @@ Le panneau **Réseau** (Ctrl+Shift+P, ou le bouton télécom).
 
 **Liens dans les journaux :** `@SMS[destinataire|expéditeur]{texte}` et `@Call[destinataire|expéditeur]` (aussi `@Mail`, `@SecureSMS`, `@SecureMail`, `@SecureCall`) deviennent des boutons dans vos notes de scénario. Le bouton lien du panneau les écrit pour vous. Les joueurs ne voient que le texte.
 
+## Votre avis
+
+Un bug, une idée, une fonction qui manque ? Dites-le dans le [sondage](https://soren-phones.netlify.app/fr/feedback/). La fenêtre « Nouveautés » du MJ y renvoie aussi.
+
 ---
 
 ## Pour les développeurs

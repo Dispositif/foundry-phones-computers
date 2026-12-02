@@ -874,13 +874,16 @@
       "Text": "<strong>Text</strong>: open a conversation, or start a new one with any number.",
       "Show": "<strong>Show</strong> your screen to the other PCs in the same scene, or <strong>forward</strong> a message.",
       "Next": "Nothing ever goes to the chat: everything stays on your devices.",
-      "Credit": "Phones & Computers {version} by Soren"
+      "Credit": "Phones & Computers {version} by Soren",
+      "Catalog": "Soren catalog"
     },
     "DeleteEntryConfirm": "Delete it permanently? It cannot be undone.",
     "News": {
       "Title": "What's new in Phones & Computers {version}",
       "Intro": "Hello GM! What's new in Phones & Computers ? {version}",
       "Changelog": "Full changelog",
+      "Catalog": "Soren catalog",
+      "Feedback": "Your feedback (short survey)",
       "Lines": "## 1.6 — Frictionless and Robustness\n**Give a device**: players give their own device to another PC (or leave it to nobody).\n**General menu** on phones, **address book** and **Images app** inside the device.\n**Dead zones** shown to the GM; NPCs added to the directory from the Actors list; NPC portraits in calls.\nPolished looks and working keys on the older phones; the player floating button is always there.\nRobustness: unit and integration tests on Foundry v13 and v14, many fixes."
     },
     "Satellite": {

@@ -874,13 +874,16 @@
       "Text": "<strong>Écrire</strong> : ouvrez une conversation, ou commencez-en une avec n'importe quel numéro.",
       "Show": "<strong>Montrez</strong> votre écran aux autres PJ de la même scène, ou <strong>transférez</strong> un message.",
       "Next": "Rien ne passe jamais par le chat : tout reste sur vos appareils.",
-      "Credit": "Phones & Computers {version} par Soren"
+      "Credit": "Phones & Computers {version} par Soren",
+      "Catalog": "Catalogue Soren"
     },
     "DeleteEntryConfirm": "Supprimer définitivement ? Impossible d'annuler.",
     "News": {
       "Title": "Nouveautés de Phones & Computers {version}",
       "Intro": "Salut MJ ! Les nouveautés de Phones & Computers {version}",
       "Changelog": "Toutes les modifications (en anglais)",
+      "Catalog": "Catalogue Soren",
+      "Feedback": "Votre avis (court sondage)",
       "Lines": "## 1.6 — Fluidité et robustesse\n**Donner** : les joueurs peuvent donner leur appareil à un autre joueur (ou l'abandonnent).\n**Menu général** sur les téléphones, **carnet d'adresses** et **appli Images** dans l'appareil.\n**Zones blanches** visibles par le MJ ; PNJ ajoutés à l'annuaire depuis la liste des acteurs ; portraits des PNJ pendant les appels.\nHabillages peaufinés et touches fonctionnelles sur les claviers téléphone ; le bouton flottant du joueur est toujours là.\nRobustesse : tests unitaires et d'intégration sur Foundry v13 et v14, nombreux correctifs."
     },
     "Satellite": {

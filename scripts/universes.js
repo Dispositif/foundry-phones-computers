@@ -1,4 +1,4 @@
-import { MODULE_ID } from "./constants.js";
+import { MODULE_ID, siteUrl } from "./constants.js";
 import { feature } from "./features.js";
 /* -------------------------------------------- */
 /*  Universes: era or genre of the world        */
@@ -87,6 +87,12 @@ export function universeKey() {
 
 export function universe() {
   return UNIVERSES[universeKey()];
+}
+
+/** In-fiction catalog page of the world's universe on the Soren website. */
+export function catalogUrl() {
+  const key = universeKey();
+  return siteUrl(`${key === "retro" ? "vintage" : key}/`);
 }
 
 /** Satellite option for a new device of this model: "option", "forced" or null (feature off: always null). */

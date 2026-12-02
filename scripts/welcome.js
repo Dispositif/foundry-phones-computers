@@ -3,7 +3,7 @@ import { allPhones, getLog, hasSignal, isComputer, isFixed, isPager, keyFor, mod
 import { operatorName } from "./names.js";
 import { openPanel } from "./main.js";
 import { startTour, tourAvailable } from "./tour.js";
-import { UNIVERSES, universeKey } from "./universes.js";
+import { catalogUrl, UNIVERSES, universeKey } from "./universes.js";
 import { esc, isActiveGM } from "./util.js";
 import { t } from "./i18n.js";
 
@@ -186,7 +186,8 @@ export function openPlayerGuide() {
     window: { title: t("Guide.Title"), icon: "fas fa-circle-question" },
     classes: ["spt-dialog", "spt-guide"],
     position: { width: 440 },
-    content: `<ul class="spt-guide-list">${items}</ul><p class="spt-guide-credit"><i class="fas fa-tower-cell"></i> ${t("Guide.Credit", { version: moduleVersion() })}</p>`,
+    content: `<ul class="spt-guide-list">${items}</ul><p class="spt-guide-credit"><i class="fas fa-tower-cell"></i> ${t("Guide.Credit", { version: moduleVersion() })}
+      · <a href="${catalogUrl()}" target="_blank" rel="noopener">${t("Guide.Catalog")}</a></p>`,
     buttons: [{ action: "ok", label: t("Guide.Ok"), icon: "fas fa-check", default: true }]
   }).render({ force: true });
 }

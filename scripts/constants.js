@@ -5,6 +5,10 @@ export const LEGACY_IDS = ["soren-phone-terminal", "soren-burner-phone", "dg-tel
 export const SOCKET = `module.${MODULE_ID}`;
 /** The module's version (module.json), shown on the device and in the GM panel title. */
 export const moduleVersion = () => game.modules?.get(MODULE_ID)?.version ?? "";
+/** Soren website (in-fiction catalog + feedback survey): French pages for French-speaking users, English otherwise. */
+export const siteUrl = (path = "") =>
+  `https://soren-phones.netlify.app/${game.i18n?.lang?.startsWith("fr") ? "fr/" : ""}${path}`;
+export const feedbackUrl = () => siteUrl("feedback/");
 export const RING_SRC = `modules/${MODULE_ID}/sounds/ring.ogg`;
 export const SMS_SRC = `modules/${MODULE_ID}/sounds/sms.ogg`;
 export const PICKUP_SRC = `modules/${MODULE_ID}/sounds/pickup.ogg`;

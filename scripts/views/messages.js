@@ -1,6 +1,7 @@
 import { attChipHtml, attHtml } from "../attachments.js";
 import { conversations, displayName, findContact, getLog, isComputer, isFixed, isPager, modelOf, msgOn, npcDirectory, publicDevices, sameConv, skinOf } from "../devices.js";
 import { t } from "../i18n.js";
+import { catalogUrl } from "../universes.js";
 import { esc, isMasked, nl2br, shieldIcon } from "../util.js";
 /* Player window: Conversations: list, thread, new message, GM preparation. */
 
@@ -102,7 +103,7 @@ export const messageViews = {
     const bubbles = entries
       .map((e) =>
         e.kind === "sms"
-          ? `<div class="spt-bubble ${e.dir} ${e.nosat ? "spt-failed" : ""}">${fileTag(e)}${del(e)}${share(e)}${fwdTag(e)}${secureTag(e)}${this._attHtml(e)}${e.text ? `<div>${nl2br(e.text)}</div>` : ""}${e.nosat ? `<span class="spt-notsent"><i class="fas fa-satellite"></i> ${t("Satellite.NotSent")}${this.gm || !e.id ? "" : ` · <a data-action="retrySms" data-id="${esc(e.id)}">${t("Satellite.Retry")}</a>`}</span>` : ""}${e.help ? `<a class="spt-help-link" data-action="playerGuide"><i class="fas fa-circle-question"></i> ${t("Guide.Link")}</a>` : ""}${this.gm && e.dir === "in" && !e.prep ? `<span class="spt-read ${e.read === false ? "unread" : ""}">${e.pending ? t("Read.Pending") : e.read === false ? t("Read.Unread") : t("Read.Seen")}</span>` : ""}</div>`
+          ? `<div class="spt-bubble ${e.dir} ${e.nosat ? "spt-failed" : ""}">${fileTag(e)}${del(e)}${share(e)}${fwdTag(e)}${secureTag(e)}${this._attHtml(e)}${e.text ? `<div>${nl2br(e.text)}</div>` : ""}${e.nosat ? `<span class="spt-notsent"><i class="fas fa-satellite"></i> ${t("Satellite.NotSent")}${this.gm || !e.id ? "" : ` · <a data-action="retrySms" data-id="${esc(e.id)}">${t("Satellite.Retry")}</a>`}</span>` : ""}${e.help ? `<a class="spt-help-link" data-action="playerGuide"><i class="fas fa-circle-question"></i> ${t("Guide.Link")}</a> <a class="spt-help-link" href="${catalogUrl()}" target="_blank" rel="noopener"><i class="fas fa-store"></i> ${t("Guide.Catalog")}</a>` : ""}${this.gm && e.dir === "in" && !e.prep ? `<span class="spt-read ${e.read === false ? "unread" : ""}">${e.pending ? t("Read.Pending") : e.read === false ? t("Read.Unread") : t("Read.Seen")}</span>` : ""}</div>`
           : `<div class="spt-call-line"><i class="fas ${e.result === "answer" ? "fa-phone" : "fa-phone-slash"}"></i> ${callLabel(e)} ${del(e)}</div>`
       )
       .join("");

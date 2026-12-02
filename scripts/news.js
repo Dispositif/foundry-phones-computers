@@ -1,7 +1,8 @@
-import { DialogV2, MODULE_ID } from "./constants.js";
+import { DialogV2, feedbackUrl, MODULE_ID } from "./constants.js";
 import { allPhones } from "./devices.js";
 import { esc } from "./util.js";
 import { t } from "./i18n.js";
+import { catalogUrl } from "./universes.js";
 
 /* -------------------------------------------- */
 /*  GM: "What's new" after an update            */
@@ -36,7 +37,9 @@ export function openNews() {
     window: { title: t("News.Title", { version: NEWS_VERSION.replace(/\.0$/, "") }), icon: "fas fa-gift" },
     position: { width: 520 },
     content: `<div class="spt-news"><p class="spt-news-intro">${esc(t("News.Intro", { version: NEWS_VERSION.replace(/\.0$/, "") }))}</p>${lines}
-      <p class="spt-news-more"><a href="${CHANGELOG_URL}" target="_blank" rel="noopener">${t("News.Changelog")}</a></p></div>`,
+      <p class="spt-news-more"><a href="${CHANGELOG_URL}" target="_blank" rel="noopener">${t("News.Changelog")}</a>
+        · <a href="${catalogUrl()}" target="_blank" rel="noopener"><i class="fas fa-store"></i> ${t("News.Catalog")}</a>
+        · <a href="${feedbackUrl()}" target="_blank" rel="noopener"><i class="fas fa-comment-dots"></i> ${t("News.Feedback")}</a></p></div>`,
     ok: { label: t("Ok"), icon: "fas fa-check" },
     rejectClose: false
   }).catch(() => {});
