@@ -51,9 +51,9 @@ export const FRAMES = {
     before: `<span class="spt-frame-deco spt-field-shell"></span>`,
     after: `<div class="spt-frame-deco spt-field-keys" aria-hidden="true"><span data-spt-key="up">▲</span><span data-spt-key="select">■</span><span data-spt-key="down">▼</span></div>
       <div class="spt-frame-deco spt-field-module" aria-hidden="true"><i class="spt-field-screw"></i><i class="spt-field-screw"></i><i class="spt-field-screw"></i><i class="spt-field-screw"></i>
-        <b class="spt-field-name"></b><span class="spt-field-knob"></span><span class="spt-field-vent"></span><span class="spt-field-socket"></span>
+        <b class="spt-field-name"></b><span class="spt-field-knob" data-spt-key="ring"></span><span class="spt-field-vent"></span><span class="spt-field-socket"></span>
         <span class="spt-field-btn" data-spt-key="msg">MSG</span><span class="spt-field-btn" data-spt-key="files">FILES</span><span class="spt-field-btn" data-spt-key="send">SEND</span><span class="spt-field-btn pwr" data-spt-key="power">PWR</span>
-        <span class="spt-field-lamps"><i class="unread"></i><i class="on"></i><i></i></span><span class="spt-field-slot"></span><span class="spt-field-datakey"></span></div>
+        <span class="spt-field-lamps"><i class="unread"></i><i class="on"></i><i class="net"></i></span><span class="spt-field-slot"></span><span class="spt-field-datakey"></span></div>
       <div class="spt-frame-deco spt-field-lip" aria-hidden="true"><i class="flap"></i><i class="dsub"></i><i class="xlr"></i><i class="xlr"></i><i class="jack"></i><i class="jack"></i></div>`
   },
   // Ship console: cream casing, coloured keys and a hazard stripe under the screen.
@@ -66,6 +66,13 @@ export const FRAMES = {
   wrist: {
     width: 360, height: 570,
     after: `<span class="spt-frame-deco spt-wrist-cone"></span><div class="spt-frame-deco spt-wrist-pod" aria-hidden="true"><span class="lens"></span><span class="spt-wrist-mini" data-spt-key="screen"></span><span class="k a" data-spt-key="holo"><i></i></span><span class="k b" data-spt-key="end"><i></i></span><span class="led"></span></div>`
+  },
+  // Pager in the device window (GM view; a player's pager has its own small window): the same dark
+  // case with its belt clip and unread light, around a larger screen for preparing messages.
+  pager: {
+    width: 360, height: 520,
+    before: `<span class="spt-frame-deco spt-pager-clip"></span>`,
+    after: `<span class="spt-frame-deco spt-pager-led spt-pager-frame-led"></span>`
   },
   // Neural HUD: an implant, no body. Only the overlay, opened from the floating button.
   hud: { width: 480, height: 580 },

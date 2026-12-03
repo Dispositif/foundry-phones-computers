@@ -42,8 +42,8 @@ export function composeLabel(phone, gm) {
   if (isMailStyle(phone)) return `<i class="fas fa-pen-to-square"></i> ${t("NewMail")}`;
   const sms = msgOn(phone);
   const calls = callsOn(phone);
-  // Neural HUD: no handset or SMS icons, words only.
-  if (phone?.model === "neural") return sms && calls ? t("CallOrMessage") : sms ? t("NewMessage") : t("Dial");
+  // Neural HUD, tablets and slates: no handset or SMS icons (too modern), words only.
+  if (["neural", "tablet"].includes(phone?.model)) return sms && calls ? t("CallOrMessage") : sms ? t("NewMessage") : t("Dial");
   if (sms && calls) return `<i class="fas fa-phone"></i><i class="fas fa-comment-sms"></i> ${t("CallOrMessage")}`;
   if (sms) return `<i class="fas fa-comment-sms"></i> ${t("NewMessage")}`;
   return `<i class="fas fa-phone"></i> ${t("Dial")}`;

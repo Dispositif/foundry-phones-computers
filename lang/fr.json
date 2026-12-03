@@ -545,6 +545,10 @@
         "Guide": {
           "Menu": "<strong>Menu</strong> : le bouton ☰. Contacts, à propos de l'appareil, éteindre. Allumer : bouton latéral ou touche verte.",
           "Call": "<strong>Appeler</strong> : tapez un numéro ou un nom, puis le bouton d'appel. Tout numéro marche, même inventé."
+        },
+        "Mode": {
+          "on": "Alerte sonore",
+          "silent": "Discret"
         }
       },
       "retro": {
@@ -696,6 +700,10 @@
           "LegendPublic": "proposé sur les appareils des PJ",
           "ActorAdded": "{name} ajouté à l'annuaire : {number}.",
           "ActorAlready": "{name} est déjà dans l'annuaire."
+        },
+        "Mode": {
+          "on": "Alerte sonore",
+          "silent": "Discret"
         }
       }
     },
@@ -1091,6 +1099,9 @@
       "Calls": "Appels",
       "Images": "Images",
       "NoImage": "Aucune image pour l'instant."
-    }
+    },
+    "KeySelect": "Retour / Menu",
+    "KeySend": "Envoyer / Répondre / Nouveau",
+    "KeyRingToggle": "Alerte sonore / Discret"
   }
 }

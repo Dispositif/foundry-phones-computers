@@ -544,6 +544,10 @@
         "Guide": {
           "Menu": "<strong>Menu</strong>: the ☰ button. Contacts, about this device, switch off. Switch on: side button or green key.",
           "Call": "<strong>Call</strong>: type a number or a name, then the call button. Any number works, even a made-up one."
+        },
+        "Mode": {
+          "on": "Audible alert",
+          "silent": "Discreet"
         }
       },
       "retro": {
@@ -694,6 +698,10 @@
           "LegendPublic": "suggested on the PCs' devices",
           "ActorAdded": "{name} added to the directory: {number}.",
           "ActorAlready": "{name} is already in the directory."
+        },
+        "Mode": {
+          "on": "Audible alert",
+          "silent": "Discreet"
         }
       }
     },
@@ -1089,6 +1097,9 @@
       "Calls": "Calls",
       "Images": "Images",
       "NoImage": "No image yet."
-    }
+    },
+    "KeySelect": "Back / Menu",
+    "KeySend": "Send / Answer / New",
+    "KeyRingToggle": "Audible alert / Discreet"
   }
 }

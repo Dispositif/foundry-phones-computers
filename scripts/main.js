@@ -21,7 +21,7 @@ import { registerEnrichers, runJournalLink } from "./journal-links.js";
 import { flushAll, flushPending, sendSms } from "./messages.js";
 import { restoreLive } from "./live-call.js";
 import { onNetworkGone } from "./player-calls.js";
-import { DEFAULT_UNIVERSE, UNIVERSES, applyGmLook, gmIcon, storedUniverseKey, universe, universeKey } from "./universes.js";
+import { DEFAULT_UNIVERSE, UNIVERSES, applyGmLook, gmIcon, playerIcon, storedUniverseKey, universe, universeKey } from "./universes.js";
 import { PlayerPhone, cycleDevices, wearWrist } from "./player-phone.js";
 import { registerTour } from "./tour.js";
 import { maybeWelcome, openWelcome, welcomeOwnedDevices } from "./welcome.js";
@@ -224,7 +224,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
   tokens.tools.sptPhone = {
     name: "sptPhone",
     title: game.user.isGM ? t("Gm.PanelTitle") : t("MyPhone"),
-    icon: game.user.isGM ? gmIcon() : "fas fa-phone",
+    icon: game.user.isGM ? gmIcon() : playerIcon(),
     order: Object.keys(tokens.tools).length,
     button: true,
     visible: true,

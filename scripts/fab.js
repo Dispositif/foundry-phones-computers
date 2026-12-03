@@ -450,7 +450,8 @@ export function createFab() {
       if (!showGmCall()) openPanel(gmUnread() ? { tab: "inbox" } : {});
     } else if (drag.btn) {
       // On the line: back to the device in use.
-      let uuid = drag.btn.dataset.uuid || drag.btn.dataset.liveUuid;
+      // Main button: the device it shows (a worn comm pebble is left out of the buttons).
+      let uuid = drag.btn.dataset.uuid || drag.btn.dataset.liveUuid || drag.btn.dataset.deviceUuid;
       if (!uuid) {
         // Main phone: the last personal device chosen.
         const personal = myPhones().filter((p) => !isFixed(p.phone));

@@ -9,20 +9,25 @@ import { esc } from "../util.js";
 export const menuViews = {
   /** Phones only (no computer, no landline): the menu has something to offer. */
   _hasMenu(p) {
-    return !!p && !isComputer(p.phone) && ["smartphone", "mobile", "satphone", "wrist", "neural"].includes(p.phone.model);
+    return !!p && (p.phone.model === "tablet" || (!isComputer(p.phone) && ["smartphone", "mobile", "satphone", "wrist", "neural"].includes(p.phone.model)));
   },
 
   _renderMenu(p) {
+    // Tablet (field slate: the middle key): Messages and Files instead of the tabs; PWR and the knob do the rest.
+    const tablet = p.phone.model === "tablet";
     const items = [
-      { action: "back", icon: msgOn(p.phone) ? "fa-comment" : "fa-phone", label: msgOn(p.phone) && callsOn(p.phone) ? t("Menu.MessagesCalls") : msgOn(p.phone) ? t("Menu.Messages") : t("Menu.Calls") },
+      { action: tablet ? "dtab" : "back", tab: tablet ? "inbox" : null, icon: msgOn(p.phone) ? "fa-comment" : "fa-phone", label: msgOn(p.phone) && callsOn(p.phone) ? t("Menu.MessagesCalls") : msgOn(p.phone) ? t("Menu.Messages") : t("Menu.Calls") },
+      tablet ? { action: "dtab", tab: "files", icon: "fa-folder", label: t("Files.Tab") } : null,
       this._canEditContacts(p) ? { action: "contacts", icon: "fa-address-book", label: t("Contacts.Title") } : null,
       p.phone.model === "smartphone" ? { action: "images", icon: "fa-images", label: t("Menu.Images") } : null,
       { action: "info", icon: "fa-circle-info", label: t("Menu.Info") },
-      this.gm || ["neural", "wrist"].includes(p.phone.model) ? null : { action: "menuPowerOff", icon: "fa-power-off", label: t("PowerOff") },
+      // The comm pebble has no window header: "Give…" lives here.
+      p.phone.model === "wrist" && this._canGive() ? { action: this.gm ? "gmGive" : "playerGive", icon: "fa-hand-holding-hand", label: t("Give.Menu") } : null,
+      this.gm || ["neural", "wrist", "tablet"].includes(p.phone.model) ? null : { action: "menuPowerOff", icon: "fa-power-off", label: t("PowerOff") },
       this.gm ? null : { action: "playerGuide", icon: "fa-circle-question", label: t("Guide.Title") }
     ].filter(Boolean);
     const rows = items
-      .map((i) => `<li data-action="${i.action}"><i class="fas ${i.icon}"></i><span>${i.label}</span></li>`)
+      .map((i) => `<li data-action="${i.action}"${i.tab ? ` data-tab="${i.tab}"` : ""}><i class="fas ${i.icon}"></i><span>${i.label}</span></li>`)
       .join("");
     return `<header class="spt-phone-top conv">
         <a data-action="back" title="${t("Back")}"><i class="fas fa-chevron-left"></i></a>

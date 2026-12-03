@@ -797,6 +797,8 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
       // An agent's device: its number or address; a place's: who is there.
       sub: st.sendKind === "place" ? landlineUsers(p.phone).map((u) => u.character?.name ?? u.name).join(", ") : dzOff(p) ? t("Scene.DeadZone") : p.phone.number,
       deadZone: dzOff(p),
+      // Switched off: a small red "no entry" sign on the tile.
+      off: modeOf(p.phone) === "off",
       secure: isSecure(p.phone),
       satellite: isSatellite(p.phone),
       selected: p === selectedTile,

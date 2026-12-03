@@ -103,7 +103,9 @@ test("message style comes from the model: emails on laptops and terminals, a cha
   // The tablet is a computer (address, files) that chats.
   assert.equal(isComputer({ model: "tablet" }), true);
   assert.equal(isMailStyle({ model: "tablet" }), false);
-  assert.equal(modeOf({ model: "tablet", mode: "silent" }), "on");
+  // Unlike laptops, a tablet has modes (ring, discreet, off).
+  assert.equal(modeOf({ model: "tablet", mode: "silent" }), "silent");
+  assert.equal(modeOf({ model: "computer", mode: "silent" }), "on");
 });
 
 test("calls: a model capability, an option on tablets and ship consoles (on by default)", () => {

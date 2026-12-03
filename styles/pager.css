@@ -40,3 +40,14 @@
 .spt-pager-led.on { background: #ff3b30; box-shadow: 0 0 8px #ff3b30; animation: spt-pager-blink 1.2s steps(2, start) infinite; }
 @keyframes spt-pager-blink { to { opacity: 0.35; } }
 .spt-pager-clip { right: -7px; top: 30px; width: 7px; height: 64px; border-radius: 0 6px 6px 0; background: linear-gradient(90deg, #222, #3a3c40); }
+
+/* Pager in the device window (GM view): the player's pager case around a larger screen. */
+.application.spt-player-phone.spt-frame-pager:not(.spt-pager-window):not(.minimized) {
+  padding: 28px 18px 40px; border-radius: 22px 22px 26px 26px;
+  background: linear-gradient(160deg, #3a3d42, #1b1c1f 60%, #111);
+  box-shadow: 0 0 0 1px #000, 0 22px 40px rgba(0,0,0,0.6), inset 0 2px 2px rgba(255,255,255,0.12);
+}
+.spt-player-phone.spt-frame-pager:not(.spt-pager-window):not(.minimized) > .window-header { height: 26px; padding: 0 14px; }
+.spt-player-phone.spt-frame-pager:not(.spt-pager-window):not(.minimized) > .window-content { border-radius: 8px; box-shadow: inset 0 0 0 2px #2a2c30; }
+.spt-frame-deco.spt-pager-frame-led { position: absolute; right: 24px; bottom: 15px; margin: 0; }
+.spt-frame-pager.spt-unread .spt-pager-frame-led { background: #ff3b30; box-shadow: 0 0 8px #ff3b30; }

@@ -30,7 +30,7 @@ export const MODELS = {
   computer: { get label() { return t("Model.computer"); }, icon: "fa-laptop", sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg", satellite: true },
   desktop: { get label() { return t("Model.desktop"); }, icon: "fa-desktop", fixed: true, sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg" },
   // Sci-fi wrist comm: calls and short texts, holographic calls.
-  wrist: { get label() { return t("Model.wrist"); }, icon: "fa-clock", sms: true, callerId: true, attachments: false, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
+  wrist: { get label() { return t("Model.wrist"); }, icon: "fa-circle-dot", sms: true, callerId: true, attachments: false, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
   // Neural HUD (Cyberpunk): an implant, no body. Its overlay opens from the floating button. Own look: "neural".
   neural: { get label() { return t("Model.neural"); }, icon: "fa-eye", sms: true, callerId: true, attachments: false, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
   // Sci-fi ship (or station) console: an installed computer whose messages read as a chat. Own look: "tech".
@@ -164,7 +164,8 @@ export function playerUnread(phone) {
 
 /** Ring mode (on, silent, off). Computers have none: always on. */
 export function modeOf(phone) {
-  if (isComputer(phone)) return "on";
+  // Laptops and terminals are always on; a tablet rings, goes discreet or is switched off like a phone.
+  if (isComputer(phone) && phone?.model !== "tablet") return "on";
   // Neural HUD: an implant, never off, always silent (only its wearer notices a call).
   if (phone?.model === "neural") return "silent";
   // Comm pebble: never switched off (rings or vibrates).

@@ -53,26 +53,33 @@ export const UNIVERSES = {
     satellite: { satphone: "forced", smartphone: "option", pager: "option", computer: "option" },
     defaultModel: "smartphone"
   },
+  // Cyberpunk and Space opera share their devices and looks, except: Neon looks and the Neural HUD
+  // are Cyberpunk's, the comm pebble (holo) is Space opera's.
   cyberpunk: {
-    // Laptops are replaced by the tablet and the field slate (existing laptops keep working).
-    // Terminals and landlines are replaced by the ship console, smartphones by the Neural HUD,
-    // pagers are gone (existing ones keep working).
-    models: ["neural", "wrist", "tablet", "shipconsole", "jammer"],
+    // Laptops are replaced by the tablet and the field slate, terminals and landlines by the console,
+    // smartphones by the Neural HUD, pagers are gone (existing devices keep working).
+    models: ["neural", "tablet", "shipconsole", "jammer"],
     themes: {
       tablet: ["standard", "field", "fieldglitch"],
       shipconsole: ["neon", "glitch", "tech", "console"],
       jammer: ["neon", "standard"]
     },
-    satellite: { neural: "option", wrist: "option", tablet: "option" },
+    satellite: { neural: "option", tablet: "option" },
     defaultModel: "neural",
     numberPrefix: "NC-",
     mailPrefix: "NX-",
     ring: "ring-cyber.ogg"
   },
-  // Space opera: wrist comms, data tablets, ship consoles.
+  // Space opera: comm pebbles, data tablets, ship consoles.
   spaceopera: {
     models: ["wrist", "tablet", "shipconsole", "jammer"],
-    themes: { wrist: ["standard"], tablet: ["standard", "field"], shipconsole: ["tech", "console", "neon", "glitch"] },
+    themes: {
+      wrist: ["standard"],
+      tablet: ["standard", "field", "fieldglitch"],
+      shipconsole: ["tech", "glitch", "console"],
+      jammer: ["standard"]
+    },
+    satellite: { wrist: "option", tablet: "option" },
     defaultModel: "wrist",
     numberPrefix: "NC-",
     mailPrefix: "ID-",
@@ -98,6 +105,11 @@ export function universeKey() {
 /** GM icon (panel, toolbar, floating button): a cell tower, a satellite dish in sci-fi universes. */
 export function gmIcon() {
   return ["cyberpunk", "spaceopera"].includes(universeKey()) ? "fas fa-satellite-dish" : "fas fa-tower-cell";
+}
+
+/** Player toolbar icon ("My device"): a phone, a satellite in sci-fi universes (no phone there). */
+export function playerIcon() {
+  return ["cyberpunk", "spaceopera"].includes(universeKey()) ? "fas fa-satellite" : "fas fa-phone";
 }
 
 export function universe() {

@@ -79,7 +79,7 @@
         {{else}}
         {{#if sendTiles.length}}
         <div class="spt-tiles" role="radiogroup">
-          {{#each sendTiles}}<a class="spt-tile {{#if selected}}active{{/if}} {{#if fresh}}fresh{{/if}} {{#if deadZone}}deadzone{{/if}}" data-action="pickDevice" data-target="{{target}}" role="radio"><i class="fas {{icon}}"></i><strong>{{label}}{{#if secure}} <i class="fas fa-shield-halved spt-secure"></i>{{/if}}{{#if satellite}} <i class="fas fa-satellite spt-sat-badge" title="{{spt "Satellite.Device"}}"></i>{{/if}}</strong><small>{{sub}}</small></a>{{/each}}
+          {{#each sendTiles}}<a class="spt-tile {{#if selected}}active{{/if}} {{#if fresh}}fresh{{/if}} {{#if deadZone}}deadzone{{/if}}" data-action="pickDevice" data-target="{{target}}" role="radio"><i class="fas {{icon}}"></i><strong>{{label}}{{#if secure}} <i class="fas fa-shield-halved spt-secure"></i>{{/if}}{{#if satellite}} <i class="fas fa-satellite spt-sat-badge" title="{{spt "Satellite.Device"}}"></i>{{/if}}{{#if off}} <i class="fas fa-ban spt-off-badge" title="{{spt "Mode.off"}}"></i>{{/if}}</strong><small>{{sub}}</small></a>{{/each}}
           {{#if (eq sendKind "agent")}}{{#unless createCard}}<a class="spt-tile spt-tile-add" data-action="addDevice" title="{{spt "Gm.AddDevice"}}" aria-label="{{spt "Gm.AddDevice"}}"><i class="fas fa-plus"></i></a>{{/unless}}{{/if}}
         </div>
         {{/if}}

@@ -39,9 +39,10 @@ function removeEntry(item, { id = null, t: ts = null }) {
 /** Phone keypads: the screen buttons the green and red keys press, first one found. */
 const PHONE_KEYS = {
   green: ["answer", "call", "dialBack"],
-  // Field slate and ship console: SEND answers a call or sends; the slate's middle key declines, hangs up or goes back.
-  select: ["decline", "liveHangup", "outHangup", "liveDismiss", "back", "docBack", "contactBack", "photoBack"],
-  send: ["answer", "send"],
+  // Field slate and ship console: SEND answers a call, sends, or starts a new conversation from the list;
+  // the slate's middle key declines, hangs up or goes back (on the first screen it opens the menu, see _pressKey).
+  select: ["decline", "liveHangup", "outHangup", "liveDismiss", "back", "docBack", "contactBack", "photoBack", "openMenu"],
+  send: ["answer", "send", "compose"],
   red: ["decline", "liveHangup", "outHangup", "liveDismiss", "back", "docBack", "contactBack", "photoBack", "openMenu"]
 };
 /** Wrist comm with its display put away: the window keeps only the module (header + module). */
@@ -147,7 +148,7 @@ export class PlayerPhone extends ApplicationV2 {
         const p = this._current();
         if (!p || this.gm || !playerCanGive(p.item)) return;
         if (!game.users.activeGM) return deviceNotice(t("Net.GmAbsent"), { warn: true });
-        if (await playerGiveDialog(p.item)) this.close();
+        if (await playerGiveDialog(p.item)) this.close({ force: true });
       },
       showEntry: async function (event, target) {
         const p = this._current();
@@ -465,6 +466,21 @@ export class PlayerPhone extends ApplicationV2 {
   }
 
   /** Smartphone: the glass reflection moves a little with the window across the screen (CSS --spt-glare). */
+  /**
+   * Wrist comm with its display put away: only the module (72 px, centred) shows, so the window's
+   * empty sides may go past the screen edges; the module itself reaches the left and right edges.
+   */
+  _updatePosition(position) {
+    const el = this.element;
+    const wantLeft = position?.left;
+    const pos = super._updatePosition(position);
+    if (!el?.classList.contains("spt-frame-wrist") || !el.classList.contains("spt-holo-off")) return pos;
+    if (!Number.isFinite(wantLeft) || !Number.isFinite(pos?.width)) return pos;
+    const margin = Math.max(0, (pos.width - 80) / 2);
+    pos.left = Math.min(Math.max(wantLeft, -margin), window.innerWidth - pos.width + margin);
+    return pos;
+  }
+
   setPosition(position) {
     const pos = super.setPosition(position);
     this._rememberPos(pos);
@@ -474,6 +490,17 @@ export class PlayerPhone extends ApplicationV2 {
       el.style.setProperty("--spt-glare", `${Math.round(shift)}px`);
     }
     return pos;
+  }
+
+  /** Player: a worn comm pebble stays on the wrist (no header, Escape does nothing); only another device replaces it. */
+  async close(options = {}) {
+    if (!this.gm && !options.force && this._wornWrist()) return this;
+    return super.close(options);
+  }
+
+  _wornWrist() {
+    const cur = this._current();
+    return !!cur && frameKind(cur.phone) === "wrist" && !isFixed(cur.phone);
   }
 
   /** Minimized or restored: the floating button shows or leaves out a worn wrist comm. */
@@ -563,6 +590,12 @@ export class PlayerPhone extends ApplicationV2 {
       const p = this._current();
       return void (p && this._setMode(p, modeOf(p.phone) === "off" ? "on" : "off"));
     }
+    // Field slate knob: audible alert or discreet (not while switched off).
+    if (key === "ring") {
+      const p = this._current();
+      const mode = p && modeOf(p.phone);
+      return void (mode && mode !== "off" && this._setMode(p, mode === "silent" ? "on" : "silent"));
+    }
     if (key === "holo" || key === "end" || key === "screen") return void this._wristKey(key);
     if (!PHONE_KEYS[key]) return;
     const content = this.element.querySelector(".window-content");
@@ -572,6 +605,8 @@ export class PlayerPhone extends ApplicationV2 {
       const btn = content?.querySelector(`[data-action="${action}"]`);
       if (btn) return void btn.click();
     }
+    // Field slate: the middle key on the first screen (nothing to go back to) opens the menu.
+    if (key === "select" && this.element.classList.contains("spt-frame-field")) this._toggleMenu();
   }
 
   /**
@@ -685,8 +720,7 @@ export class PlayerPhone extends ApplicationV2 {
       const caller = el.querySelector(".window-content .spt-incoming .spt-caller")?.textContent?.trim() ?? "";
       mini.innerHTML = `<span class="row"><i class="fas fa-phone-volume"></i>${signal}</span><b class="name">${esc(caller)}</b>`;
     } else {
-      const view = this._state.view === "menu" ? "fa-bars" : this._state.view?.startsWith("contact") ? "fa-address-book" : "fa-comment";
-      mini.innerHTML = `<span class="row"><i class="fas ${view}"></i>${signal}</span><b class="big"><i class="fas fa-envelope"></i> ${unread}</b>`;
+      mini.innerHTML = `<span class="row">${signal}</span><b class="big"><i class="fas fa-envelope"></i> ${unread}</b>`;
     }
   }
 
@@ -727,10 +761,20 @@ export class PlayerPhone extends ApplicationV2 {
     for (const k of SKINS) this.element.classList.toggle(`spt-skin-${k}`, k === skin);
     // Satellite device: its frame shows it (brick: SAT label, thick antenna).
     this.element.classList.toggle("spt-satellite", !!cur && isSatellite(cur.phone));
+    // Discreet mode: the field slate's knob turns.
+    this.element.classList.toggle("spt-silent", !!cur && modeOf(cur.phone) === "silent");
     // Landline: its name stays discreet in the header (player side).
     this.element.classList.toggle("spt-landline", !!cur && isLandline(cur.phone));
     // Brick: the antenna is pulled out while the device is on.
     this.element.classList.toggle("spt-antenna-up", !!cur && !this.gm && modeOf(cur.phone) !== "off");
+    // Tablet: network lamp (field slate) and a "no link" banner on the screen.
+    const netDown = !!cur && !this.gm && cur.phone.model === "tablet" && !hasSignal(cur.phone);
+    this.element.classList.toggle("spt-net-ok", !!cur && cur.phone.model === "tablet" && !netDown);
+    this.element.classList.toggle("spt-net-down", netDown);
+    const screen = this.element.querySelector(".window-content");
+    if (netDown && modeOf(cur.phone) !== "off" && screen && !screen.querySelector(".spt-lockscreen")) {
+      screen.querySelector(".spt-phone-top")?.insertAdjacentHTML("afterend", `<div class="spt-banner spt-nolink">${t("Net.NoSignalShort")}</div>`);
+    }
     this.element.classList.toggle("spt-gm-view", this.gm);
     this._applyFrame(cur);
     // Field slate and ship console: the casing shows the device's name.
@@ -740,7 +784,7 @@ export class PlayerPhone extends ApplicationV2 {
     this.element.classList.toggle("spt-in-call", !!this.element.querySelector(".window-content .spt-incoming"));
     this._applyWrist(cur);
     this._placeDevice(cur);
-    const keyTitles = { up: "KeyUp", down: "KeyDown", select: "Back", msg: "Files.Chat", files: "Files.Tab", send: "Send", holo: "KeyHolo", end: "KeyRed", screen: "KeyHoloScreen" };
+    const keyTitles = { up: "KeyUp", down: "KeyDown", select: "KeySelect", msg: "Files.Chat", files: "Files.Tab", send: "KeySend", ring: "KeyRingToggle", holo: "KeyHolo", end: "KeyRed", screen: "KeyHoloScreen" };
     for (const k of this.element.querySelectorAll("[data-spt-key]")) k.title = keyTitles[k.dataset.sptKey] ? t(keyTitles[k.dataset.sptKey]) : k.dataset.sptKey === "power" ? t(modeOf(this._current()?.phone) === "off" ? "PowerOn" : "PowerOff") : k.dataset.sptKey === "menu" ? t("Menu.Title") : k.dataset.sptKey === "green" ? t(this.element.querySelector(".spt-offscreen") ? "PowerOn" : "KeyGreen") : t("KeyRed");
     // Mobile: the light blinks while a message or missed call is unread.
     this.element.classList.toggle("spt-unread", !!cur && playerUnread(cur.phone) > 0);

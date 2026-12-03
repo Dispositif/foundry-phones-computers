@@ -55,6 +55,12 @@
 /* Header: small capitals, spaced, a thin amber rule. */
 .spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top { background: transparent; border-bottom: 1px solid var(--skin-line); text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.9em; }
 .spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top :is(a, .spt-mode, i) { color: var(--skin-fg); }
+/* Ring toggle: a plain status icon, no button frame (Foundry's red focus border included). */
+.application.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-modes .spt-mode,
+.application.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-modes .spt-mode:is(:hover, :focus, :focus-visible, :active, .active) { background: transparent; border: 0; outline: none; box-shadow: none; color: var(--skin-fg); }
+/* No network: the Wi-Fi icon becomes a "no entry" sign (screen colour), and a banner tops the screen. */
+.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top :is(i.spt-signal.off, .spt-signal.off, .spt-signal.off > i) { color: var(--skin-fg); opacity: 1; }
+.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) :is(i.spt-signal.off, .spt-signal.off > i)::before { content: "\f05e"; }
 .spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top select { background: transparent; color: var(--skin-fg); border-color: var(--skin-line); text-transform: uppercase; letter-spacing: 0.1em; }
 .spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top select option { background: #0b0a08; }
 .spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv-num { color: var(--skin-fg); opacity: 0.6; }
@@ -117,12 +123,32 @@
   border-radius: 5px;
   box-shadow: 0 0 0 7px #151613, 0 0 0 9px #0d0e0c, 0 0 0 15px #252722, 0 0 0 16px rgba(255,255,255,0.07), 0 0 0 24px #30332d, 0 0 0 25px rgba(255,255,255,0.1);
 }
-/* Phosphor glass: scanlines and dark corners. */
+/* Phosphor glass: two faint reflections (slide with --spt-glare as the window moves), scanlines and dark corners. */
 .spt-player-phone.spt-frame-field:not(.minimized) > .window-content::after {
   content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none; border-radius: inherit;
-  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 1px, transparent 1px 3px);
+  background-image:
+    linear-gradient(118deg, rgba(255,255,255,0.075) 0%, rgba(255,255,255,0.025) 28%, transparent 28.5%),
+    linear-gradient(118deg, transparent 60%, rgba(255,255,255,0.035) 60.5%, rgba(255,255,255,0.012) 70%, transparent 70.5%),
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 1px, transparent 1px 3px);
+  background-repeat: no-repeat, no-repeat, repeat; background-size: 140% 100%, 140% 100%, auto;
+  background-position: calc(30% + var(--spt-glare, 0px)) 0, calc(30% + var(--spt-glare, 0px)) 0, 0 0;
   box-shadow: inset 0 0 40px rgba(0,0,0,0.85), inset 0 0 8px rgba(0,0,0,0.9);
 }
+/* Physical keys stand for on-screen buttons: MSG / FILES for the tabs, PWR for power, the knob for the alert,
+   ■ for back (and the menu, where the contacts live), SEND for send, answer and new conversation.
+   The GM keeps the on-screen buttons (the GM composer adds entries with its own button). */
+.spt-player-phone.spt-frame-field .spt-dtabs,
+.spt-player-phone.spt-frame-field .spt-phone-top .spt-modes [data-mode]:has(.fa-power-off) { display: none; }
+.spt-player-phone.spt-frame-field:not(.spt-gm-view) .window-content :is(
+  .spt-phone-top > a:is([data-action="back"], [data-action="docBack"], [data-action="contactBack"], [data-action="photoBack"], [data-action="openMenu"]),
+  .spt-composer [data-action="send"], .spt-new [data-action="send"], .spt-incoming-keys, footer:has(> [data-action="compose"])) { display: none; }
+.spt-player-phone.spt-frame-field:not(.spt-gm-view) .spt-composer textarea { flex: 1; width: 100%; }
+/* ■ red, SEND green; the knob turns to the left in discreet mode. */
+.spt-player-phone.spt-frame-field .spt-field-keys span[data-spt-key="select"] { background: radial-gradient(ellipse 18px 14px at 50% 45%, #b0453a, transparent 80%), linear-gradient(#8a2e26, #5a1b16); color: #ffd9d2; }
+.spt-player-phone.spt-frame-field .spt-field-btn[data-spt-key="send"] { background: linear-gradient(#2f6b3a, #1b4224); color: #d6ffd8; }
+.spt-frame-field .spt-field-knob { cursor: pointer; }
+.spt-frame-field .spt-field-knob::after { transition: transform 0.25s; }
+.spt-frame-field.spt-silent .spt-field-knob::after { transform: rotate(-55deg); }
 /* Left keys: one rubber column, keys touching. */
 .spt-frame-field .spt-field-keys { left: 34px; top: 50%; transform: translateY(-50%); width: 56px; display: flex; flex-direction: column; padding: 3px; border-radius: 7px; background: #161714; box-shadow: inset 0 2px 4px rgba(0,0,0,0.8), 0 1px 0 rgba(255,255,255,0.1); }
 .spt-frame-field .spt-field-keys span { height: 62px; display: grid; place-items: center; color: #cfc8b4; font: 600 13px/1 "Helvetica Neue", Arial, sans-serif; background: linear-gradient(#4a4c45, #2a2c27); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14); border-bottom: 1px solid #111210; }
@@ -160,6 +186,11 @@
 .spt-field-lamps i { width: 9px; height: 9px; border-radius: 50%; background: #3a2210; box-shadow: inset 0 1px 2px rgba(0,0,0,0.6); }
 .spt-frame-field.spt-unread .spt-field-lamps i.unread { background: #ffaa33; box-shadow: 0 0 8px #ffaa33; animation: spt-tablet-blink 1.4s steps(2, jump-none) infinite; }
 .spt-frame-field.spt-antenna-up .spt-field-lamps i.on { background: #7cff6b; box-shadow: 0 0 8px #7cff6b; }
+/* Network lamp: green with a network, red and blinking without. */
+.spt-frame-field.spt-antenna-up.spt-net-ok .spt-field-lamps i.net { background: #7cff6b; box-shadow: 0 0 8px #7cff6b; }
+.spt-frame-field.spt-antenna-up.spt-net-down .spt-field-lamps i.net { background: #ff3b2f; box-shadow: 0 0 8px #ff3b2f; animation: spt-tablet-blink 1.4s steps(2, jump-none) infinite; }
+@media (prefers-reduced-motion: reduce) { .spt-frame-field .spt-field-lamps i.net { animation: none; } }
+.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-banner.spt-nolink { background: transparent; color: var(--skin-fg); border-bottom: 1px solid var(--skin-line); text-transform: uppercase; font-weight: 600; padding: 4px 0; }
 @media (prefers-reduced-motion: reduce) { .spt-frame-field.spt-unread .spt-field-lamps i.unread { animation: none; } }
 /* Data key in its slot. */
 .spt-field-slot { left: 18px; bottom: 50px; width: 114px; height: 11px; border-radius: 3px; background: #0a0a09; box-shadow: inset 0 2px 3px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.15); }
@@ -197,7 +228,10 @@
 .spt-frame-field.spt-skin-fieldglitch:has(.spt-dtabs a.active[data-tab="files"]) [data-spt-key="files"] { color: #ff5a7a; text-shadow: 0 0 6px rgba(255,0,60,0.8); }
 .spt-frame-field.spt-skin-fieldglitch.spt-unread .spt-field-lamps i.unread { background: #ff003c; box-shadow: 0 0 8px #ff003c; }
 .spt-player-phone.spt-frame-field.spt-skin-fieldglitch:not(.minimized) > .window-content::after {
-  background: repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 4px);
+  background-image:
+    linear-gradient(118deg, rgba(255,255,255,0.075) 0%, rgba(255,255,255,0.025) 28%, transparent 28.5%),
+    linear-gradient(118deg, transparent 60%, rgba(255,255,255,0.035) 60.5%, rgba(255,255,255,0.012) 70%, transparent 70.5%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0 1px, transparent 1px 4px);
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Blur and flicker over the whole screen, now and then. */
