@@ -2,6 +2,7 @@
 
 ## next
 - Soren catalog
+- An NPC who calls shows their portrait, even from an unknown number.
 
 ## 1.6.0 - Frictionless and Robustness
 - **Give a device**: players give their own device to another PC, the GM any carried device.

@@ -814,6 +814,17 @@ export function knownNpcFace(agentPhone, number) {
 }
 
 /**
+ * Portrait of the NPC who calls an agent: the NPC actor carrying the calling device, otherwise the actor
+ * named like the directory line. Unlike knownNpcFace, the number needs to be neither known nor public:
+ * the caller shows on the screen. Never for a hidden number, nor Foundry's default silhouette.
+ */
+export function callingNpcFace(number) {
+  if (!number || isMasked(number)) return null;
+  const img = npcCarrier(number)?.img ?? directoryActor(number)?.img ?? null;
+  return img && img !== "icons/svg/mystery-man.svg" ? img : null;
+}
+
+/**
  * The NPC actor named like this number's directory line (case and extra spaces ignored), when exactly one
  * actor no player owns has that name. Its portrait stands for the line; nothing is stored.
  */

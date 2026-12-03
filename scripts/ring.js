@@ -1,5 +1,5 @@
 import { MASKED, MODULE_ID, RESULT_LABELS, SOCKET } from "./constants.js";
-import { addLog, callLookClass, callsOn, defaultDeviceFor, displayName, findContact, getPhoneData, hasSignal, holders, isFixed, isLandline, isNpcHeld, isSecure, keyFor, knownNpcFace, modelOf, modeOf, npcDevices, npcNumber, patchLog, phoneLabel, phonesByNumber, publicNpc, ringOf, secureWith, senderKey, setSecureWith, skinOf } from "./devices.js";
+import { addLog, callLookClass, callingNpcFace, callsOn, defaultDeviceFor, displayName, findContact, getPhoneData, hasSignal, holders, isFixed, isLandline, isNpcHeld, isSecure, keyFor, modelOf, modeOf, npcDevices, npcNumber, patchLog, phoneLabel, phonesByNumber, publicNpc, ringOf, secureWith, senderKey, setSecureWith, skinOf } from "./devices.js";
 import { maskedLabel, rerenderAll } from "./util.js";
 import { t } from "./i18n.js";
 import { agentSide, closeDial, lineBusy, npcSide, openGmRing, placeSide, startLive } from "./live-call.js";
@@ -214,17 +214,20 @@ function liveSides(call, item, userId) {
     b.seen = call.origin.name;
     return [a, b];
   }
-  return [npcSide(call.from, displayName(phone, keyFor(phone, call.from)), maskedLabel(call.caller), call.secure, phone), b];
+  const npc = npcSide(call.from, displayName(phone, keyFor(phone, call.from)), maskedLabel(call.caller), call.secure, phone);
+  // The NPC called: a device with caller ID shows their portrait, even for a number the agent does not know.
+  if (modelOf(phone).callerId) npc.face = callingNpcFace(call.from) ?? npc.face;
+  return [npc, b];
 }
 
 /**
- * Smartphone: the face of the agent who calls, if they are in this device's contacts.
- * NPC portraits: not yet (no face).
+ * Smartphone: the face of the agent who calls, if they are in this device's contacts,
+ * or the NPC who calls (known number or not).
  */
 function knownCallerFace(p, from, origin) {
   if (p.phone.model !== "smartphone") return null;
-  // Called by an NPC from their own device: their face, if known (contact or public device).
-  if (!origin) return knownNpcFace(p.phone, from);
+  // Called by an NPC: their face (their own device, or the actor named like the directory line).
+  if (!origin) return callingNpcFace(from);
   if (!findContact(p.phone, from)) return null;
   const actor = fromUuidSync(origin.itemUuid)?.parent;
   return actor instanceof Actor ? actor.img : null;
