@@ -13,7 +13,7 @@ import { currentLang, t, tn } from "./i18n.js";
 import { OPERATORS, SAT_OPERATORS, deviceName } from "./names.js";
 import { modelAllowed, satellitePolicy, universe, universeKey } from "./universes.js";
 import { openWelcome } from "./welcome.js";
-import { FEATURES, feature, setFeature } from "./features.js";
+import { FEATURES, feature, featureAvailable, setFeature } from "./features.js";
 /* -------------------------------------------- */
 /*  GM panel                                    */
 /* -------------------------------------------- */
@@ -629,7 +629,7 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
       if (c.type === Number) return { ...row, number: true, value };
       return { ...row, text: true, value: value ?? "" };
     }).filter(Boolean);
-    const features = FEATURES.map((k) => ({ key: k, icon: ICONS[k] ?? null, name: t(`Features.${k}`), hint: t(`Features.${k}Hint`), checked: feature(k) }));
+    const features = FEATURES.filter(featureAvailable).map((k) => ({ key: k, icon: ICONS[k] ?? null, name: t(`Features.${k}`), hint: t(`Features.${k}Hint`), checked: feature(k) }));
     return { rows, features, reloadNeeded: !!this._reloadNeeded };
   }
 

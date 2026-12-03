@@ -11,6 +11,19 @@ const ALIASES = { tracking: "intel" };
 const OFF_UNTIL_SET = ["satellite"];
 
 const settingKey = (key) => `feature-${key}`;
+// Features that make no sense in a universe: hidden and off there (the setting keeps its value).
+// Sci-fi: every communication is encrypted, so "secure devices" means nothing.
+const UNIVERSE_OFF = { secure: ["cyberpunk", "spaceopera"] };
+
+/** Is this feature offered in the world's universe? (read from the setting: universes.js imports this file) */
+export function featureAvailable(key) {
+  key = ALIASES[key] ?? key;
+  try {
+    return !UNIVERSE_OFF[key]?.includes(game.settings.get(MODULE_ID, "universe"));
+  } catch {
+    return true;
+  }
+}
 
 /**
  * One world setting per feature, shown in Foundry's settings too (the GM panel writes the same settings).
@@ -40,6 +53,7 @@ function legacyFeature(stored, key) {
 /** Is this advanced feature on? */
 export function feature(key) {
   key = ALIASES[key] ?? key;
+  if (!featureAvailable(key)) return false;
   const fallback = !OFF_UNTIL_SET.includes(key);
   try {
     if (!game.settings.get(MODULE_ID, "featuresMigrated")) {

@@ -15,7 +15,8 @@ import { feature } from "./features.js";
  *               "option" = the GM may tick it, "forced" = always satellite (the model is
  *               only offered while the feature is on). A model not listed: never satellite.
  * defaultModel: device created for a character when a player is called or texted.
- * numberPrefix: start of new numbers while the world setting keeps its default ("555-").
+ * numberPrefix: start of new numbers ("555-" when not set); the world setting follows the universe
+ *               until the GM types their own (see syncNumberPrefix in main.js).
  * mailPrefix:   laptops and terminals get an ID ("NX-4217") instead of a random email address.
  * ring:         ringtone given to new devices that ring (file in sounds/), instead of the model's.
  *
@@ -75,7 +76,7 @@ export const UNIVERSES = {
     models: ["wrist", "tablet", "shipconsole", "jammer"],
     themes: { wrist: ["standard"], tablet: ["standard", "field"], shipconsole: ["tech", "console", "neon", "glitch"] },
     defaultModel: "wrist",
-    numberPrefix: "KX-",
+    numberPrefix: "NC-",
     mailPrefix: "ID-",
     ring: "ring-cyber.ogg"
   }

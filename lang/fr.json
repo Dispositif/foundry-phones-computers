@@ -434,7 +434,7 @@
       "keybinding": "Téléphone : panneau MJ / Mon téléphone (joueur)",
       "numberPrefix": {
         "name": "Préfixe des numéros",
-        "hint": "Début des numéros donnés aux nouveaux appareils (555- par défaut, NC- en Cyberpunk) : 555-0123. Les numéros en 02xx (555-0200 à 555-0299) ne sont jamais attribués : gardez-les pour l'annuaire PNJ."
+        "hint": "Début des numéros donnés aux nouveaux appareils (555- en moderne, NC- en science-fiction ; suit l'univers tant que vous n'en tapez pas un autre) : 555-0123. Les numéros en 02xx (555-0200 à 555-0299) ne sont jamais attribués : gardez-les pour l'annuaire PNJ."
       },
       "universe": {
         "name": "Univers",
@@ -496,6 +496,11 @@
           "Via": {
             "sat": "relais longue portée"
           }
+        },
+        "Features": {
+          "satellite": "Relais longue portée",
+          "satelliteSetting": "Fonction avancée : Relais longue portée",
+          "satelliteHint": "Option relais longue portée pour les appareils mobiles : fonctionne hors du réseau local, le MJ accorde chaque liaison relais."
         }
       },
       "retro": {
@@ -523,7 +528,13 @@
           "Link": "Guide de l'abonné"
         }
       },
-      "modern": {},
+      "modern": {
+        "Features": {
+          "satellite": "Communications satellite",
+          "satelliteSetting": "Fonction avancée : Communications satellite",
+          "satelliteHint": "Option satellite pour smartphones, bipeurs et laptops : fonctionne sans réseau mobile, le MJ accorde chaque liaison."
+        }
+      },
       "cyberpunk": {
         "Lock": {
           "Session": "Protégé par ICE",
@@ -605,6 +616,11 @@
         },
         "Warn": {
           "SmsNoSat": "Uplink introuvable. Message non envoyé."
+        },
+        "Features": {
+          "satellite": "Uplink orbital",
+          "satelliteSetting": "Fonction avancée : Uplink orbital",
+          "satelliteHint": "Option uplink orbital pour les appareils mobiles : fonctionne hors du réseau urbain, le MJ accorde chaque uplink."
         }
       }
     },

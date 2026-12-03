@@ -1,5 +1,5 @@
 import { ApplicationV2, HANGUP_SRC, MODULE_ID, SECURE_SRC, SOCKET } from "./constants.js";
-import { allPhones, callLookClass, directoryActor, findNpc, getLog, getPhoneData, isFixed, isNpcHeld, knownNpcFace, npcCarrier, patchLog, publicNpc } from "./devices.js";
+import { allPhones, callLookClass, directoryActor, findNpc, getLog, getPhoneData, isFixed, isNpcHeld, isSecure, knownNpcFace, npcCarrier, patchLog, publicNpc } from "./devices.js";
 import { esc, isActiveGM, isMasked, playLocal, rerenderAll, shieldIcon } from "./util.js";
 import { t } from "./i18n.js";
 import { PlayerPhone } from "./player-phone.js";
@@ -25,7 +25,7 @@ export function agentSide(item, userId) {
   const actor = item?.parent instanceof Actor ? item.parent : user?.character ?? null;
   const place = isFixed(phone) ? game.scenes.get(phone.sceneId)?.name : null;
   const name = actor?.name ?? user?.name ?? "?";
-  return { pc: true, compromised: !!phone?.compromised, secure: !!phone?.secure, name, img: actor?.img ?? null, sub: [phone?.label, place].filter(Boolean).join(", "), seen: name, number: String(phone?.number ?? ""), userIds: userId ? [userId] : [], itemUuid: item?.uuid ?? null };
+  return { pc: true, compromised: !!phone?.compromised, secure: isSecure(phone), name, img: actor?.img ?? null, sub: [phone?.label, place].filter(Boolean).join(", "), seen: name, number: String(phone?.number ?? ""), userIds: userId ? [userId] : [], itemUuid: item?.uuid ?? null };
 }
 
 /** GM: an installed device while it rings for the room: the device and its place, no agent's face. */

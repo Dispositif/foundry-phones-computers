@@ -21,7 +21,7 @@ import { registerEnrichers, runJournalLink } from "./journal-links.js";
 import { flushAll, flushPending, sendSms } from "./messages.js";
 import { restoreLive } from "./live-call.js";
 import { onNetworkGone } from "./player-calls.js";
-import { DEFAULT_UNIVERSE, UNIVERSES, applyGmLook, storedUniverseKey, universeKey } from "./universes.js";
+import { DEFAULT_UNIVERSE, UNIVERSES, applyGmLook, storedUniverseKey, universe, universeKey } from "./universes.js";
 import { PlayerPhone, cycleDevices } from "./player-phone.js";
 import { registerTour } from "./tour.js";
 import { maybeWelcome, openWelcome, welcomeOwnedDevices } from "./welcome.js";
@@ -29,7 +29,7 @@ import { maybeNews, openNews } from "./news.js";
 import { hangUp, ring } from "./ring.js";
 import { onSocket } from "./socket.js";
 import { esc, isActiveGM, norm, rerenderAll } from "./util.js";
-import { initFeatures, registerFeatureSettings } from "./features.js";
+import { FEATURES, featureAvailable, initFeatures, registerFeatureSettings } from "./features.js";
 import { resetOpenSky } from "./satellite.js";
 import { t, tn } from "./i18n.js";
 
@@ -168,6 +168,8 @@ Hooks.once("init", () => {
     type: String,
     default: "555-"
   });
+  // Universe the number prefix was last set for (see syncNumberPrefix).
+  game.settings.register(MODULE_ID, "numberPrefixUniverse", { scope: "world", config: false, type: String, default: "" });
   game.settings.register(MODULE_ID, "directory", {
     scope: "world",
     config: false,
@@ -302,6 +304,37 @@ async function migrateUniverse() {
   }
 }
 
+/**
+ * Active GM: the number prefix follows the universe (555- modern, NC- sci-fi) when the universe changed,
+ * unless the GM typed their own prefix.
+ */
+async function syncNumberPrefix() {
+  try {
+    const u = universeKey();
+    const last = game.settings.get(MODULE_ID, "numberPrefixUniverse");
+    if (last === u) return;
+    const defaults = new Set(["555-", "KX-", ...Object.values(UNIVERSES).map((x) => x.numberPrefix).filter(Boolean)]);
+    if (defaults.has(game.settings.get(MODULE_ID, "numberPrefix"))) await game.settings.set(MODULE_ID, "numberPrefix", universe().numberPrefix ?? "555-");
+    await game.settings.set(MODULE_ID, "numberPrefixUniverse", u);
+  } catch (err) {
+    console.warn(`${MODULE_ID} | could not update the number prefix`, err);
+  }
+}
+
+/**
+ * Foundry's settings list: advanced feature labels use the universe's vocabulary, and features
+ * the universe doesn't offer are hidden (a universe change reloads the world).
+ */
+function universeFeatureLabels() {
+  for (const key of FEATURES) {
+    const c = game.settings.settings.get(`${MODULE_ID}.feature-${key}`);
+    if (!c) continue;
+    c.config = featureAvailable(key);
+    c.name = t(`Features.${key}Setting`);
+    c.hint = t(`Features.${key}Hint`);
+  }
+}
+
 /** Active GM: removes the stored values of settings that no longer exist (the player floating button is always on now). */
 async function dropRemovedSettings() {
   try {
@@ -327,6 +360,7 @@ Hooks.once("ready", async () => {
   // Universe accent on the GM panel and floating buttons (CSS: body[data-spt-universe]).
   document.body.dataset.sptUniverse = universeKey();
   applyGmLook();
+  universeFeatureLabels();
   initFeatures(allPhones({ jammers: true }).length > 0);
   game.socket.on(SOCKET, onSocket);
   welcomeOwnedDevices();
@@ -341,6 +375,7 @@ Hooks.once("ready", async () => {
   if (isActiveGM()) {
     ensureDeviceItems();
     await migrateUniverse();
+    await syncNumberPrefix();
     await dropOldDirectoryTip();
     await dropRemovedSettings();
     resetOpenSky();

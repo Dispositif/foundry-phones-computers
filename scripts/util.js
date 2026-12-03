@@ -57,8 +57,6 @@ export function randomNumber() {
   try {
     prefix = game.settings.get(MODULE_ID, "numberPrefix") ?? prefix;
   } catch {}
-  // Default prefix kept: the universe may have its own (NC- in Cyberpunk).
-  if (prefix === "555-") prefix = universe().numberPrefix ?? prefix;
   return `${prefix}0${String(n).padStart(3, "0")}`;
 }
 
