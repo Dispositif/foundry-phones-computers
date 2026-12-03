@@ -1,8 +1,9 @@
 import { ApplicationV2, MODES, MODULE_ID, SOCKET } from "./constants.js";
-import { getLog, getPhoneData, hasSignal, isUnread, markEntryRead, modeOf, skinOf } from "./devices.js";
+import { getLog, getPhoneData, hasSignal, isUnread, markEntryRead, modeOf } from "./devices.js";
 import { esc, onRerender, shieldIcon } from "./util.js";
 import { BOOT_MS, bootText } from "./names.js";
 import { t } from "./i18n.js";
+import { placeOnce, rememberPlace } from "./window-pos.js";
 /* -------------------------------------------- */
 /*  Pager (player side): its own small window   */
 /* -------------------------------------------- */
@@ -126,8 +127,12 @@ export class PagerWindow extends ApplicationV2 {
     const list = phone ? pages(phone) : [];
     const off = !phone || modeOf(phone) === "off";
     el.querySelector(".spt-pager-led")?.classList.toggle("on", !off && list.some(isUnread));
-    // Neon look: black screen, cyan text (the green LCD otherwise).
-    el.classList.toggle("spt-pager-neon", !!phone && skinOf(phone) === "neon");
+    placeOnce(this);
+  }
+
+  _preClose(options) {
+    rememberPlace(this);
+    return super._preClose?.(options);
   }
 
   _onClose(options) {

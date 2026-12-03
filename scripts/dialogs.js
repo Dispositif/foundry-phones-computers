@@ -250,6 +250,7 @@ const NEW_KINDS = [
   { key: "computer", model: "computer", carried: true },
   { key: "tablet", model: "tablet", carried: true },
   { key: "wrist", model: "wrist", carried: true },
+  { key: "neural", model: "neural", carried: true },
   { key: "jammer", model: "jammer", carried: true },
   { key: "landline", model: "landline", theme: "modern" },
   { key: "rotary", model: "landline", theme: "vintage", icon: "rotary" },

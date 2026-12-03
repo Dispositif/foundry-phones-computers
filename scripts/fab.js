@@ -8,6 +8,8 @@ import { openPanel, openPhone } from "./main.js";
 import { activeCall } from "./player-calls.js";
 import { hideDevice, shownDevice } from "./player-phone.js";
 import { myActiveJammers } from "./jammer.js";
+import { frameKind } from "./frames.js";
+import { gmIcon } from "./universes.js";
 /* -------------------------------------------- */
 /*  Floating button (players, and GM network)   */
 /* -------------------------------------------- */
@@ -67,7 +69,9 @@ export function updateFab() {
   if (game.user.isGM) return updateGmFab();
   let fab = document.getElementById("spt-phone-fab");
   const mine = myPhones();
-  const personal = mine.filter((p) => !isFixed(p.phone));
+  // A worn wrist comm (its window open on it) stands for its own button: left out here.
+  const worn = wornWrist();
+  const personal = mine.filter((p) => !isFixed(p.phone) && p.item.uuid !== worn);
   // Room buttons: installed devices in the room where the agent is, and shared ones with no place
   // (reached over the network from anywhere, e.g. a case file database). Not a room device used from afar.
   const rooms = mine.filter((p) => isFixed(p.phone) && (!game.scenes.get(p.phone.sceneId) || landlineUsers(p.phone).some((u) => u.id === game.user.id)));
@@ -117,6 +121,14 @@ export function updateFab() {
   markOpen(fab);
   markNew(fab, mine);
   animateMoves(fab, before);
+}
+
+/** Player: the wrist comm shown in the device window (open, not minimized), or null. */
+function wornWrist() {
+  const app = foundry.applications.instances.get("spt-player-phone");
+  if (!app?.rendered || app.minimized) return null;
+  const p = app._current?.();
+  return p && frameKind(p.phone) === "wrist" ? p.item.uuid : null;
 }
 
 /** Device a floating button stands for. */
@@ -369,7 +381,7 @@ function updateGmFab() {
   let main = fab.querySelector(".spt-fab-main");
   if (!main) fab.prepend((main = fabButton("spt-fab-main")));
   main.dataset.gm = "1";
-  main.querySelector("i").className = "fas fa-tower-cell";
+  main.querySelector("i").className = gmIcon();
   const n = gmUnread();
   setFabBadge(main, n);
   // An agent is calling you: orange, and a click brings the call window back.

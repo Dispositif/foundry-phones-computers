@@ -61,12 +61,14 @@ export const FRAMES = {
     width: 660, height: 480,
     after: `<div class="spt-frame-deco spt-ship-keys" aria-hidden="true"><span class="r" data-spt-key="power"></span><span class="y" data-spt-key="msg"></span><span class="g" data-spt-key="files"></span><span class="g2" data-spt-key="send"></span></div><span class="spt-frame-deco spt-ship-hazard"></span><span class="spt-frame-deco spt-ship-name"></span>`
   },
-  // Wrist comm: a small module (tiny screen, 2 keys); the screen proper floats above it
-  // (Holo: a hologram projected from the lens; Neural HUD: an overlay, no light cone).
+  // Comm pebble (wrist comm), Holo look: a small module (tiny screen, 2 keys); the screen proper
+  // is a hologram projected above it.
   wrist: {
-    width: 360, height: 600,
-    after: `<span class="spt-frame-deco spt-wrist-cone"></span><div class="spt-frame-deco spt-wrist-pod" aria-hidden="true"><span class="lens"></span><span class="spt-wrist-mini"></span><span class="k a" data-spt-key="holo"><i></i></span><span class="k b" data-spt-key="end"><i></i></span><span class="led"></span></div>`
+    width: 360, height: 570,
+    after: `<span class="spt-frame-deco spt-wrist-cone"></span><div class="spt-frame-deco spt-wrist-pod" aria-hidden="true"><span class="lens"></span><span class="spt-wrist-mini" data-spt-key="screen"></span><span class="k a" data-spt-key="holo"><i></i></span><span class="k b" data-spt-key="end"><i></i></span><span class="led"></span></div>`
   },
+  // Neural HUD: an implant, no body. Only the overlay, opened from the floating button.
+  hud: { width: 480, height: 580 },
   monitor: {
     width: 640, height: 440,
     before: `<span class="spt-frame-deco spt-frame-led"></span>`,
@@ -88,6 +90,7 @@ export function frameKind(phone) {
   if (model === "desktop") return ["console", "military"].includes(skin) ? "crt" : "monitor";
   if (model === "landline") return skin === "modern" ? "desk" : "rotary";
   if (model === "satphone") return "bricksat";
+  if (model === "neural") return "hud";
   if (model === "tablet") return ["field", "fieldglitch"].includes(skin) ? "field" : "tablet";
   return FRAMES[model] ? model : null;
 }

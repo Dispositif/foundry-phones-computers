@@ -75,7 +75,7 @@
    The window has no body: the module sits at the bottom, the display (.window-content) above it.
    Holo (the model's own look): a hologram projected from the lens. Neural HUD: an overlay, no cone. */
 .application.spt-player-phone.spt-frame-wrist:not(.minimized) {
-  padding: 30px 0 150px; border-radius: 0; background: transparent; box-shadow: none; pointer-events: none;
+  padding: 30px 0 120px; border-radius: 0; background: transparent; box-shadow: none; pointer-events: none;
 }
 .spt-player-phone.spt-frame-wrist:not(.minimized) > :is(.window-header, .window-content, .controls-dropdown) { pointer-events: auto; }
 .spt-player-phone.spt-frame-wrist:not(.minimized) > .window-resize-handle { display: none; }
@@ -88,36 +88,53 @@
 .spt-frame-wrist.spt-holo-off .spt-wrist-cone { display: none; }
 .spt-player-phone.spt-frame-wrist.spt-holo-off:not(.minimized) > .window-header { opacity: 0.35; }
 
-/* The module: graphite pod, lens, tiny screen, two keys, unread light. */
-.spt-frame-wrist .spt-wrist-pod {
-  left: 50%; bottom: 8px; width: 184px; height: 96px; transform: translateX(-50%); border-radius: 30px;
-  background: linear-gradient(170deg, #5d6672, #353b44 50%, #22262c);
-  box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), inset 0 -3px 0 rgba(0,0,0,0.4), 0 14px 24px rgba(0,0,0,0.6);
+/* Neural HUD (comm pebble): no body, only the overlay with a discreet header. */
+.application.spt-player-phone.spt-frame-hud:not(.minimized) {
+  padding: 30px 0 0; border-radius: 0; background: transparent; box-shadow: none; pointer-events: none;
 }
-.spt-frame-wrist .spt-wrist-pod::before { content: ""; position: absolute; inset: 5px; border-radius: 26px; background: linear-gradient(170deg, #4a525d, #2b3037 60%, #1d2025); }
-.spt-wrist-pod .lens { position: absolute; left: 50%; top: 7px; width: 36px; height: 7px; transform: translateX(-50%); border-radius: 4px; background: #0c1116; box-shadow: inset 0 0 0 1px #000; }
-.spt-frame-wrist:not(.spt-holo-off) .spt-wrist-pod .lens { background: radial-gradient(ellipse, #d9f7ff, #38bdf8 45%, #0c1116 80%); box-shadow: 0 0 10px #7fe3ff; }
+.spt-player-phone.spt-frame-hud:not(.minimized) > :is(.window-header, .window-content, .controls-dropdown, .window-resize-handle) { pointer-events: auto; }
+/* Resize corner: a small cyan wedge in the bottom-right corner. */
+.spt-player-phone.spt-frame-hud:not(.minimized) > .window-resize-handle {
+  right: 0; bottom: 0; width: 16px; height: 16px; z-index: 30; border: 0; color: transparent; cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 55%, rgba(25,240,255,0.75) 56%); opacity: 0.6;
+}
+.spt-player-phone.spt-frame-hud:not(.minimized) > .window-resize-handle:hover { opacity: 1; }
+.spt-player-phone.spt-frame-hud:not(.minimized) > .window-header { height: 26px; padding: 0 6px; color: #f2e6ff; }
+.spt-player-phone.spt-frame-hud:not(.minimized) > .window-header .header-control { width: 18px; height: 18px; font-size: 10px; background: rgba(0,0,0,0.35); }
+
+/* The module, a pebble: the tiny screen fills its face, the lens on top, the two keys on its sides
+   (left: display / answer, right: end), the unread light in the screen's corner. */
+.spt-frame-wrist .spt-wrist-pod {
+  left: 50%; bottom: 8px; width: 72px; height: 66px; transform: translateX(-50%); border-radius: 20px;
+  background: linear-gradient(170deg, #5d6672, #353b44 50%, #22262c);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), inset 0 -3px 0 rgba(0,0,0,0.4), 0 10px 18px rgba(0,0,0,0.6);
+}
+/* Dragging the module moves the window; its tiny screen shows or puts away the display (click). */
+.spt-player-phone.spt-framed.spt-frame-wrist .spt-wrist-pod { pointer-events: auto; cursor: grab; touch-action: none; }
+.spt-wrist-pod .lens { position: absolute; left: 50%; top: 3px; width: 20px; height: 4px; transform: translateX(-50%); border-radius: 3px; background: #0c1116; box-shadow: inset 0 0 0 1px #000; }
+.spt-frame-wrist:not(.spt-holo-off) .spt-wrist-pod .lens { background: radial-gradient(ellipse, #d9f7ff, #38bdf8 45%, #0c1116 80%); box-shadow: 0 0 8px #7fe3ff; }
 .spt-wrist-mini {
-  position: absolute; left: 50%; top: 21px; width: 70px; height: 52px; transform: translateX(-50%); overflow: hidden;
-  border-radius: 9px; padding: 5px 6px; background: #05080b; box-shadow: inset 0 0 0 2px #0e1318, 0 0 0 1px #6b7480;
+  position: absolute; left: 8px; right: 8px; top: 10px; bottom: 9px; overflow: hidden;
+  border-radius: 10px; padding: 4px 5px; background: #05080b; box-shadow: inset 0 0 0 2px #0e1318, 0 0 0 1px #6b7480;
   font: 600 10px/1.2 "IBM Plex Mono", Menlo, Consolas, monospace; color: #7fe3ff; text-shadow: 0 0 4px rgba(127,227,255,0.6);
 }
-.spt-wrist-mini .row { display: flex; justify-content: space-between; font-size: 9px; opacity: 0.8; }
-.spt-wrist-mini .big { display: block; margin-top: 4px; text-align: center; font-size: 15px; }
+.spt-wrist-mini .row { display: flex; justify-content: space-between; padding-right: 6px; font-size: 9px; opacity: 0.8; }
+.spt-wrist-mini .big { display: block; margin-top: 3px; text-align: center; font-size: 13px; white-space: nowrap; }
 .spt-wrist-mini .name { display: block; margin-top: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-align: center; font-size: 11px; color: #ffc35c; }
-.spt-wrist-pod .k { position: absolute; top: 33px; width: 22px; height: 28px; border-radius: 7px; background: linear-gradient(#6c7581, #3a4048); box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 2px 0 #111; }
-.spt-wrist-pod .k.a { left: 20px; }
-.spt-wrist-pod .k.b { right: 20px; }
-.spt-wrist-pod .k i { position: absolute; inset: 9px 8px; border-radius: 2px; background: #38bdf8; opacity: 0.85; }
-.spt-wrist-pod .k.b i { border-radius: 50%; background: #e2574c; }
-.spt-wrist-pod .k:hover { filter: brightness(1.15); }
-.spt-wrist-pod .led { position: absolute; left: 50%; bottom: 10px; width: 6px; height: 6px; transform: translateX(-50%); border-radius: 50%; background: #2a3038; }
-.spt-frame-wrist.spt-unread .spt-wrist-pod .led { background: #7fe3ff; box-shadow: 0 0 8px #7fe3ff; }
+.spt-wrist-pod .k { position: absolute; top: 20px; width: 7px; height: 26px; border-radius: 3px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 1px 0 #111; }
+/* A wider hit area than the thin key. */
+.spt-wrist-pod .k::before { content: ""; position: absolute; inset: -4px -6px; }
+.spt-wrist-pod .k i { display: none; }
+.spt-wrist-pod .k.a { left: -6px; background: linear-gradient(90deg, #38bdf8, #2a6c8c); }
+.spt-wrist-pod .k.b { right: -6px; background: linear-gradient(270deg, #e2574c, #8c2e27); }
+.spt-wrist-pod .k:hover { filter: brightness(1.2); }
+.spt-wrist-pod .led { position: absolute; right: 11px; top: 14px; width: 4px; height: 4px; border-radius: 50%; background: #1a2027; z-index: 1; pointer-events: none; }
+.spt-frame-wrist.spt-unread .spt-wrist-pod .led { background: #7fe3ff; box-shadow: 0 0 6px #7fe3ff; }
 
 /* Holo: light cone from the lens to the display. */
 .spt-frame-wrist .spt-wrist-cone {
-  left: 0; right: 0; bottom: 96px; height: 54px; z-index: 0;
-  clip-path: polygon(45% 100%, 55% 100%, 100% 0, 0 0);
+  left: 0; right: 0; bottom: 71px; height: 49px; z-index: 0;
+  clip-path: polygon(47% 100%, 53% 100%, 100% 0, 0 0);
   background: linear-gradient(0deg, rgba(127,227,255,0.4), rgba(127,227,255,0.04));
 }
 
@@ -129,7 +146,7 @@
   --skin-btn-bg: transparent; --skin-btn-fg: #c9f3ff; --skin-btn-border: rgba(200,245,255,0.6); --skin-radius: 3px; --skin-link: #9fe9ff;
 }
 .spt-player-phone.spt-frame-wrist.spt-skin-wrist:not(.minimized) > .window-content {
-  background: var(--skin-bg); border: 1px solid rgba(127,227,255,0.55); text-shadow: 0 0 6px rgba(127,227,255,0.6);
+  font-size: 1.2em; background: var(--skin-bg); border: 1px solid rgba(127,227,255,0.55); text-shadow: 0 0 6px rgba(127,227,255,0.6);
   box-shadow: 0 0 22px rgba(56,189,248,0.35), inset 0 0 28px rgba(56,189,248,0.15); backdrop-filter: blur(1px);
 }
 .spt-player-phone.spt-frame-wrist.spt-skin-wrist:not(.minimized) > .window-content::after {
@@ -140,6 +157,10 @@
 .spt-player-phone.spt-skin-wrist :is(.spt-phone-top, .spt-phone-foot) { background: transparent; }
 .spt-player-phone.spt-skin-wrist .spt-phone-top { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.86em; border-bottom: 1px solid var(--skin-line); }
 .spt-player-phone.spt-skin-wrist .spt-phone-top :is(a, i, .spt-mode) { color: var(--skin-fg); }
+/* Ring / vibrate toggle: no Foundry button border (red on hover or focus), a thin cyan ring when on. */
+.application.spt-player-phone.spt-skin-wrist .spt-modes .spt-mode,
+.application.spt-player-phone.spt-skin-wrist .spt-modes .spt-mode:is(:hover, :focus, :focus-visible, :active, .active) { background: transparent; border: 0; outline: none; color: var(--skin-fg); }
+.application.spt-player-phone.spt-skin-wrist .spt-modes .spt-mode.active { box-shadow: 0 0 0 1px rgba(127,227,255,0.6) inset; }
 .spt-player-phone.spt-skin-wrist .spt-conv-head strong { color: #fff; }
 .spt-player-phone.spt-skin-wrist .spt-bubble { border-radius: 2px 10px 10px 10px; }
 .spt-player-phone.spt-skin-wrist .spt-bubble.in { background: rgba(127,227,255,0.08); color: #e8f9ff; border: 1px solid rgba(127,227,255,0.45); }
@@ -150,17 +171,16 @@
 
 /* Neural HUD look: an overlay on the eye. No cone, corner brackets, magenta and cyan, colour split. */
 .spt-player-phone.spt-skin-neural {
-  --skin-bg: rgba(16, 4, 26, 0.42); --skin-fg: #f2e6ff; --skin-font: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  --skin-bg: rgba(16, 4, 26, 0.3); --skin-fg: #f2e6ff; --skin-font: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
   --skin-line: rgba(255,43,214,0.45); --skin-line-soft: rgba(25,240,255,0.16); --skin-hover: rgba(25,240,255,0.1);
   --skin-input-bg: rgba(25,240,255,0.05); --skin-input-border: rgba(25,240,255,0.6);
   --skin-btn-bg: transparent; --skin-btn-fg: #19f0ff; --skin-btn-border: rgba(25,240,255,0.7); --skin-radius: 0; --skin-link: #ff5ce1;
 }
-.spt-frame-wrist.spt-skin-neural .spt-wrist-cone { display: none; }
-.spt-player-phone.spt-frame-wrist.spt-skin-neural:not(.minimized) > .window-content {
-  background: var(--skin-bg); border-radius: 0; text-shadow: -1px 0 rgba(255,43,214,0.45), 1px 0 rgba(25,240,255,0.45);
+.spt-player-phone.spt-frame-hud.spt-skin-neural:not(.minimized) > .window-content {
+  font-size: 1.2em; background: var(--skin-bg); border-radius: 0; text-shadow: -1px 0 rgba(255,43,214,0.45), 1px 0 rgba(25,240,255,0.45);
 }
 /* Corner brackets. */
-.spt-player-phone.spt-frame-wrist.spt-skin-neural:not(.minimized) > .window-content::after {
+.spt-player-phone.spt-frame-hud.spt-skin-neural:not(.minimized) > .window-content::after {
   content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none;
   background:
     linear-gradient(#19f0ff, #19f0ff) top left / 22px 2px, linear-gradient(#19f0ff, #19f0ff) top left / 2px 22px,
@@ -182,19 +202,13 @@
 .spt-player-phone.spt-skin-neural .spt-incoming .spt-caller { color: #fff; letter-spacing: 0.16em; text-transform: uppercase; text-shadow: 0 0 8px #ff2bd6; }
 /* The caller's face as a targeted, high-contrast magenta trace. */
 .spt-player-phone.spt-skin-neural .spt-live-face { border-radius: 0; border-color: #19f0ff; filter: grayscale(1) contrast(1.6) sepia(1) hue-rotate(260deg) saturate(3) opacity(0.85); box-shadow: 0 0 0 4px rgba(16,4,26,0.4), 0 0 0 5px #ff2bd6, 0 0 14px rgba(255,43,214,0.6); }
-.spt-frame-wrist.spt-skin-neural .spt-wrist-pod { background: linear-gradient(170deg, #3c3546, #221d2a 55%, #15121a); }
-.spt-frame-wrist.spt-skin-neural .spt-wrist-pod::before { background: linear-gradient(170deg, #2e2838, #1b1722 60%, #120f17); }
-.spt-frame-wrist.spt-skin-neural:not(.spt-holo-off) .spt-wrist-pod .lens { background: radial-gradient(ellipse, #ffd6f6, #ff2bd6 45%, #0c1116 80%); box-shadow: 0 0 10px #ff2bd6; }
-.spt-frame-wrist.spt-skin-neural .spt-wrist-mini { color: #19f0ff; text-shadow: -1px 0 rgba(255,43,214,0.6), 1px 0 rgba(25,240,255,0.6); }
-.spt-frame-wrist.spt-skin-neural .spt-wrist-pod .k.a i { background: #19f0ff; }
-.spt-frame-wrist.spt-skin-neural.spt-unread .spt-wrist-pod .led { background: #ff2bd6; box-shadow: 0 0 8px #ff2bd6; }
 
 /* Motion: the display unfolds (Holo) or flickers in (Neural HUD); the interference line drifts;
    the module shakes while a call rings. */
 @media (prefers-reduced-motion: no-preference) {
   .spt-player-phone.spt-frame-wrist.spt-skin-wrist:not(.minimized, .spt-holo-off) > .window-content { animation: spt-holo-in 0.3s ease-out; transform-origin: 50% 100%; }
   .spt-player-phone.spt-frame-wrist.spt-skin-wrist:not(.minimized) > .window-content::after { animation: spt-holo-line 7s linear infinite; }
-  .spt-player-phone.spt-frame-wrist.spt-skin-neural:not(.minimized, .spt-holo-off) > .window-content { animation: spt-hud-in 0.45s steps(6, end); }
+  .spt-player-phone.spt-frame-hud.spt-skin-neural:not(.minimized) > .window-content { animation: spt-hud-in 0.45s steps(6, end); }
   .spt-frame-wrist.spt-in-call .spt-wrist-pod { animation: spt-wrist-buzz 1.2s ease-in-out infinite; }
   .spt-frame-wrist.spt-in-call .spt-wrist-cone { animation: spt-holo 2.4s ease-in-out infinite; }
 }

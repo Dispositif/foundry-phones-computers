@@ -3,7 +3,7 @@ import { allPhones, getLog, hasSignal, isComputer, isFixed, isPager, keyFor, mod
 import { operatorName } from "./names.js";
 import { openPanel } from "./main.js";
 import { startTour, tourAvailable } from "./tour.js";
-import { catalogUrl, UNIVERSES, universeKey } from "./universes.js";
+import { catalogUrl, gmIcon, UNIVERSES, universeKey } from "./universes.js";
 import { esc, isActiveGM } from "./util.js";
 import { t } from "./i18n.js";
 
@@ -30,6 +30,13 @@ function carriedBy(actor) {
 
 export class WelcomeApp extends ApplicationV2 {
   static instance = null;
+
+  /** GM icon of the universe (satellite dish in sci-fi). */
+  _initializeApplicationOptions(options) {
+    options = super._initializeApplicationOptions(options);
+    options.window.icon = gmIcon();
+    return options;
+  }
 
   static DEFAULT_OPTIONS = {
     id: "spt-welcome",
@@ -72,7 +79,7 @@ export class WelcomeApp extends ApplicationV2 {
       agents.length ? check(!bare, bare ? t("Welcome.ReadyBare", { n: bare }) : t("Welcome.ReadyDevices")) : ""
     ].join("");
     return `<div class="spt-wl">
-      <p class="spt-wl-lead"><i class="fas fa-tower-cell"></i> ${t("Welcome.Lead")}</p>
+      <p class="spt-wl-lead"><i class="${gmIcon()}"></i> ${t("Welcome.Lead")}</p>
       <ul class="spt-wl-points">
         <li><i class="fas fa-mobile-screen"></i> ${t("Welcome.PointDevice")}</li>
         <li><i class="fas fa-user-secret"></i> ${t("Welcome.PointNpc", { panel })}</li>
@@ -88,7 +95,7 @@ export class WelcomeApp extends ApplicationV2 {
       <p class="hint spt-wl-universe-hint">${t("Welcome.UniverseHint")}</p>
       <footer class="spt-wl-footer">
         ${tourAvailable() ? `<button type="button" data-action="tour"><i class="fas fa-route"></i> ${t("Welcome.Tour")}</button>` : ""}
-        <button type="button" data-action="panel"><i class="fas fa-tower-cell"></i> ${t("Welcome.OpenPanel", { panel })}</button>
+        <button type="button" data-action="panel"><i class="${gmIcon()}"></i> ${t("Welcome.OpenPanel", { panel })}</button>
       </footer>
       <p class="spt-wl-more"><a data-action="settings"><i class="fas fa-toolbox"></i> ${t("Welcome.MoreTools")}</a></p>
       <p class="spt-wl-reopen">${t("Welcome.Reopen", { panel })}</p>
@@ -186,7 +193,7 @@ export function openPlayerGuide() {
     window: { title: t("Guide.Title"), icon: "fas fa-circle-question" },
     classes: ["spt-dialog", "spt-guide"],
     position: { width: 440 },
-    content: `<ul class="spt-guide-list">${items}</ul><p class="spt-guide-credit"><i class="fas fa-tower-cell"></i> ${t("Guide.Credit", { version: moduleVersion() })}
+    content: `<ul class="spt-guide-list">${items}</ul><p class="spt-guide-credit"><i class="${gmIcon()}"></i> ${t("Guide.Credit", { version: moduleVersion() })}
       · <a href="${catalogUrl()}" target="_blank" rel="noopener">${t("Guide.Catalog")}</a></p>`,
     buttons: [{ action: "ok", label: t("Guide.Ok"), icon: "fas fa-check", default: true }]
   }).render({ force: true });

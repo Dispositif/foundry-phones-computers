@@ -31,6 +31,8 @@ export const MODELS = {
   desktop: { get label() { return t("Model.desktop"); }, icon: "fa-desktop", fixed: true, sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg" },
   // Sci-fi wrist comm: calls and short texts, holographic calls.
   wrist: { get label() { return t("Model.wrist"); }, icon: "fa-clock", sms: true, callerId: true, attachments: false, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
+  // Neural HUD (Cyberpunk): an implant, no body. Its overlay opens from the floating button. Own look: "neural".
+  neural: { get label() { return t("Model.neural"); }, icon: "fa-eye", sms: true, callerId: true, attachments: false, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
   // Sci-fi ship (or station) console: an installed computer whose messages read as a chat. Own look: "tech".
   shipconsole: { get label() { return t("Model.shipconsole"); }, icon: "fa-terminal", fixed: true, skin: "tech", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "mail.ogg" },
   // Sci-fi data tablet: a computer (address, files) whose messages read as a chat.
@@ -163,6 +165,10 @@ export function playerUnread(phone) {
 /** Ring mode (on, silent, off). Computers have none: always on. */
 export function modeOf(phone) {
   if (isComputer(phone)) return "on";
+  // Neural HUD: an implant, never off, always silent (only its wearer notices a call).
+  if (phone?.model === "neural") return "silent";
+  // Comm pebble: never switched off (rings or vibrates).
+  if (phone?.model === "wrist" && phone?.mode === "off") return "on";
   // A brick has no silent mode: it rings.
   if (modelOf(phone).noSilent && phone?.mode === "silent") return "on";
   return phone?.mode ?? "on";
@@ -184,16 +190,14 @@ export const THEMES = {
   console: { models: [...SCREENS, "shipconsole"] },
   military: { models: SCREENS },
   // Cyberpunk / neon noir looks
-  neon: { models: ["smartphone", "computer", "desktop", "pager", "jammer", "shipconsole"] },
-  glitch: { models: ["smartphone", "computer", "desktop", "shipconsole"] },
+  neon: { models: ["jammer", "shipconsole"] },
+  glitch: { models: ["shipconsole"] },
   // Clean sci-fi screen (ship console's own look).
   tech: { models: ["shipconsole"] },
   // Worn field slate: big amber screen, physical keys, bolted control module.
   field: { models: ["tablet"] },
   // Same slate, Glitch screen (split colours, blur, flicker).
-  fieldglitch: { models: ["tablet"] },
-  // Wrist comm, Cyberpunk: a neural HUD laid over the eye instead of a projected hologram.
-  neural: { models: ["wrist"] }
+  fieldglitch: { models: ["tablet"] }
 };
 export const SKINS = [...Object.keys(MODELS), ...Object.keys(THEMES)];
 
@@ -326,6 +330,16 @@ export async function migrateSatphones() {
     if (phone.model !== "brick" || !phone.satellite) continue;
     const patch = { [`flags.${MODULE_ID}.phone.model`]: "satphone" };
     if (item.img?.startsWith(`modules/${MODULE_ID}/icons/`)) patch.img = modelImg("satphone");
+    await item.update(patch);
+  }
+}
+
+/** Comm pebbles that had the former "Neural HUD" look become Neural HUD devices. */
+export async function migrateNeural() {
+  for (const { item, phone } of allPhones()) {
+    if (phone.model !== "wrist" || phone.theme !== "neural") continue;
+    const patch = { [`flags.${MODULE_ID}.phone.model`]: "neural", [`flags.${MODULE_ID}.phone.theme`]: DEFAULT_THEME };
+    if (item.img?.startsWith(`modules/${MODULE_ID}/icons/`)) patch.img = modelImg("neural");
     await item.update(patch);
   }
 }
@@ -942,6 +956,16 @@ export function iconOf(phone) {
   return modelOf(phone).icon;
 }
 
+/** Sci-fi comms (comm pebble, Neural HUD) reach people by an ID, not a phone number: text key suffix "Id". */
+export function idSuffix(phone) {
+  return ["wrist", "neural"].includes(phone?.model) ? "Id" : "";
+}
+
+/** Icon of the "Call" buttons: a handset, a speaking head on the Neural HUD (no phone there). */
+export function callIcon(phone) {
+  return phone?.model === "neural" ? "fa-head-side-cough" : "fa-phone";
+}
+
 export const modelImg = (model) => `modules/${MODULE_ID}/icons/${MODELS[model] ? model : "smartphone"}.svg`;
 
 /** Is the item image a default one (Foundry's or ours) that can be replaced? */
@@ -1104,7 +1128,7 @@ export async function unmarkPhone(item) {
 export function carriedPhone(user) {
   const actor = user?.character ?? null;
   if (!actor) return null;
-  const order = ["smartphone", "wrist", "mobile", "satphone", "brick"];
+  const order = ["smartphone", "wrist", "neural", "mobile", "satphone", "brick"];
   return allPhones()
     .filter((p) => p.actor === actor && order.includes(p.phone.model))
     .sort((a, b) => order.indexOf(a.phone.model) - order.indexOf(b.phone.model))[0] ?? null;

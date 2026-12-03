@@ -1,9 +1,9 @@
 import { openAttachment, pickImage } from "./attachments.js";
 import { ApplicationV2, MODULE_ID, SOCKET } from "./constants.js";
-import { addLog, allPhones, displayName, findContact, getLog, getPhoneData, hasSignal, inboxOf, isComputer, isFixed, isMailStyle, isLandline, isPager, isSatellite, isUnread, keyFor, markRead, modeOf, mutateLog, phoneLabel, playerUnread, sameConv, skinOf, SKINS } from "./devices.js";
+import { addLog, allPhones, idSuffix, displayName, findContact, getLog, getPhoneData, hasSignal, inboxOf, isComputer, isFixed, isMailStyle, isLandline, isPager, isSatellite, isUnread, keyFor, markRead, modeOf, mutateLog, phoneLabel, playerUnread, sameConv, skinOf, SKINS } from "./devices.js";
 import { DIAL_ANGLE, DIAL_DIGITS, DIAL_STOP } from "./dialer.js";
 import { contactsDialog, editPhoneDialog, giveDialog, playerCanGive, playerGiveDialog } from "./dialogs.js";
-import { loadLastDevice, myPhones, saveLastDevice } from "./fab.js";
+import { loadLastDevice, myPhones, saveLastDevice, updateFab } from "./fab.js";
 import { addFile, findFile, loadEntryDoc, loadFile, patchFile, removeFile, renameFile } from "./files.js";
 import { frameKind, FRAMES } from "./frames.js";
 import { bindDrop, bindIconSelects } from "./gm-panel.js";
@@ -14,6 +14,7 @@ import { openPager, PagerWindow } from "./pager.js";
 import { activeCall, endCall, outgoing, playerCall, playerSendSms } from "./player-calls.js";
 import { attShowHtml, findEntry, forwardEntry, openReader, showScreen } from "./share.js";
 import { deviceNotice, esc, nl2br, onRerender, setNoticeHost } from "./util.js";
+import { devicePos, deviceSize, saveDevicePos } from "./window-pos.js";
 import { fileViews } from "./views/files.js";
 import { headerViews } from "./views/header.js";
 import { contactViews } from "./views/contacts.js";
@@ -44,7 +45,7 @@ const PHONE_KEYS = {
   red: ["decline", "liveHangup", "outHangup", "liveDismiss", "back", "docBack", "contactBack", "photoBack", "openMenu"]
 };
 /** Wrist comm with its display put away: the window keeps only the module (header + module). */
-const WRIST_CLOSED_HEIGHT = 150;
+const WRIST_CLOSED_HEIGHT = 112;
 /** LCD backlight: how long it stays on after the last change or touch. */
 const LIT_MS = 8000;
 
@@ -359,7 +360,7 @@ export class PlayerPhone extends ApplicationV2 {
     const p = this._current();
     if (!p) return;
     const to = this._state.view === "new" ? this._state.to : this._state.key;
-    if (!to?.trim()) return deviceNotice(t("Warn.NameOrNumber"), { warn: true });
+    if (!to?.trim()) return deviceNotice(t(`Warn.NameOrNumber${idSuffix(p.phone)}`), { warn: true });
     playerCall(p.item, to);
   }
 
@@ -466,12 +467,52 @@ export class PlayerPhone extends ApplicationV2 {
   /** Smartphone: the glass reflection moves a little with the window across the screen (CSS --spt-glare). */
   setPosition(position) {
     const pos = super.setPosition(position);
+    this._rememberPos(pos);
     const el = this.element;
     if (el && Number.isFinite(pos?.left) && Number.isFinite(pos?.width) && window.innerWidth) {
       const shift = ((pos.left + pos.width / 2) / window.innerWidth - 0.5) * 80;
       el.style.setProperty("--spt-glare", `${Math.round(shift)}px`);
     }
     return pos;
+  }
+
+  /** Minimized or restored: the floating button shows or leaves out a worn wrist comm. */
+  async minimize() {
+    await super.minimize();
+    updateFab();
+  }
+
+  async maximize() {
+    await super.maximize();
+    updateFab();
+  }
+
+  /**
+   * Player: each device opens where it was left. Placed when the window shows another device;
+   * remembered as it moves (not while it is still being sized for a newly shown device).
+   */
+  _placeDevice(cur) {
+    if (this.gm) return;
+    const uuid = cur?.item.uuid ?? null;
+    if (uuid === this._posUuid) return;
+    this._posUuid = uuid;
+    // Neural HUD: the player may resize it; it keeps its size.
+    const size = uuid && frameKind(cur.phone) === "hud" ? deviceSize(uuid) : null;
+    if (size) this.setPosition(size);
+    const pos = uuid && devicePos(uuid, this.position.height);
+    if (pos) return void this.setPosition(pos);
+    // Neural HUD: first shown in the middle of the screen.
+    if (uuid && frameKind(cur.phone) === "hud") {
+      const { width, height } = this.position;
+      this.setPosition({ left: Math.max(0, (window.innerWidth - width) / 2), top: Math.max(0, (window.innerHeight - height) / 2) });
+    }
+  }
+
+  _rememberPos(pos) {
+    if (this.gm || !this._posUuid || !this.rendered || this._current()?.item.uuid !== this._posUuid) return;
+    const uuid = this._posUuid;
+    clearTimeout(this._posTimer);
+    this._posTimer = setTimeout(() => saveDevicePos(uuid, pos), 300);
   }
 
   /** LCD screens: the backlight comes on, then goes off LIT_MS later (purely visual). */
@@ -522,7 +563,7 @@ export class PlayerPhone extends ApplicationV2 {
       const p = this._current();
       return void (p && this._setMode(p, modeOf(p.phone) === "off" ? "on" : "off"));
     }
-    if (key === "holo" || key === "end") return void this._wristKey(key);
+    if (key === "holo" || key === "end" || key === "screen") return void this._wristKey(key);
     if (!PHONE_KEYS[key]) return;
     const content = this.element.querySelector(".window-content");
     // Switched off: the green key switches the phone on (the screen shows no power button).
@@ -542,6 +583,12 @@ export class PlayerPhone extends ApplicationV2 {
     const p = this._current();
     if (!p) return;
     const content = this.element.querySelector(".window-content");
+    // The module's tiny screen: shows or puts away the display (a call keeps it up).
+    if (key === "screen") {
+      if (modeOf(p.phone) === "off") return;
+      this._holoOff = !this._holoOff;
+      return void this.render();
+    }
     if (key === "holo") {
       if (modeOf(p.phone) === "off") {
         this._holoOff = false;
@@ -561,6 +608,53 @@ export class PlayerPhone extends ApplicationV2 {
     }
     this._holoOff = true;
     this.render();
+  }
+
+  /**
+   * Wrist comm: dragging the module (outside its keys) moves the window.
+   * A drag that moved does not count as a click on the tiny screen.
+   */
+  _bindWristDrag(el) {
+    // Moving the window by hand: no text selection on the way.
+    el.addEventListener("selectstart", (ev) => this._dragging && ev.preventDefault());
+    el.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0 || !this._dragZone(ev)) return;
+      const start = { x: ev.clientX, y: ev.clientY, left: this.position.left, top: this.position.top };
+      let moved = false;
+      const move = (e) => {
+        const dx = e.clientX - start.x, dy = e.clientY - start.y;
+        if (!moved && Math.hypot(dx, dy) < 4) return;
+        if (!moved) window.getSelection?.()?.removeAllRanges();
+        moved = this._dragging = true;
+        this.setPosition({ left: start.left + dx, top: start.top + dy });
+      };
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        this._dragging = false;
+        if (!moved) return;
+        // The click that ends a drag is not a click (only that one: dropped outside the window, none comes).
+        const swallow = (e) => e.stopImmediatePropagation();
+        el.addEventListener("click", swallow, { capture: true, once: true });
+        setTimeout(() => el.removeEventListener("click", swallow, { capture: true }), 0);
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+    });
+  }
+
+  /**
+   * Where a press may move the window: the comm pebble's body (outside its keys), and anywhere on the
+   * Neural HUD that is not a control (link, button, field, list row, scrollbar).
+   */
+  _dragZone(ev) {
+    const t = ev.target;
+    if (t.closest?.(".spt-wrist-pod")) return !t.closest(".k");
+    if (!this.element.classList.contains("spt-frame-hud") || !t.closest?.(".window-content")) return false;
+    if (t.closest("a, button, input, textarea, select, label, option, [data-action], [data-key], [contenteditable], .spt-bubble img")) return false;
+    // A press on a scrollbar scrolls.
+    if (t.clientWidth && ev.offsetX > t.clientWidth) return false;
+    return true;
   }
 
   /**
@@ -618,6 +712,8 @@ export class PlayerPhone extends ApplicationV2 {
 
   _onClose(options) {
     super._onClose?.(options);
+    // Reopened: placed again where its device was left.
+    this._posUuid = null;
     // Closed during a call: the call window takes over. Closed while dialing: the call is dropped (as closing the window did).
     if (!this.gm) phoneClosed();
     if (!this.gm && outgoing?.screen && !outgoing.done) outgoing.hangup();
@@ -643,7 +739,8 @@ export class PlayerPhone extends ApplicationV2 {
     // Wrist comm: a call brings up its display and shakes the module.
     this.element.classList.toggle("spt-in-call", !!this.element.querySelector(".window-content .spt-incoming"));
     this._applyWrist(cur);
-    const keyTitles = { up: "KeyUp", down: "KeyDown", select: "Back", msg: "Files.Chat", files: "Files.Tab", send: "Send", holo: "KeyHolo", end: "KeyRed" };
+    this._placeDevice(cur);
+    const keyTitles = { up: "KeyUp", down: "KeyDown", select: "Back", msg: "Files.Chat", files: "Files.Tab", send: "Send", holo: "KeyHolo", end: "KeyRed", screen: "KeyHoloScreen" };
     for (const k of this.element.querySelectorAll("[data-spt-key]")) k.title = keyTitles[k.dataset.sptKey] ? t(keyTitles[k.dataset.sptKey]) : k.dataset.sptKey === "power" ? t(modeOf(this._current()?.phone) === "off" ? "PowerOn" : "PowerOff") : k.dataset.sptKey === "menu" ? t("Menu.Title") : k.dataset.sptKey === "green" ? t(this.element.querySelector(".spt-offscreen") ? "PowerOn" : "KeyGreen") : t("KeyRed");
     // Mobile: the light blinks while a message or missed call is unread.
     this.element.classList.toggle("spt-unread", !!cur && playerUnread(cur.phone) > 0);
@@ -660,6 +757,7 @@ export class PlayerPhone extends ApplicationV2 {
     if (!el.dataset.sptKeys) {
       el.dataset.sptKeys = "1";
       el.addEventListener("click", (ev) => this._pressKey(ev));
+      this._bindWristDrag(el);
       for (const type of ["pointerdown", "keydown", "wheel"]) el.addEventListener(type, () => this._wake(), { passive: true });
     }
     // Banners: GM preparation, secure device.
@@ -796,6 +894,18 @@ export function cycleDevices(openDefault = null) {
 onRerender(() => {
   if (PlayerPhone.instance?.rendered) PlayerPhone.instance.render();
 });
+
+/** Player: a carried wrist comm is worn. Its window opens at login, display put away, where it was left. */
+export function wearWrist() {
+  if (game.user.isGM || PlayerPhone.instance?.rendered) return;
+  const p = myPhones().find((x) => !isFixed(x.phone) && frameKind(x.phone) === "wrist");
+  if (!p) return;
+  const app = PlayerPhone.instance ?? new PlayerPhone();
+  app._state.phoneUuid = p.item.uuid;
+  app._state.view = "list";
+  app._holoOff = true;
+  app.render({ force: true });
+}
 /**
  * Smartphone: a banner at the top of the screen for a new message, when the player is looking
  * at another screen of the same device. Click: opens the conversation. Locked or off: nothing.

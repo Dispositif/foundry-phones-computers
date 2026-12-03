@@ -1,5 +1,5 @@
 import { DialogV2, SOCKET } from "./constants.js";
-import { conversations, displayName, getLog, modelOf, skinOf } from "./devices.js";
+import { conversations, displayName, getLog, idSuffix, modelOf, skinOf } from "./devices.js";
 import { playerSendSms } from "./player-calls.js";
 import { deviceNotice, esc, isMasked } from "./util.js";
 import { t } from "./i18n.js";
@@ -114,7 +114,7 @@ export async function forwardEntry(p, e) {
     window: { title: t("Fwd.Forward"), icon: "fas fa-share" },
     position: { width: 340 },
     content: `<div class="spt-phone-form"><p>${t("Fwd.ForwardTo", { what: esc(what) })}</p>
-        <input type="text" name="to" list="spt-fwd-known" placeholder="${t("NameOrNumber")}" autofocus>
+        <input type="text" name="to" list="spt-fwd-known" placeholder="${t(`NameOrNumber${idSuffix(p.phone)}`)}" autofocus>
         <datalist id="spt-fwd-known">${known}</datalist></div>`,
     buttons: [
       { action: "ok", label: t("Fwd.Forward"), icon: "fas fa-share", default: true, callback: (event, button) => button.form.elements.to.value.trim() },

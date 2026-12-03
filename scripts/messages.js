@@ -49,7 +49,8 @@ export async function deliverToPhone(p, senderKeyOrName, text, att = null, { fwd
   if (!users.length) return false;
   const mode = modeOf(p.phone);
   // A pager also buzzes in silent mode, and opens by itself on the player's screen.
-  if (mode === "on" || (model.pager && mode === "silent")) {
+  // The Neural HUD (always silent) still beeps, heard by its wearer only (the sound plays on their client).
+  if (mode === "on" || (model.pager && mode === "silent") || p.phone.model === "neural") {
     const extraSock = model.pager ? { open: p.item.uuid, silent: mode === "silent" } : {};
     for (const u of users) game.socket.emit(SOCKET, { type: "sms", targetUserId: u.id, notif: model.notif, item: p.item.uuid, ...extraSock });
   }

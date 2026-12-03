@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../constants.js";
-import { callsOn, contactsOf, getPhoneData, modelOf, msgOn } from "../devices.js";
+import { callIcon, callsOn, contactsOf, getPhoneData, modelOf, msgOn } from "../devices.js";
 import { t } from "../i18n.js";
 import { esc } from "../util.js";
 /* Player window: the address book, inside the device (list with search, contact sheet). */
@@ -29,7 +29,7 @@ export const contactViews = {
             </div>
             <span class="spt-contact-acts">
               ${sms ? `<a data-action="open" data-key="${esc(key)}" title="${t("Contacts.Message")}"><i class="fas fa-comment"></i></a>` : ""}
-              ${calls && c.number ? `<a data-action="contactCall" data-key="${esc(key)}" title="${t("Call.Call")}"><i class="fas fa-phone"></i></a>` : ""}
+              ${calls && c.number ? `<a data-action="contactCall" data-key="${esc(key)}" title="${t("Call.Call")}"><i class="fas ${callIcon(p.phone)}"></i></a>` : ""}
             </span>
           </li>`;
       })
@@ -62,7 +62,7 @@ export const contactViews = {
         </div>
         ${saved && key ? `<div class="spt-phone-row">
           ${msgOn(p.phone) ? `<button type="button" data-action="open" data-key="${esc(key)}"><i class="fas fa-comment"></i> ${t("Contacts.Message")}</button>` : ""}
-          ${calls && c.number ? `<button type="button" data-action="contactCall" data-key="${esc(key)}"><i class="fas fa-phone"></i> ${t("Call.Call")}</button>` : ""}
+          ${calls && c.number ? `<button type="button" data-action="contactCall" data-key="${esc(key)}"><i class="fas ${callIcon(p.phone)}"></i> ${t("Call.Call")}</button>` : ""}
         </div>` : ""}
       </div>`;
   },

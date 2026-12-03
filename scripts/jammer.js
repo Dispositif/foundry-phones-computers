@@ -3,6 +3,7 @@ import { allJammers, getPhoneData, holders, isJammer, isJamming, jammedScenes, s
 import { senderHolds } from "./gm-actions.js";
 import { esc, isActiveGM, playLocal } from "./util.js";
 import { t } from "./i18n.js";
+import { placeOnce, rememberPlace } from "./window-pos.js";
 /* -------------------------------------------- */
 /*  Jammer: a screenless device that cuts the   */
 /*  mobile network and Wi-Fi on its scene       */
@@ -285,6 +286,12 @@ export class JammerWindow extends ApplicationV2 {
     // Neon look (Cyberpunk): black body, magenta edge, cyan details.
     const phone = getPhoneData(this.item);
     this.element.classList.toggle("spt-jammer-neon", !!phone && skinOf(phone) === "neon");
+    placeOnce(this);
+  }
+
+  _preClose(options) {
+    rememberPlace(this);
+    return super._preClose?.(options);
   }
 
   _onClose(options) {

@@ -55,18 +55,16 @@ export const UNIVERSES = {
   },
   cyberpunk: {
     // Laptops are replaced by the tablet and the field slate (existing laptops keep working).
-    // Terminals and landlines are replaced by the ship console (existing ones keep working).
-    models: ["smartphone", "wrist", "tablet", "shipconsole", "pager", "jammer"],
+    // Terminals and landlines are replaced by the ship console, smartphones by the Neural HUD,
+    // pagers are gone (existing ones keep working).
+    models: ["neural", "wrist", "tablet", "shipconsole", "jammer"],
     themes: {
-      smartphone: ["neon", "glitch", "military"],
       tablet: ["standard", "field", "fieldglitch"],
-      wrist: ["neural", "standard"],
       shipconsole: ["neon", "glitch", "tech", "console"],
-      pager: ["neon", "standard"],
       jammer: ["neon", "standard"]
     },
-    satellite: { smartphone: "option", wrist: "option", tablet: "option", pager: "option" },
-    defaultModel: "smartphone",
+    satellite: { neural: "option", wrist: "option", tablet: "option" },
+    defaultModel: "neural",
     numberPrefix: "NC-",
     mailPrefix: "NX-",
     ring: "ring-cyber.ogg"
@@ -95,6 +93,11 @@ export function storedUniverseKey() {
 export function universeKey() {
   const key = storedUniverseKey();
   return UNIVERSES[key] ? key : DEFAULT_UNIVERSE;
+}
+
+/** GM icon (panel, toolbar, floating button): a cell tower, a satellite dish in sci-fi universes. */
+export function gmIcon() {
+  return ["cyberpunk", "spaceopera"].includes(universeKey()) ? "fas fa-satellite-dish" : "fas fa-tower-cell";
 }
 
 export function universe() {

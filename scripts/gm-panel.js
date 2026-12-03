@@ -11,7 +11,7 @@ import { clock, liveCalls, timerHtml } from "./live-call.js";
 import { esc, isMasked, nl2br, norm, onRerender } from "./util.js";
 import { currentLang, t, tn } from "./i18n.js";
 import { OPERATORS, SAT_OPERATORS, deviceName } from "./names.js";
-import { modelAllowed, satellitePolicy, universe, universeKey } from "./universes.js";
+import { gmIcon, modelAllowed, satellitePolicy, universe, universeKey } from "./universes.js";
 import { openWelcome } from "./welcome.js";
 import { FEATURES, feature, featureAvailable, setFeature } from "./features.js";
 /* -------------------------------------------- */
@@ -644,11 +644,10 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
     return [t("Gm.PanelTitle"), moduleVersion()].filter(Boolean).join(" - ");
   }
 
-  /** Window icon by universe: switchboard (vintage), the Net (cyberpunk), otherwise a cell tower. */
+  /** Window icon by universe: switchboard (vintage), otherwise the GM icon (cell tower, satellite dish in sci-fi). */
   _initializeApplicationOptions(options) {
     options = super._initializeApplicationOptions(options);
-    const icon = { retro: "fas fa-tty", cyberpunk: "fas fa-network-wired" }[universeKey()];
-    if (icon) options.window.icon = icon;
+    options.window.icon = universeKey() === "retro" ? "fas fa-tty" : gmIcon();
     return options;
   }
 

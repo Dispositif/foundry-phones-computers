@@ -9,7 +9,7 @@ import { esc } from "../util.js";
 export const menuViews = {
   /** Phones only (no computer, no landline): the menu has something to offer. */
   _hasMenu(p) {
-    return !!p && !isComputer(p.phone) && ["smartphone", "mobile", "satphone", "wrist"].includes(p.phone.model);
+    return !!p && !isComputer(p.phone) && ["smartphone", "mobile", "satphone", "wrist", "neural"].includes(p.phone.model);
   },
 
   _renderMenu(p) {
@@ -18,7 +18,7 @@ export const menuViews = {
       this._canEditContacts(p) ? { action: "contacts", icon: "fa-address-book", label: t("Contacts.Title") } : null,
       p.phone.model === "smartphone" ? { action: "images", icon: "fa-images", label: t("Menu.Images") } : null,
       { action: "info", icon: "fa-circle-info", label: t("Menu.Info") },
-      this.gm ? null : { action: "menuPowerOff", icon: "fa-power-off", label: t("PowerOff") },
+      this.gm || ["neural", "wrist"].includes(p.phone.model) ? null : { action: "menuPowerOff", icon: "fa-power-off", label: t("PowerOff") },
       this.gm ? null : { action: "playerGuide", icon: "fa-circle-question", label: t("Guide.Title") }
     ].filter(Boolean);
     const rows = items

@@ -23,6 +23,7 @@
     "KeyGreen": "Appeler · Décrocher",
     "KeyUp": "Défiler vers le haut",
     "KeyHolo": "Affichage / menu",
+    "KeyHoloScreen": "Afficher / ranger l'affichage",
     "KeyDown": "Défiler vers le bas",
     "KeyRed": "Raccrocher · Refuser · Retour",
     "NextDeviceHolder": "Appareil suivant de {name}",
@@ -39,7 +40,8 @@
       "brick": "Téléphone brique",
       "satphone": "Téléphone satellite",
       "tablet": "Tablette",
-      "wrist": "Bracelet",
+      "wrist": "Galet",
+      "neural": "HUD neuronal",
       "shipconsole": "Console"
     },
     "NoPlace": "Sans lieu (accès réseau)",
@@ -71,6 +73,7 @@
       "NoRecipient": "Aucun destinataire.",
       "NoCorrespondent": "Indiquez un correspondant.",
       "NameOrNumber": "Indiquez un nom ou un numéro.",
+      "NameOrNumberId": "Indiquez un nom ou un ID.",
       "UnknownName": "Aucun contact ni numéro trouvé pour « {name} ».",
       "GmOnlyPanel": "Panneau réservé au MJ.",
       "PagerCut": "message de bipeur coupé à {n} caractères.",
@@ -247,6 +250,7 @@
       "Forwarded": "Transféré"
     },
     "NameOrNumber": "nom ou numéro",
+    "NameOrNumberId": "nom ou ID",
     "Outcome": {
       "answer": "Décrocher",
       "noanswer": "Pas de réponse",
@@ -392,6 +396,7 @@
     "Back": "Retour",
     "Number": "Numéro",
     "ToPlaceholder": "À : nom ou numéro",
+    "ToPlaceholderId": "À : nom ou ID",
     "MailPlaceholder": "Objet (première ligne)&#10;&#10;Votre message…",
     "Prep": {
       "TextPlaceholder": "Texte du message (vide pour un appel)",
@@ -438,7 +443,7 @@
       },
       "universe": {
         "name": "Univers",
-        "hint": "Époque ou genre de la partie : fixe les appareils proposés à la création, leurs habillages par défaut, le téléphone créé pour un personnage qui n'en a pas (un mobile en Vintage, un bracelet en Space opera, un smartphone sinon) et certains mots. Les appareils existants ne changent pas."
+        "hint": "Époque ou genre de la partie : fixe les appareils proposés à la création, leurs habillages par défaut, le téléphone créé pour un personnage qui n'en a pas (un mobile en Vintage, un galet en Space opera, un smartphone sinon) et certains mots. Les appareils existants ne changent pas."
       },
       "gmLook": {
         "name": "Thème du panel MJ",
@@ -464,7 +469,7 @@
       "spaceopera": {
         "Model": {
           "tablet": "Tablette de données",
-          "wrist": "Bracelet de communication",
+          "wrist": "Galet",
           "shipconsole": "Console de vaisseau"
         },
         "Satellite": {
@@ -487,7 +492,10 @@
           "SatelliteHint": "Fonctionne hors du réseau local (zone blanche, brouilleur). Le MJ décide de chaque liaison relais."
         },
         "Warn": {
-          "SmsNoSat": "Hors de portée du relais. Transmission non envoyée."
+          "SmsNoSat": "Hors de portée du relais. Transmission non envoyée.",
+          "NoSms": "cet appareil ne reçoit pas les messages.",
+          "Locked": "Appareil verrouillé.",
+          "PhoneOff": "Votre appareil est hors ligne."
         },
         "CallerResult": {
           "nosat": "Hors de portée du relais. L'appel n'a pas pu aboutir."
@@ -501,6 +509,42 @@
           "satellite": "Relais longue portée",
           "satelliteSetting": "Fonction avancée : Relais longue portée",
           "satelliteHint": "Option relais longue portée pour les appareils mobiles : fonctionne hors du réseau local, le MJ accorde chaque liaison relais."
+        },
+        "Call": {
+          "Ringing": "Liaison entrante…"
+        },
+        "Result": {
+          "off": "appareil hors ligne"
+        },
+        "MyPhone": "Mon appareil",
+        "Net": {
+          "GmAbsent": "Pas de réseau [MJ absent]"
+        },
+        "NoPhone": "Vous n'avez pas d'appareil de comm.",
+        "Menu": {
+          "Info": "À propos de l'appareil"
+        },
+        "Gm": {
+          "LegendPublic": "public : les PJ le trouvent par son nom sur leurs appareils",
+          "SmsMail": "Message / mail",
+          "NewDevicePublic": "Public : les autres PJ le trouvent par son nom sur leurs appareils"
+        },
+        "Share": {
+          "GiveBack": "Rendre l'appareil"
+        },
+        "Directory": {
+          "LegendPublic": "proposé sur les appareils des PJ",
+          "ActorAdded": "{name} ajouté à l'annuaire : {number}.",
+          "ActorAlready": "{name} est déjà dans l'annuaire."
+        },
+        "NewDev": {
+          "Caps": {
+            "smartphone": "Appels, messages, photos"
+          }
+        },
+        "Guide": {
+          "Menu": "<strong>Menu</strong> : le bouton ☰. Contacts, à propos de l'appareil, éteindre. Allumer : bouton latéral ou touche verte.",
+          "Call": "<strong>Appeler</strong> : tapez un numéro ou un nom, puis le bouton d'appel. Tout numéro marche, même inventé."
         }
       },
       "retro": {
@@ -556,12 +600,18 @@
           "landline": "Visiophone"
         },
         "NewDev": {
-          "landline": "Visiophone"
+          "landline": "Visiophone",
+          "Caps": {
+            "smartphone": "Appels, messages, photos"
+          }
         },
         "Gm": {
           "PanelTitle": "Le Net",
           "CompromisedDevice": "Appareil piraté : {label}",
-          "Compromised": "Compromis (piraté, sur écoute…)"
+          "Compromised": "Compromis (piraté, sur écoute…)",
+          "LegendPublic": "public : les PJ le trouvent par son nom sur leurs appareils",
+          "SmsMail": "Message / mail",
+          "NewDevicePublic": "Public : les autres PJ le trouvent par son nom sur leurs appareils"
         },
         "Live": {
           "NetFail": "Signal brouillé",
@@ -577,7 +627,8 @@
         },
         "Net": {
           "NoSignal": "Pas de liaison.",
-          "NoSignalShort": "Pas de liaison"
+          "NoSignalShort": "Pas de liaison",
+          "GmAbsent": "Pas de réseau [MJ absent]"
         },
         "CallerResult": {
           "busy": "Net saturé. Réessayez plus tard.",
@@ -593,7 +644,9 @@
         },
         "Guide": {
           "Title": "Manuel utilisateur",
-          "Link": "Manuel utilisateur"
+          "Link": "Manuel utilisateur",
+          "Menu": "<strong>Menu</strong> : le bouton ☰. Contacts, à propos de l'appareil, éteindre. Allumer : bouton latéral ou touche verte.",
+          "Call": "<strong>Appeler</strong> : tapez un numéro ou un nom, puis le bouton d'appel. Tout numéro marche, même inventé."
         },
         "Satellite": {
           "Device": "Appareil uplink",
@@ -615,12 +668,34 @@
           "SatelliteHint": "Fonctionne hors du réseau urbain (zone blanche, brouilleur). Le MJ décide de chaque uplink."
         },
         "Warn": {
-          "SmsNoSat": "Uplink introuvable. Message non envoyé."
+          "SmsNoSat": "Uplink introuvable. Message non envoyé.",
+          "NoSms": "cet appareil ne reçoit pas les messages.",
+          "Locked": "Appareil verrouillé.",
+          "PhoneOff": "Votre appareil est hors ligne."
         },
         "Features": {
           "satellite": "Uplink orbital",
           "satelliteSetting": "Fonction avancée : Uplink orbital",
           "satelliteHint": "Option uplink orbital pour les appareils mobiles : fonctionne hors du réseau urbain, le MJ accorde chaque uplink."
+        },
+        "Call": {
+          "Ringing": "Liaison entrante…"
+        },
+        "Result": {
+          "off": "appareil hors ligne"
+        },
+        "MyPhone": "Mon appareil",
+        "NoPhone": "Vous n'avez pas d'appareil de comm.",
+        "Menu": {
+          "Info": "À propos de l'appareil"
+        },
+        "Share": {
+          "GiveBack": "Rendre l'appareil"
+        },
+        "Directory": {
+          "LegendPublic": "proposé sur les appareils des PJ",
+          "ActorAdded": "{name} ajouté à l'annuaire : {number}.",
+          "ActorAlready": "{name} est déjà dans l'annuaire."
         }
       }
     },
@@ -762,6 +837,7 @@
         "satphone": "Appels et SMS par satellite",
         "tablet": "Appels, messages, documents",
         "wrist": "Appels, messages, appels holo",
+        "neural": "Appels, messages, appels HUD",
         "shipconsole": "Appels, messages, documents"
       },
       "Npc": "PNJ…",

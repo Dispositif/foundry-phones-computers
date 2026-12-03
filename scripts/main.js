@@ -11,7 +11,7 @@
 import { LEGACY_IDS, MODULE_ID, SHEET_ID, SOCKET } from "./constants.js";
 import { DIRECTORY_SAMPLE } from "./directory-sample.js";
 import { ensureDeviceItems, openSystemSheet, registerPhoneSheet } from "./item-sheet.js";
-import { MODELS, allPhones, createPhone, freeNpcNumber, freezeLooks, migrateSatphones, getPhoneData, isComputer, isFixed, isJammer, isPager, markPhone, npcDirectory, randomAddress, saveNpc, sharedUsers } from "./devices.js";
+import { MODELS, allPhones, createPhone, freeNpcNumber, freezeLooks, migrateNeural, migrateSatphones, getPhoneData, isComputer, isFixed, isJammer, isPager, markPhone, npcDirectory, randomAddress, saveNpc, sharedUsers } from "./devices.js";
 import { openPager } from "./pager.js";
 import { myJammers, openJammer, registerJammerHooks } from "./jammer.js";
 import { editPhoneDialog, giveDialog, newPhoneDialog, transferPhone } from "./dialogs.js";
@@ -21,8 +21,8 @@ import { registerEnrichers, runJournalLink } from "./journal-links.js";
 import { flushAll, flushPending, sendSms } from "./messages.js";
 import { restoreLive } from "./live-call.js";
 import { onNetworkGone } from "./player-calls.js";
-import { DEFAULT_UNIVERSE, UNIVERSES, applyGmLook, storedUniverseKey, universe, universeKey } from "./universes.js";
-import { PlayerPhone, cycleDevices } from "./player-phone.js";
+import { DEFAULT_UNIVERSE, UNIVERSES, applyGmLook, gmIcon, storedUniverseKey, universe, universeKey } from "./universes.js";
+import { PlayerPhone, cycleDevices, wearWrist } from "./player-phone.js";
 import { registerTour } from "./tour.js";
 import { maybeWelcome, openWelcome, welcomeOwnedDevices } from "./welcome.js";
 import { maybeNews, openNews } from "./news.js";
@@ -224,7 +224,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
   tokens.tools.sptPhone = {
     name: "sptPhone",
     title: game.user.isGM ? t("Gm.PanelTitle") : t("MyPhone"),
-    icon: game.user.isGM ? "fas fa-tower-cell" : "fas fa-phone",
+    icon: game.user.isGM ? gmIcon() : "fas fa-phone",
     order: Object.keys(tokens.tools).length,
     button: true,
     visible: true,
@@ -298,6 +298,7 @@ async function migrateUniverse() {
   try {
     await freezeLooks();
     await migrateSatphones();
+    await migrateNeural();
     if (!UNIVERSES[storedUniverseKey()]) await game.settings.set(MODULE_ID, "universe", DEFAULT_UNIVERSE);
   } catch (err) {
     console.warn(`${MODULE_ID} | could not migrate the universe`, err);
@@ -382,6 +383,7 @@ Hooks.once("ready", async () => {
   }
   updateFab();
   restoreLive();
+  wearWrist();
   registerTour();
   game.modules.get(MODULE_ID).api = { openPanel, openPhone, openWelcome, openNews, ring, hangUp, sendSms, allPhones, createPhone, markPhone, transferPhone };
   maybeWelcome();

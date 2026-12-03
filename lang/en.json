@@ -24,6 +24,7 @@
     "KeyGreen": "Call · Answer",
     "KeyUp": "Scroll up",
     "KeyHolo": "Display / menu",
+    "KeyHoloScreen": "Show / hide the display",
     "KeyDown": "Scroll down",
     "KeyRed": "Hang up · Decline · Back",
     "NextDeviceHolder": "Next device of {name}",
@@ -39,7 +40,8 @@
       "brick": "Brick phone",
       "satphone": "Satellite phone",
       "tablet": "Tablet",
-      "wrist": "Wrist comm",
+      "wrist": "Comm pebble",
+      "neural": "Neural HUD",
       "shipconsole": "Console"
     },
     "NoPlace": "No location (network access)",
@@ -71,6 +73,7 @@
       "NoRecipient": "No recipient.",
       "NoCorrespondent": "Enter a contact.",
       "NameOrNumber": "Enter a name or a number.",
+      "NameOrNumberId": "Enter a name or an ID.",
       "UnknownName": "No contact or number found for “{name}”.",
       "GmOnlyPanel": "GM only panel.",
       "PagerCut": "pager message cut to {n} characters.",
@@ -247,6 +250,7 @@
       "Forwarded": "Forwarded"
     },
     "NameOrNumber": "name or number",
+    "NameOrNumberId": "name or ID",
     "Outcome": {
       "answer": "Answer",
       "noanswer": "No answer",
@@ -392,6 +396,7 @@
     "Back": "Back",
     "Number": "Number",
     "ToPlaceholder": "To: name or number",
+    "ToPlaceholderId": "To: name or ID",
     "MailPlaceholder": "Subject (first line)&#10;&#10;Your message…",
     "Prep": {
       "TextPlaceholder": "Message text (empty for a call)",
@@ -438,7 +443,7 @@
       },
       "universe": {
         "name": "Universe",
-        "hint": "Era or genre of the game: sets the devices offered for new devices, their default looks, the phone created for a character who has none (a mobile in Vintage, a wrist comm in Space opera, a smartphone otherwise) and some words. Existing devices do not change."
+        "hint": "Era or genre of the game: sets the devices offered for new devices, their default looks, the phone created for a character who has none (a mobile in Vintage, a comm pebble in Space opera, a smartphone otherwise) and some words. Existing devices do not change."
       },
       "gmLook": {
         "name": "GM panel theme",
@@ -464,7 +469,7 @@
       "spaceopera": {
         "Model": {
           "tablet": "Data slate",
-          "wrist": "Wrist comm",
+          "wrist": "Comm pebble",
           "shipconsole": "Ship console"
         },
         "Satellite": {
@@ -487,7 +492,10 @@
           "SatelliteHint": "Works outside the local network (dead zone, jammer). The GM decides each relay link."
         },
         "Warn": {
-          "SmsNoSat": "Out of relay range. Transmission not sent."
+          "SmsNoSat": "Out of relay range. Transmission not sent.",
+          "NoSms": "this device cannot receive messages.",
+          "Locked": "Device locked.",
+          "PhoneOff": "Your device is offline."
         },
         "CallerResult": {
           "nosat": "Out of relay range. The call could not be completed."
@@ -501,6 +509,41 @@
           "satellite": "Long-range relay",
           "satelliteSetting": "Advanced feature: Long-range relay",
           "satelliteHint": "Long-range relay option for mobile devices: works outside the local network, the GM grants each relay link."
+        },
+        "Call": {
+          "Ringing": "Incoming link…"
+        },
+        "Result": {
+          "off": "device offline"
+        },
+        "MyPhone": "My device",
+        "Net": {
+          "GmAbsent": "No network [GM away]"
+        },
+        "NoPhone": "You don't have a comm device.",
+        "Menu": {
+          "Info": "About this device"
+        },
+        "Gm": {
+          "LegendPublic": "public: PCs can find it by name on their devices",
+          "SmsMail": "Message / mail",
+          "NewDevicePublic": "Public: other PCs can find it by name on their devices"
+        },
+        "Directory": {
+          "LegendPublic": "suggested on the PCs' devices",
+          "ActorAdded": "{name} added to the directory: {number}.",
+          "ActorAlready": "{name} is already in the directory."
+        },
+        "NewDev": {
+          "Caps": {
+            "smartphone": "Calls, messages, photos",
+            "wrist": "Calls, messages, holo calls",
+            "neural": "Calls, messages, HUD calls"
+          }
+        },
+        "Guide": {
+          "Menu": "<strong>Menu</strong>: the ☰ button. Contacts, about this device, switch off. Switch on: side button or green key.",
+          "Call": "<strong>Call</strong>: type a number or a name, then the call button. Any number works, even a made-up one."
         }
       },
       "retro": {
@@ -556,12 +599,20 @@
           "landline": "Vidphone"
         },
         "NewDev": {
-          "landline": "Vidphone"
+          "landline": "Vidphone",
+          "Caps": {
+            "smartphone": "Calls, messages, photos",
+            "wrist": "Calls, messages, holo calls",
+            "neural": "Calls, messages, HUD calls"
+          }
         },
         "Gm": {
           "PanelTitle": "The Net",
           "CompromisedDevice": "Hacked device: {label}",
-          "Compromised": "Compromised (hacked, tapped…)"
+          "Compromised": "Compromised (hacked, tapped…)",
+          "LegendPublic": "public: PCs can find it by name on their devices",
+          "SmsMail": "Message / mail",
+          "NewDevicePublic": "Public: other PCs can find it by name on their devices"
         },
         "Live": {
           "NetFail": "Signal jammed",
@@ -577,7 +628,8 @@
         },
         "Net": {
           "NoSignal": "No uplink.",
-          "NoSignalShort": "No uplink"
+          "NoSignalShort": "No uplink",
+          "GmAbsent": "No network [GM away]"
         },
         "CallerResult": {
           "busy": "Net overloaded. Try again later.",
@@ -593,7 +645,9 @@
         },
         "Guide": {
           "Title": "User manual",
-          "Link": "User manual"
+          "Link": "User manual",
+          "Menu": "<strong>Menu</strong>: the ☰ button. Contacts, about this device, switch off. Switch on: side button or green key.",
+          "Call": "<strong>Call</strong>: type a number or a name, then the call button. Any number works, even a made-up one."
         },
         "Satellite": {
           "Device": "Uplink device",
@@ -615,12 +669,31 @@
           "SatelliteHint": "Works off the city network (dead zone, jammer). The GM decides each uplink."
         },
         "Warn": {
-          "SmsNoSat": "Uplink not found. Message not sent."
+          "SmsNoSat": "Uplink not found. Message not sent.",
+          "NoSms": "this device cannot receive messages.",
+          "Locked": "Device locked.",
+          "PhoneOff": "Your device is offline."
         },
         "Features": {
           "satellite": "Orbital uplink",
           "satelliteSetting": "Advanced feature: Orbital uplink",
           "satelliteHint": "Orbital uplink option for mobile devices: works off the city network, the GM grants each uplink."
+        },
+        "Call": {
+          "Ringing": "Incoming link…"
+        },
+        "Result": {
+          "off": "device offline"
+        },
+        "MyPhone": "My device",
+        "NoPhone": "You don't have a comm device.",
+        "Menu": {
+          "Info": "About this device"
+        },
+        "Directory": {
+          "LegendPublic": "suggested on the PCs' devices",
+          "ActorAdded": "{name} added to the directory: {number}.",
+          "ActorAlready": "{name} is already in the directory."
         }
       }
     },
@@ -762,6 +835,7 @@
         "satphone": "Calls and texts by satellite",
         "tablet": "Calls, chat, documents",
         "wrist": "Calls, texts, holo calls",
+        "neural": "Calls, texts, HUD calls",
         "shipconsole": "Calls, chat, documents"
       },
       "Npc": "NPC…",
