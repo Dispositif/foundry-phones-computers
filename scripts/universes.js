@@ -61,7 +61,7 @@ export const UNIVERSES = {
     models: ["neural", "tablet", "shipconsole", "jammer"],
     themes: {
       tablet: ["standard", "field", "fieldglitch"],
-      shipconsole: ["neon", "glitch", "tech", "console"],
+      shipconsole: ["neon", "glitch", "tech", "console", "jack"],
       jammer: ["neon", "standard"]
     },
     satellite: { neural: "option", tablet: "option" },

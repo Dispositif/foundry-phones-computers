@@ -193,6 +193,8 @@ export const THEMES = {
   // Cyberpunk / neon noir looks
   neon: { models: ["jammer", "shipconsole"] },
   glitch: { models: ["shipconsole"] },
+  // Neural jack: the console plugged into the head, a HUD overlay in acid green.
+  jack: { models: ["shipconsole"] },
   // Clean sci-fi screen (ship console's own look).
   tech: { models: ["shipconsole"] },
   // Worn field slate: big amber screen, physical keys, bolted control module.
@@ -223,7 +225,7 @@ export function callsOn(phone) {
 }
 
 /** Call window style of a device's look: Neural HUD for the Cyberpunk looks, Holo for the clean sci-fi ones. */
-const CALL_LOOKS = { neural: "spt-call-hud", neon: "spt-call-hud", glitch: "spt-call-hud", fieldglitch: "spt-call-hud", wrist: "spt-call-holo", tech: "spt-call-holo" };
+const CALL_LOOKS = { neural: "spt-call-hud", neon: "spt-call-hud", glitch: "spt-call-hud", fieldglitch: "spt-call-hud", jack: "spt-call-hud", wrist: "spt-call-holo", tech: "spt-call-holo" };
 
 /**
  * Class of the call windows (ringing, outgoing, live call, GM): the style of the first device given
@@ -964,7 +966,14 @@ export function conversations(phone, { team = true } = {}) {
  * drawings (CSS mask, styles/gm-settings.css) since Font Awesome has none.
  */
 export function iconOf(phone) {
+  // Neural jack: a network plug rather than a terminal.
+  if (isJack(phone)) return "fa-ethernet";
   return modelOf(phone).icon;
+}
+
+/** A ship console in the Neural jack look (Cyberpunk): jack-in screen, ICE vocabulary. */
+export function isJack(phone) {
+  return phone?.model === "shipconsole" && skinOf(phone) === "jack";
 }
 
 /** Sci-fi comms (comm pebble, Neural HUD) reach people by an ID, not a phone number: text key suffix "Id". */

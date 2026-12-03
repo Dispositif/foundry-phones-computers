@@ -730,7 +730,8 @@
       "AgentId": "Agent ID",
       "Ref": "Ref.",
       "Confidential": "Confidential",
-      "vintage": "Vintage, rotary dial (1920-1980)"
+      "vintage": "Vintage, rotary dial (1920-1980)",
+      "jack": "Neural jack"
     },
     "Sheet": {
       "Label": "Phones & Computers device",
@@ -1104,6 +1105,13 @@
     },
     "KeySelect": "Back / Menu",
     "KeySend": "Send / Answer / New",
-    "KeyRingToggle": "Audible alert / Discreet"
+    "KeyRingToggle": "Audible alert / Discreet",
+    "Jack": {
+      "In": "JACKING IN…",
+      "Ice": "Protected by ICE",
+      "IceHint": "Access denied, countermeasures active",
+      "DataBank": "Data bank",
+      "Breach": "Breach"
+    }
   }
 }

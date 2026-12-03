@@ -206,6 +206,66 @@
 /* The caller's face as a targeted, high-contrast magenta trace. */
 .spt-player-phone.spt-skin-neural .spt-live-face { border-radius: 0; border-color: #19f0ff; filter: grayscale(1) contrast(1.6) sepia(1) hue-rotate(260deg) saturate(3) opacity(0.85); box-shadow: 0 0 0 4px rgba(16,4,26,0.4), 0 0 0 5px #ff2bd6, 0 0 14px rgba(255,43,214,0.6); }
 
+/* Neural jack look (Cyberpunk ship console plugged into the head): the same overlay, in acid green. */
+.spt-player-phone.spt-skin-jack {
+  --skin-bg: rgba(2, 14, 4, 0.34); --skin-fg: #e4ffd8; --skin-font: "Lucida Console", "Courier New", monospace;
+  --skin-line: rgba(125,255,74,0.45); --skin-line-soft: rgba(125,255,74,0.14); --skin-hover: rgba(125,255,74,0.1);
+  --skin-input-bg: rgba(125,255,74,0.05); --skin-input-border: rgba(125,255,74,0.6);
+  --skin-btn-bg: transparent; --skin-btn-fg: #7dff4a; --skin-btn-border: rgba(125,255,74,0.7); --skin-radius: 0; --skin-link: #c8ff6e;
+}
+.spt-player-phone.spt-frame-hud.spt-skin-jack:not(.minimized) > .window-content {
+  font-size: 1.15em; background: var(--skin-bg); border-radius: 0; text-shadow: 0 0 6px rgba(125,255,74,0.45);
+}
+/* Corner brackets and faint scanlines. */
+.spt-player-phone.spt-frame-hud.spt-skin-jack:not(.minimized) > .window-content::after {
+  content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none;
+  background:
+    linear-gradient(#7dff4a, #7dff4a) top left / 22px 2px, linear-gradient(#7dff4a, #7dff4a) top left / 2px 22px,
+    linear-gradient(#7dff4a, #7dff4a) top right / 22px 2px, linear-gradient(#7dff4a, #7dff4a) top right / 2px 22px,
+    linear-gradient(#7dff4a, #7dff4a) bottom left / 22px 2px, linear-gradient(#7dff4a, #7dff4a) bottom left / 2px 22px,
+    linear-gradient(#7dff4a, #7dff4a) bottom right / 22px 2px, linear-gradient(#7dff4a, #7dff4a) bottom right / 2px 22px,
+    repeating-linear-gradient(0deg, rgba(125,255,74,0.035) 0 1px, transparent 1px 3px);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  filter: drop-shadow(0 0 4px rgba(125,255,74,0.6));
+}
+.spt-player-phone.spt-skin-jack :is(.spt-phone-top, .spt-phone-foot) { background: transparent; }
+.spt-player-phone.spt-skin-jack .spt-phone-top { text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.84em; border-bottom: 1px solid var(--skin-line); }
+.spt-player-phone.spt-skin-jack .spt-phone-top :is(a, i, .spt-mode) { color: #7dff4a; }
+.spt-player-phone.spt-skin-jack .spt-conv-head strong { color: #fff; }
+.spt-player-phone.spt-skin-jack .spt-bubble { border-radius: 0; }
+.spt-player-phone.spt-skin-jack .spt-bubble.in { background: rgba(125,255,74,0.07); color: #e4ffd8; border-left: 2px solid #7dff4a; }
+.spt-player-phone.spt-skin-jack .spt-bubble.out { background: rgba(200,255,110,0.14); color: #fff; border-right: 2px solid #c8ff6e; }
+.spt-player-phone.spt-skin-jack .spt-badge { background: #7dff4a; color: #031a05; border-radius: 0; text-shadow: none; }
+.spt-player-phone.spt-skin-jack .spt-incoming .spt-caller { color: #fff; letter-spacing: 0.16em; text-transform: uppercase; text-shadow: 0 0 8px #7dff4a; }
+.spt-player-phone.spt-skin-jack .spt-live-face { border-radius: 0; border-color: #7dff4a; filter: grayscale(1) contrast(1.5) sepia(1) hue-rotate(50deg) saturate(3) opacity(0.85); box-shadow: 0 0 0 4px rgba(2,14,4,0.4), 0 0 0 5px #7dff4a, 0 0 14px rgba(125,255,74,0.55); }
+.spt-player-phone.spt-skin-jack .window-content .spt-incoming-keys button { border-radius: 0; background: rgba(2,14,4,0.4); color: #e4ffd8; border: 1px solid rgba(125,255,74,0.6); }
+.spt-player-phone.spt-skin-jack .window-content .spt-incoming-keys .spt-answer { color: #e4ffd8; border-color: #7dff4a; box-shadow: inset 3px 0 0 #7dff4a, 0 0 8px rgba(125,255,74,0.35); }
+.spt-player-phone.spt-skin-jack .window-content .spt-incoming-keys .spt-decline { color: #ffc2d1; border-color: #ff2b5e; box-shadow: inset 3px 0 0 #ff2b5e, 0 0 8px rgba(255,43,94,0.35); }
+.spt-player-phone.spt-skin-jack .window-content .spt-incoming-keys button:hover { filter: none; background: rgba(125,255,74,0.12); }
+.spt-player-phone.spt-skin-jack .spt-incoming .spt-ring-face { border-color: #7dff4a; border-radius: 0; }
+.spt-player-phone.spt-skin-jack .spt-live-screen .spt-live-state:not(.ended) { color: #7dff4a; }
+.spt-player-phone.spt-skin-jack :is(.spt-att-img, .spt-fileview img) { filter: grayscale(1) sepia(1) hue-rotate(50deg) saturate(3) brightness(1.15) drop-shadow(0 0 4px rgba(125,255,74,0.5)); }
+/* ICE: the locked inbox. */
+.spt-player-phone.spt-skin-jack .spt-inbox-locked > i { color: #7dff4a; filter: drop-shadow(0 0 8px rgba(125,255,74,0.7)); }
+
+/* Jack-in screen: frames rushing towards the eye, then the console. */
+.spt-player-phone .spt-jackin { position: relative; overflow: hidden; justify-content: center; gap: 10px; color: #7dff4a; }
+.spt-jack-tunnel { position: absolute; inset: 0; pointer-events: none; }
+.spt-jack-tunnel > i { position: absolute; left: 50%; top: 45%; width: 60%; height: 50%; border: 1px solid rgba(125,255,74,0.7); box-shadow: 0 0 10px rgba(125,255,74,0.4); transform: translate(-50%, -50%) scale(0.1); opacity: 0; }
+.spt-jackin .spt-jack-text { position: relative; margin: 0; font: 700 1.1rem/1.2 "Lucida Console", "Courier New", monospace; letter-spacing: 0.3em; color: #e4ffd8; text-shadow: 0 0 8px #7dff4a; }
+.spt-jackin .spt-hostname { position: relative; color: rgba(125,255,74,0.75); letter-spacing: 0.2em; text-transform: uppercase; }
+@media (prefers-reduced-motion: no-preference) {
+  .spt-jack-tunnel > i { animation: spt-jack-tunnel 0.9s ease-in infinite; }
+  .spt-jack-tunnel > i:nth-child(2) { animation-delay: 0.22s; }
+  .spt-jack-tunnel > i:nth-child(3) { animation-delay: 0.45s; }
+  .spt-jack-tunnel > i:nth-child(4) { animation-delay: 0.67s; }
+  .spt-jackin .spt-jack-text { animation: spt-jack-glitch 0.5s steps(2, end) infinite; }
+  .spt-player-phone.spt-frame-hud.spt-skin-jack:not(.minimized) > .window-content { animation: spt-hud-in 0.45s steps(6, end); }
+}
+@media (prefers-reduced-motion: reduce) { .spt-jack-tunnel > i { opacity: 0.5; transform: translate(-50%, -50%) scale(var(--s, 1)); } .spt-jack-tunnel > i:nth-child(2) { --s: 0.7; } .spt-jack-tunnel > i:nth-child(3) { --s: 0.45; } .spt-jack-tunnel > i:nth-child(4) { --s: 0.25; } }
+@keyframes spt-jack-tunnel { 0% { transform: translate(-50%, -50%) scale(0.1); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } }
+@keyframes spt-jack-glitch { 0% { transform: none; text-shadow: 0 0 8px #7dff4a; } 50% { transform: translateX(2px) skewX(-8deg); text-shadow: -2px 0 rgba(255,43,214,0.6), 2px 0 rgba(125,255,74,0.9); } }
+
 /* Motion: the display unfolds (Holo) or flickers in (Neural HUD); the interference line drifts;
    the module shakes while a call rings. */
 @media (prefers-reduced-motion: no-preference) {
@@ -222,13 +282,13 @@
 @keyframes spt-holo { 50% { opacity: 0.65; } 52% { opacity: 0.9; } }
 
 /* ---------- Wrist comm: call keys in the display's own style (no round green / red buttons) ---------- */
-.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural) .window-content .spt-incoming-keys { gap: 14px; }
-.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural) .window-content .spt-incoming-keys button {
+.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural, .spt-skin-jack) .window-content .spt-incoming-keys { gap: 14px; }
+.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural, .spt-skin-jack) .window-content .spt-incoming-keys button {
   width: auto; min-width: 112px; flex: 0 0 auto; height: 34px; padding: 0 14px; gap: 8px;
   border-radius: 3px; font: 600 0.78rem/1 var(--skin-font); letter-spacing: 0.14em; text-transform: uppercase;
 }
-.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural) .window-content .spt-incoming-keys button > i { font-size: 0.9rem; }
-.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural) .window-content .spt-incoming-keys .spt-key-label { display: inline; }
+.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural, .spt-skin-jack) .window-content .spt-incoming-keys button > i { font-size: 0.9rem; }
+.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural, .spt-skin-jack) .window-content .spt-incoming-keys .spt-key-label { display: inline; }
 /* Holo: everything in the hologram's blue; answering is the lit key. */
 .spt-player-phone.spt-skin-wrist .window-content .spt-incoming-keys button { background: transparent; color: #c9f3ff; border: 1px solid rgba(127,227,255,0.55); text-shadow: 0 0 6px rgba(127,227,255,0.7); }
 .spt-player-phone.spt-skin-wrist .window-content .spt-incoming-keys .spt-answer { background: rgba(127,227,255,0.25); color: #fff; border-color: rgba(200,245,255,0.95); box-shadow: 0 0 10px rgba(127,227,255,0.5); }
@@ -335,13 +395,21 @@
 
 /* Images on the holo (comm pebble) and the Neural HUD: tinted to the display, see-through, with scanlines.
    The share icons stay above them (see .spt-share in player.css). */
-.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural) .spt-att-img {
+.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural, .spt-skin-jack) :is(.spt-att-img, .spt-fileview img) {
   opacity: 0.78; border-radius: 2px;
   -webkit-mask-image: repeating-linear-gradient(0deg, #000 0 2px, rgba(0,0,0,0.55) 2px 3px);
   mask-image: repeating-linear-gradient(0deg, #000 0 2px, rgba(0,0,0,0.55) 2px 3px);
   transition: opacity 0.2s, filter 0.2s;
 }
-.spt-player-phone.spt-skin-wrist .spt-att-img { filter: grayscale(1) sepia(1) hue-rotate(160deg) saturate(2.6) brightness(1.15) contrast(1.05) drop-shadow(0 0 4px rgba(127,227,255,0.55)); }
-.spt-player-phone.spt-skin-neural .spt-att-img { filter: grayscale(1) sepia(1) hue-rotate(135deg) saturate(3) brightness(1.2) drop-shadow(0 0 4px rgba(25,240,255,0.5)); }
-.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural) .spt-att-img:hover { opacity: 0.95; }
+.spt-player-phone.spt-skin-wrist :is(.spt-att-img, .spt-fileview img) { filter: grayscale(1) sepia(1) hue-rotate(160deg) saturate(2.6) brightness(1.15) contrast(1.05) drop-shadow(0 0 4px rgba(127,227,255,0.55)); }
+.spt-player-phone.spt-skin-neural :is(.spt-att-img, .spt-fileview img) { filter: grayscale(1) sepia(1) hue-rotate(135deg) saturate(3) brightness(1.2) drop-shadow(0 0 4px rgba(25,240,255,0.5)); }
+.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural, .spt-skin-jack) :is(.spt-att-img, .spt-fileview img):hover { opacity: 0.95; }
 
+/* On-screen notices (e.g. access denied) in the HUD overlays: square, see-through, in the display's colours. */
+.spt-player-phone:is(.spt-skin-neural, .spt-skin-jack) .spt-device-notice {
+  border-radius: 0; background: rgba(8, 4, 14, 0.55); backdrop-filter: blur(2px);
+  font-family: var(--skin-font); letter-spacing: 0.12em; text-transform: uppercase; font-size: 12px;
+}
+.spt-player-phone.spt-skin-neural .spt-device-notice { color: #e6fdff; border: 1px solid #19f0ff; box-shadow: inset 3px 0 0 #ff2bd6, 0 0 10px rgba(25,240,255,0.35); text-shadow: -1px 0 rgba(255,43,214,0.5), 1px 0 rgba(25,240,255,0.5); }
+.spt-player-phone.spt-skin-jack .spt-device-notice { color: #e4ffd8; border: 1px solid #7dff4a; box-shadow: inset 3px 0 0 #7dff4a, 0 0 10px rgba(125,255,74,0.35); text-shadow: 0 0 6px rgba(125,255,74,0.6); }
+.spt-player-phone:is(.spt-skin-neural, .spt-skin-jack) .spt-device-notice.warn { color: #ffd6df; border-color: #ff2b5e; box-shadow: inset 3px 0 0 #ff2b5e, 0 0 10px rgba(255,43,94,0.4); text-shadow: 0 0 6px rgba(255,43,94,0.6); }

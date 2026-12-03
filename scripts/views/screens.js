@@ -94,6 +94,15 @@ export const screenViews = {
       </div>`;
   },
 
+  /** Neural jack: the jack-in screen (tunnel of frames, then the console). */
+  _renderJackIn(p) {
+    return `<div class="spt-lockscreen spt-jackin">
+        <div class="spt-jack-tunnel"><i></i><i></i><i></i><i></i></div>
+        <p class="spt-jack-text">${t("Jack.In")}</p>
+        <small class="spt-hostname">${esc(p.phone.label ?? "")}</small>
+      </div>`;
+  },
+
   _renderLocked(p, mine) {
     const phoneSel = this._deviceTitle(p);
     const unread = unreadCount(p.phone);

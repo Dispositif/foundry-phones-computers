@@ -1,6 +1,6 @@
 import { openAttachment, pickImage } from "./attachments.js";
 import { ApplicationV2, MODULE_ID, SOCKET } from "./constants.js";
-import { addLog, allPhones, idSuffix, displayName, findContact, getLog, getPhoneData, hasSignal, inboxOf, isComputer, isFixed, isMailStyle, isLandline, isPager, isSatellite, isUnread, keyFor, markRead, modeOf, mutateLog, phoneLabel, playerUnread, sameConv, skinOf, SKINS } from "./devices.js";
+import { addLog, allPhones, idSuffix, displayName, findContact, getLog, getPhoneData, hasSignal, inboxOf, isComputer, isFixed, isJack, isMailStyle, isLandline, isPager, isSatellite, isUnread, keyFor, markRead, modeOf, mutateLog, phoneLabel, playerUnread, sameConv, skinOf, SKINS } from "./devices.js";
 import { DIAL_ANGLE, DIAL_DIGITS, DIAL_STOP } from "./dialer.js";
 import { contactsDialog, editPhoneDialog, giveDialog, playerCanGive, playerGiveDialog } from "./dialogs.js";
 import { loadLastDevice, myPhones, saveLastDevice, updateFab } from "./fab.js";
@@ -10,6 +10,9 @@ import { bindDrop, bindIconSelects } from "./gm-panel.js";
 import { t } from "./i18n.js";
 import { dismissEnded, hangUpLive, liveOn, phoneClosed } from "./live-call.js";
 import { BOOT_MS } from "./names.js";
+
+/** Neural jack: length of the jack-in screen. */
+const JACK_MS = 1500;
 import { openPager, PagerWindow } from "./pager.js";
 import { activeCall, endCall, outgoing, playerCall, playerSendSms } from "./player-calls.js";
 import { attShowHtml, findEntry, forwardEntry, openReader, showScreen } from "./share.js";
@@ -401,7 +404,15 @@ export class PlayerPhone extends ApplicationV2 {
     if (incoming && isLandline(p.phone)) return this._renderDialer(p, mine, incoming);
     if (incoming) return this._renderIncoming(p, mine, incoming);
     if (!this.gm && modeOf(p.phone) === "off") return this._renderOff(p, mine);
-    if (!this.gm && this._boot?.uuid === p.item.uuid && Date.now() < this._boot.until) return this._renderBoot(p, mine);
+    // Neural jack: opening the console (or coming back to it) jacks in for a moment; closing the window jacks out.
+    if (!this.gm && isJack(p.phone)) {
+      if (this._jackedIn !== p.item.uuid) {
+        this._jackedIn = p.item.uuid;
+        this._boot = { uuid: p.item.uuid, until: Date.now() + JACK_MS, jack: true };
+        setTimeout(() => this.rendered && this._rerender(), JACK_MS + 50);
+      }
+    } else if (!this.gm) this._jackedIn = null;
+    if (!this.gm && this._boot?.uuid === p.item.uuid && Date.now() < this._boot.until) return this._boot.jack ? this._renderJackIn(p) : this._renderBoot(p, mine);
     if (!this.gm && p.phone.locked) return this._renderLocked(p, mine);
     if (!this.gm) welcomeDevice(p);
     // A landline has nothing but its dial (no history, no contacts): the GM sees it as the players do.
@@ -748,6 +759,7 @@ export class PlayerPhone extends ApplicationV2 {
     super._onClose?.(options);
     // Reopened: placed again where its device was left.
     this._posUuid = null;
+    this._jackedIn = null;
     // Closed during a call: the call window takes over. Closed while dialing: the call is dropped (as closing the window did).
     if (!this.gm) phoneClosed();
     if (!this.gm && outgoing?.screen && !outgoing.done) outgoing.hangup();

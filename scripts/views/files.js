@@ -1,4 +1,4 @@
-import { filesOf, inboxOf, isComputer, isMailStyle, playerUnread } from "../devices.js";
+import { filesOf, inboxOf, isComputer, isJack, isMailStyle, playerUnread } from "../devices.js";
 import { findFile, loadEntryDoc, loadFile } from "../files.js";
 import { t } from "../i18n.js";
 import { findEntry } from "../share.js";
@@ -27,7 +27,7 @@ export const fileViews = {
     const n = filesOf(p.phone, { gm: this.gm }).length;
     return `<nav class="spt-dtabs">
         <a class="${tab === "inbox" ? "active" : ""}" data-action="dtab" data-tab="inbox"${hint}><i class="fas ${icon}"></i> ${t(mail ? "Files.Inbox" : "Files.Chat")}${unread ? ` <span class="spt-badge">${unread}</span>` : ""}</a>
-        <a class="${tab === "files" ? "active" : ""}" data-action="dtab" data-tab="files"><i class="fas fa-folder"></i> ${t("Files.Tab")} <small>${n}</small></a>
+        <a class="${tab === "files" ? "active" : ""}" data-action="dtab" data-tab="files"><i class="fas fa-folder"></i> ${isJack(p.phone) ? t("Jack.DataBank") : t("Files.Tab")} <small>${n}</small></a>
       </nav>`;
   },
 
@@ -148,6 +148,6 @@ export const fileViews = {
   /** Mailbox locked by the GM: the tab is there, the content is not. */
   _renderInboxLocked(p, mine) {
     return `${this._renderHeader(p, mine)}${this._tabsHtml(p)}
-      <div class="spt-lockscreen spt-inbox-locked"><i class="fas fa-lock"></i><p>${t("Files.Restricted")}</p><small>${t("Files.RestrictedHint")}</small></div>`;
+      <div class="spt-lockscreen spt-inbox-locked"><i class="fas ${isJack(p.phone) ? "fa-shield-halved" : "fa-lock"}"></i><p>${isJack(p.phone) ? t("Jack.Ice") : t("Files.Restricted")}</p><small>${isJack(p.phone) ? t("Jack.IceHint") : t("Files.RestrictedHint")}</small></div>`;
   }
 };

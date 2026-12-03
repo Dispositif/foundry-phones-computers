@@ -732,7 +732,8 @@
       "AgentId": "Identifiant agent",
       "Ref": "Réf.",
       "Confidential": "Confidentiel",
-      "vintage": "Vintage, cadran rotatif (1920-1980)"
+      "vintage": "Vintage, cadran rotatif (1920-1980)",
+      "jack": "Prise neurale"
     },
     "Sheet": {
       "Label": "Appareil Phones & Computers",
@@ -1106,6 +1107,13 @@
     },
     "KeySelect": "Retour / Menu",
     "KeySend": "Envoyer / Répondre / Nouveau",
-    "KeyRingToggle": "Alerte sonore / Discret"
+    "KeyRingToggle": "Alerte sonore / Discret",
+    "Jack": {
+      "In": "BRANCHEMENT…",
+      "Ice": "Protégé par ICE",
+      "IceHint": "Accès refusé, contre-mesures actives",
+      "DataBank": "Banque de données",
+      "Breach": "Brèche"
+    }
   }
 }

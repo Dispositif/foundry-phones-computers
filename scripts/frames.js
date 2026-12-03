@@ -98,6 +98,7 @@ export function frameKind(phone) {
   if (model === "landline") return skin === "modern" ? "desk" : "rotary";
   if (model === "satphone") return "bricksat";
   if (model === "neural") return "hud";
+  if (model === "shipconsole" && skin === "jack") return "hud";
   if (model === "tablet") return ["field", "fieldglitch"].includes(skin) ? "field" : "tablet";
   return FRAMES[model] ? model : null;
 }
