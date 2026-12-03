@@ -95,6 +95,8 @@
   padding: 30px 0 0; border-radius: 0; background: transparent; box-shadow: none; pointer-events: none;
 }
 .spt-player-phone.spt-frame-hud:not(.minimized) > :is(.window-header, .window-content, .controls-dropdown, .window-resize-handle) { pointer-events: auto; }
+/* Player: the Neural HUD and the Neural jack have no title bar (closed from the floating button). */
+.spt-player-phone.spt-frame-hud:not(.spt-gm-view):not(.minimized) > :is(.window-header, .controls-dropdown) { visibility: hidden; pointer-events: none; }
 /* Resize corner: a small cyan wedge in the bottom-right corner. */
 .spt-player-phone.spt-frame-hud:not(.minimized) > .window-resize-handle {
   right: 0; bottom: 0; width: 16px; height: 16px; z-index: 30; border: 0; color: transparent; cursor: nwse-resize;

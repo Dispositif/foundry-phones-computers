@@ -745,8 +745,14 @@ export class PlayerPhone extends ApplicationV2 {
   /** "Give…" in the window's menu (⋮): GM, any carried device; player, a personal device they hold. */
   _getHeaderControls() {
     const controls = super._getHeaderControls();
-    controls.push({ icon: "fas fa-hand-holding-hand", label: t("Give.Menu"), action: this.gm ? "gmGive" : "playerGive", visible: function () { return this._canGive(); } });
+    controls.push({ icon: "fas fa-hand-holding-hand", label: t("Give.Menu"), action: this.gm ? "gmGive" : "playerGive", visible: function () { return this._canGive() && !this._giveInMenu(); } });
     return controls;
+  }
+
+  /** Devices whose own menu holds "Give…" (comm pebble, Neural HUD, slates with physical keys): not in the ⋯ menu. */
+  _giveInMenu() {
+    const p = this._current();
+    return !!p && (["wrist", "neural"].includes(p.phone.model) || frameKind(p.phone) === "field");
   }
 
   _canGive() {
