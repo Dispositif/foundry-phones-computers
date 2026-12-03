@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FakeActor, carry, load, setWorld } from "./shim.mjs";
 
-const { phoneImages, keyFor, senderKey, modeOf, isUnread, trimLog, getLog, unreadCount, isOffNumber, isUnknownName } = await load("devices.js");
+const { phoneImages, keyFor, senderKey, modeOf, isUnread, trimLog, getLog, unreadCount, isOffNumber, isUnknownName, isComputer, msgStyle, isMailStyle, callsOn } = await load("devices.js");
 const { LOG_MAX, MASKED } = await load("constants.js");
 
 const DIRECTORY = "Mr Smith | 555-0199 | public\nThe Fixer | 555-0222\n| 555-0300 | off";
@@ -94,4 +94,27 @@ test("phoneImages: images of the history, newest first, each once, pending ones 
   const phone = { log: [img("c", "c.png"), { id: "t", kind: "sms", dir: "in", with: "x", t: 0, text: "hi" }, img("b", "b.png"), img("b2", "b.png"), img("p", "p.png", { pending: true }), { id: "d", kind: "sms", dir: "in", with: "x", t: 0, att: { type: "doc", uuid: "J.1", name: "File" } }] };
   assert.deepEqual(phoneImages(phone).map((e) => e.att.src), ["c.png", "b.png"]);
   assert.deepEqual(phoneImages(phone, { includePending: true }).map((e) => e.att.src), ["c.png", "b.png", "p.png"]);
+});
+
+test("message style comes from the model: emails on laptops and terminals, a chat on the tablet and phones", () => {
+  assert.equal(msgStyle({ model: "computer" }), "mail");
+  assert.equal(msgStyle({ model: "desktop" }), "mail");
+  assert.equal(msgStyle({ model: "smartphone" }), "chat");
+  // The tablet is a computer (address, files) that chats.
+  assert.equal(isComputer({ model: "tablet" }), true);
+  assert.equal(isMailStyle({ model: "tablet" }), false);
+  assert.equal(modeOf({ model: "tablet", mode: "silent" }), "on");
+});
+
+test("calls: a model capability, an option on tablets and ship consoles (on by default)", () => {
+  assert.equal(callsOn({ model: "smartphone" }), true);
+  assert.equal(callsOn({ model: "computer" }), false);
+  assert.equal(callsOn({ model: "pager" }), false);
+  assert.equal(callsOn({ model: "tablet" }), true);
+  assert.equal(callsOn({ model: "tablet", theme: "field" }), true);
+  assert.equal(callsOn({ model: "tablet", calls: false }), false);
+  assert.equal(callsOn({ model: "shipconsole" }), true);
+  assert.equal(callsOn({ model: "shipconsole", calls: false }), false);
+  // The option means nothing on other models.
+  assert.equal(callsOn({ model: "computer", calls: true }), false);
 });

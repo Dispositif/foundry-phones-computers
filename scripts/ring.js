@@ -1,5 +1,5 @@
 import { MASKED, MODULE_ID, RESULT_LABELS, SOCKET } from "./constants.js";
-import { addLog, isNpcHeld, npcDevices, patchLog, knownNpcFace, publicNpc, isSecure, secureWith, setSecureWith, defaultDeviceFor, displayName, findContact, getPhoneData, hasSignal, holders, isFixed, isLandline, keyFor, modelOf, npcNumber, phoneLabel, senderKey, phonesByNumber, ringOf, skinOf, modeOf } from "./devices.js";
+import { addLog, callLookClass, callsOn, defaultDeviceFor, displayName, findContact, getPhoneData, hasSignal, holders, isFixed, isLandline, isNpcHeld, isSecure, keyFor, knownNpcFace, modelOf, modeOf, npcDevices, npcNumber, patchLog, phoneLabel, phonesByNumber, publicNpc, ringOf, secureWith, senderKey, setSecureWith, skinOf } from "./devices.js";
 import { maskedLabel, rerenderAll } from "./util.js";
 import { t } from "./i18n.js";
 import { agentSide, closeDial, lineBusy, npcSide, openGmRing, placeSide, startLive } from "./live-call.js";
@@ -68,8 +68,9 @@ export async function ring(target, { caller = MASKED, origin = null, callId = fo
     for (const p of phones) {
       const mode = modeOf(p.phone);
       const users = holders(p, { activeOnly: true });
-      if (modelOf(p.phone).noCalls) {
-        call.lastResult = "unassigned";
+      if (!callsOn(p.phone)) {
+        // A laptop never takes calls (unassigned); a tablet or console with calls switched off is unreachable.
+        call.lastResult = modelOf(p.phone).callOption ? "nocalls" : "unassigned";
         if (!origin) ui.notifications.warn(`💻 ${phoneLabel(p)} : ${t(modelOf(p.phone).mail ? "Warn.ComputerNoCalls" : "Warn.NoCalls")}`);
         continue;
       }
@@ -101,13 +102,13 @@ export async function ring(target, { caller = MASKED, origin = null, callId = fo
         call.nearby = true;
         // Called by an NPC with a public number: the table sees who calls.
         const caller = origin ? null : publicNpc(call.from);
-        game.socket.emit(SOCKET, { type: "ringNearby", callId, exclude: users.map((u) => u.id), name: p.actor.name, img: p.actor.img, ringSrc: ringOf(p.phone), timeout, caller });
+        game.socket.emit(SOCKET, { type: "ringNearby", callId, exclude: users.map((u) => u.id), name: p.actor.name, img: p.actor.img, ringSrc: ringOf(p.phone), timeout, caller, look: callLookClass(p.phone, origin ? getPhoneData(fromUuidSync(origin.itemUuid)) : null) });
       }
     }
   }
 
   if (!call.open.size) {
-    if (origin) finishOrigin(origin, { nosignal: "unreachable", off: "unreachable", unassigned: "unassigned" }[call.lastResult] ?? "noanswer");
+    if (origin) finishOrigin(origin, { nosignal: "unreachable", off: "unreachable", nocalls: "unreachable", unassigned: "unassigned" }[call.lastResult] ?? "noanswer");
     return;
   }
   pendingCalls.set(callId, call);

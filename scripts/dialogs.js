@@ -1,6 +1,6 @@
 import { feature } from "./features.js";
 import { DialogV2, MODULE_ID, SOCKET } from "./constants.js";
-import { DEFAULT_THEME, MODELS, directoryText, saveNpc, createPhone, newTheme, getPhoneData, markPhone, modeOf, modelImg, npcDirectory, npcLabel, phoneUsers, phonesByNumber, randomAddress, shownTheme, themeChoices } from "./devices.js";
+import { DEFAULT_THEME, MODELS, directoryText, saveNpc, createPhone, newTheme, getPhoneData, markPhone, modeOf, modelImg, npcDirectory, npcLabel, phoneUsers, phonesByNumber, randomAddress, shownTheme, themeChoices, themeLabel } from "./devices.js";
 import { modelAllowed, satellitePolicy } from "./universes.js";
 import { deviceName } from "./names.js";
 import { esc, isMailAddress, norm, shieldIcon } from "./util.js";
@@ -9,7 +9,7 @@ import { t } from "./i18n.js";
 /*  Dialogs (GM, and contacts for the player)    */
 /* -------------------------------------------- */
 
-export async function phoneFormDialog({ title, selectHtml = "", label = null, number = null, model = "smartphone", sceneId = null, theme = null, inbox = "on", pub = false, secure = false, satellite = false, withModel = true, holder = null, state = null, onGive = null }) {
+export async function phoneFormDialog({ title, selectHtml = "", label = null, number = null, model = "smartphone", sceneId = null, theme = null, inbox = "on", pub = false, secure = false, satellite = false, calls = true, withModel = true, holder = null, state = null, onGive = null }) {
   // Default name = a random brand and model, following the model as long as the GM has not changed it.
   const randomName = (m) => deviceName(m) ?? MODELS[m]?.label ?? MODELS.smartphone.label;
   const autoLabel = label === null;
@@ -28,10 +28,15 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
   const shown = shownTheme(theme ?? newTheme(model), model);
   // The device keeps its own look, even one the universe does not offer.
   if (!choices[model]?.includes(shown)) choices[model] = [shown, ...(choices[model] ?? [])];
+  // One option per look and name: a look named differently for some models (the tablet's "Pure") gets its own option.
   const themeOpts = [...new Set(Object.values(choices).flat())]
-    .map((k) => {
-      const models = Object.keys(choices).filter((m) => choices[m].includes(k));
-      return `<option value="${k}" data-models="${models.join(" ")}" ${k === shown ? "selected" : ""}>${t(`Theme.${k}`)}</option>`;
+    .flatMap((k) => {
+      const byLabel = new Map();
+      for (const m of Object.keys(choices).filter((m) => choices[m].includes(k))) {
+        const label = themeLabel(k, m);
+        byLabel.set(label, [...(byLabel.get(label) ?? []), m]);
+      }
+      return [...byLabel].map(([label, models]) => `<option value="${k}" data-models="${models.join(" ")}" ${k === shown && models.includes(model) ? "selected" : ""}>${esc(label)}</option>`);
     })
     .join("");
   const scenes = game.scenes.map((sc) => `<option value="${esc(sc.name)}">`).join("");
@@ -64,6 +69,7 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
           <button type="button" class="spt-dice" data-dice="number" title="${t("NewDev.OtherNumber")}"><i class="fas fa-dice"></i></button></div><p class="hint">${t("Form.NumberHint")}</p></div>
         <div class="form-group spt-if-themes"><label>${t("Form.Theme")}</label><select name="theme">${themeOpts}</select></div>
         <div class="form-group spt-if-computer"><label>${t("Form.Inbox")}</label><select name="inbox">${["on", "locked", "none"].map((k) => `<option value="${k}" ${k === inbox ? "selected" : ""}>${t(`Form.Inbox_${k}`)}</option>`).join("")}</select></div>
+        ${callsRow(calls)}
         ${secureRow(secure)}
         ${satelliteRow(satellite)}
         ${tagsRow(pub, state)}
@@ -105,6 +111,8 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         // A jammer has no number.
         root.querySelector(".spt-if-number")?.classList.toggle("hidden", !!MODELS[select?.value ?? model]?.jammer);
         root.querySelector(".spt-secure-row")?.classList.toggle("hidden", !!MODELS[select?.value ?? model]?.jammer);
+        // Calls: an option of the tablet and the ship console only.
+        root.querySelector(".spt-calls-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.callOption);
         // Tags: none for a jammer; an installed device always has a line (no "network cut").
         root.querySelector(".spt-tags-row")?.classList.toggle("hidden", !!MODELS[select?.value ?? model]?.jammer);
         root.querySelector(".spt-tag-signal")?.classList.toggle("hidden", landline);
@@ -113,10 +121,16 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         // Looks: only those that fit the chosen model.
         const m = select?.value ?? model;
         const themeSel = root.querySelector("[name=theme]");
+        let lost = false;
         for (const o of themeSel?.options ?? []) {
           const ok = !o.dataset.models || o.dataset.models.split(" ").includes(m);
           o.hidden = o.disabled = !ok;
-          if (!ok && o.selected) themeSel.value = newTheme(m);
+          if (!ok && o.selected) lost = true;
+        }
+        // A look may have several options (named per model): pick the enabled one.
+        if (lost) {
+          const next = [...themeSel.options].find((o) => !o.disabled && o.value === newTheme(m));
+          if (next) next.selected = true;
         }
         // A single look: nothing to choose.
         root.querySelector(".spt-if-themes")?.classList.toggle("hidden", (choices[m]?.length ?? 0) < 2);
@@ -151,6 +165,7 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
             compromised: f.compromised ? f.compromised.checked : undefined,
             noSignal: f.noSignal && !MODELS[model]?.fixed ? f.noSignal.checked : undefined,
             secure: f.secure ? f.secure.checked : undefined,
+            calls: f.calls && MODELS[model]?.callOption ? f.calls.checked : undefined,
             satellite: forcedSat(model) ? true : f.satellite ? f.satellite.checked && !!MODELS[model]?.satellite : undefined,
             sceneId: MODELS[model]?.fixed ? scene?.id ?? null : undefined
           };
@@ -181,6 +196,11 @@ function tagsRow(pub, state) {
 }
 
 /** "Secure (encrypted)" option, in New device and Edit device. */
+/** Calls on or off: tablets and ship consoles (on by default). */
+function callsRow(checked) {
+  return `<div class="form-group spt-calls-row"><label>${t("Form.Calls")}</label><div class="form-fields"><input type="checkbox" name="calls" ${checked ? "checked" : ""}></div></div>`;
+}
+
 function secureRow(checked) {
   if (!feature("secure")) return "";
   return `<div class="spt-secure-row"><label class="spt-secure-check"><input type="checkbox" name="secure" ${checked ? "checked" : ""}> ${shieldIcon()} ${t("Form.Secure")}</label><p class="hint">${t("Form.SecureHint")}</p></div>`;
@@ -228,10 +248,13 @@ const NEW_KINDS = [
   { key: "satphone", model: "satphone", carried: true },
   { key: "pager", model: "pager", carried: true },
   { key: "computer", model: "computer", carried: true },
+  { key: "tablet", model: "tablet", carried: true },
+  { key: "wrist", model: "wrist", carried: true },
   { key: "jammer", model: "jammer", carried: true },
   { key: "landline", model: "landline", theme: "modern" },
   { key: "rotary", model: "landline", theme: "vintage", icon: "rotary" },
-  { key: "desktop", model: "desktop" }
+  { key: "desktop", model: "desktop" },
+  { key: "shipconsole", model: "shipconsole" }
 ];
 const kindLabel = (k) => (k.key === "landline" || k.key === "rotary" ? t(`NewDev.${k.key}`) : MODELS[k.model].label);
 const kindCaps = (k) => t(`NewDev.Caps.${k.key}`);
@@ -313,7 +336,7 @@ function kindForm(kind, { actor = null } = {}) {
   const lookRow =
     looks.length > 1
       ? `<div class="spt-row"><label>${t("Form.Theme")}</label><div class="spt-chips">${looks
-          .map((k, i) => `<label class="spt-chip plain"><input type="radio" name="theme" value="${k}" ${i === 0 ? "checked" : ""}>${t(`Theme.${k}`)}</label>`)
+          .map((k, i) => `<label class="spt-chip plain"><input type="radio" name="theme" value="${k}" ${i === 0 ? "checked" : ""}>${esc(themeLabel(k, kind.model))}</label>`)
           .join("")}</div></div>`
       : "";
   const read = (form, open) => {
@@ -332,6 +355,7 @@ function kindForm(kind, { actor = null } = {}) {
       sceneId: fixed ? f.scene?.value || null : undefined,
       pub: !!f.pub?.checked,
       secure: !!f.secure?.checked,
+      calls: model.callOption ? !!f.calls?.checked : undefined,
       satellite: satPolicy === "forced" || (satPolicy === "option" && !!f.satellite?.checked),
       open
     };
@@ -352,6 +376,7 @@ function kindForm(kind, { actor = null } = {}) {
           <button type="button" class="spt-dice" data-dice="number" title="${t("NewDev.OtherNumber")}"><i class="fas fa-dice"></i></button></div><p class="hint">${t("Form.NumberHint")}</p></div>
         ${model.jammer ? `<p class="hint">${t("Jammer.NewHint")}</p>` : ""}
         ${lookRow}
+        ${model.callOption ? callsRow(true) : ""}
         ${model.jammer ? "" : secureRow(false)}
         ${satPolicy === "option" ? satelliteRow(false) : ""}
         ${model.jammer ? "" : tagsRow(false, null)}
@@ -575,6 +600,7 @@ export async function editPhoneDialog(item) {
     inbox: phone.inbox ?? "on",
     pub: !!phone.pub,
     secure: !!phone.secure,
+    calls: phone.calls !== false,
     satellite: !!phone.satellite,
     holder: item.parent?.name ?? null,
     state: { locked: !!phone.locked, compromised: !!phone.compromised, noSignal: !!phone.noSignal },

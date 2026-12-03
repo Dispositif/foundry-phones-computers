@@ -36,7 +36,9 @@
     "styles/universes.css",
     "styles/jammer.css",
     "styles/gm-looks.css",
-    "styles/gm-settings.css"
+    "styles/gm-settings.css",
+    "styles/tablet.css",
+    "styles/scifi.css"
   ],
   "socket": true,
   "languages": [

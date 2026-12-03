@@ -1,7 +1,7 @@
 import { attChipHtml, attFromDrop, pickImage } from "./attachments.js";
 import { ApplicationV2, DialogV2, HandlebarsApplicationMixin, MASKED, MODES, MODULE_ID, moduleVersion } from "./constants.js";
 import { filesOverview, previewDoc, previewEntry, previewFile, setFileStates } from "./files.js";
-import { allJammers, isJammer, isNpcHeld, jammedScenes, allPhones, phonesByNumber, holders, sharedUsers, displayName, getLog, getPhoneData, hasSignal, holderName, inDeadZone, isFixed, keyFor, modelOf, msgOn, patchLog, phoneLabel, sameConv, unmarkPhone, unreadCount, modeOf, gmName, isUnknownNumber, npcDirectory, findNpc, isComputer, isSecure, secureWith, setSecureWith, carriedPhone, directoryRows, npcLabel, npcId, saveNpc, patchNpc, deleteNpc, nameUnknown, freeNpcNumber, publicName, landlineUsers, isOffNumber, createPhone, randomAddress, isSatellite, modelLabel, viaSatellite, iconOf, newTheme, deadZoneScenes, userDeadZone } from "./devices.js";
+import { allJammers, allPhones, callsOn, carriedPhone, createPhone, deadZoneScenes, deleteNpc, directoryRows, displayName, findNpc, freeNpcNumber, getLog, getPhoneData, gmName, hasSignal, holderName, holders, iconOf, inDeadZone, isComputer, isFixed, isJammer, isMailStyle, isNpcHeld, isOffNumber, isSatellite, isSecure, isUnknownNumber, jammedScenes, keyFor, landlineUsers, modelLabel, modelOf, modeOf, msgOn, nameUnknown, newTheme, npcDirectory, npcId, npcLabel, patchLog, patchNpc, phoneLabel, phonesByNumber, publicName, randomAddress, sameConv, saveNpc, secureWith, setSecureWith, sharedUsers, unmarkPhone, unreadCount, userDeadZone, viaSatellite } from "./devices.js";
 import { directoryDialog, editPhoneDialog, giveDialog, newPhoneDialog, quickKinds } from "./dialogs.js";
 import { copyJournalLink } from "./journal-links.js";
 import { openPhone } from "./main.js";
@@ -11,7 +11,7 @@ import { clock, liveCalls, timerHtml } from "./live-call.js";
 import { esc, isMasked, nl2br, norm, onRerender } from "./util.js";
 import { currentLang, t, tn } from "./i18n.js";
 import { OPERATORS, SAT_OPERATORS, deviceName } from "./names.js";
-import { satellitePolicy, universe, universeKey } from "./universes.js";
+import { modelAllowed, satellitePolicy, universe, universeKey } from "./universes.js";
 import { openWelcome } from "./welcome.js";
 import { FEATURES, feature, setFeature } from "./features.js";
 /* -------------------------------------------- */
@@ -286,7 +286,7 @@ export function bindIconSelects(root) {
 
 /** How precisely the network can place a device: carried, switched on, with signal. */
 /** model -> [precision, how the network places it] */
-const TRACK_LEVEL = { smartphone: ["high", "gps"], computer: ["high", "wifi"], mobile: ["medium", "gsm"], brick: ["medium", "gsm"], satphone: ["medium", "gsm"], pager: ["low", "gsm"] };
+const TRACK_LEVEL = { smartphone: ["high", "gps"], computer: ["high", "wifi"], tablet: ["high", "wifi"], mobile: ["medium", "gsm"], brick: ["medium", "gsm"], satphone: ["medium", "gsm"], pager: ["low", "gsm"] };
 /** Precision for this device: a satellite device reports its GPS position to the satellite network. */
 const trackLevel = (phone) => (isSatellite(phone) ? ["high", "sat"] : TRACK_LEVEL[phone.model]);
 const TRACK_ORDER = { high: 0, medium: 1, low: 2, none: 3 };
@@ -782,8 +782,8 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
     const capability = (p) => {
       const m = modelOf(p.phone);
       if (m.pager) return t("Gm.CanPage");
-      const msg = msgOn(p.phone) ? (m.mail ? t("Gm.Mail") : t("Gm.ModeMessage")) : null;
-      return [msg, m.noCalls ? null : t("Gm.ModeCall")].filter(Boolean).join(" · ");
+      const msg = msgOn(p.phone) ? (m.style === "mail" ? t("Gm.Mail") : t("Gm.ModeMessage")) : null;
+      return [msg, callsOn(p.phone) ? t("Gm.ModeCall") : null].filter(Boolean).join(" · ");
     };
     const selectedTile = tiles.find((p) => tileValue(p) === st.target);
     const sendAgents = reachable.map((u) => ({ id: u.id, name: u.character.name, img: u.character.img, offline: !u.active, active: st.sendKind === "agent" && st.sendId === u.id, deadZone: userDeadZone(u)?.name ?? "" }));
@@ -823,8 +823,9 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
       };
     }
     // A place with no landline: a small card installs one (drawn name and number), then the GM can call.
+    // Not in a universe without landlines (Cyberpunk, Space opera).
     let lineCard = null;
-    if (st.sendKind === "place" && !tiles.length) {
+    if (st.sendKind === "place" && !tiles.length && modelAllowed("landline")) {
       const scene = game.scenes.get(st.sendId);
       if (st.lineDraw?.scene !== scene.id) st.lineDraw = { scene: scene.id, label: deviceName("landline") ?? t("NewDev.landline"), number: randomAddress("landline") };
       lineCard = {
@@ -847,7 +848,7 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
     const [kind, id] = (this._state.target ?? "").split(/:(.*)/s);
     const tp = kind === "phone" ? phones.filter((p) => norm(p.phone.number) === norm(id)) : [];
     const canMessage = kind === "phone" ? tp.some((p) => msgOn(p.phone)) : kind === "user";
-    const canCall = kind === "phone" ? tp.some((p) => !modelOf(p.phone).noCalls) : kind === "user";
+    const canCall = kind === "phone" ? tp.some((p) => callsOn(p.phone)) : kind === "user";
     if (!canMessage && canCall) this._state.mode = "call";
     if (!canCall && canMessage) this._state.mode = "message";
     const messaging = canMessage && canCall;
@@ -943,8 +944,8 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
       icon: iconOf(th.phone),
       modelLabel: modelOf(th.phone).label,
       // Channel of the thread (text or email): replies always go back the same way.
-      channel: isComputer(th.phone) ? "fa-envelope" : "fa-comment",
-      channelLabel: isComputer(th.phone) ? t("Gm.Mail") : t("Gm.ModeMessage"),
+      channel: isMailStyle(th.phone) ? "fa-envelope" : "fa-comment",
+      channelLabel: isMailStyle(th.phone) ? t("Gm.Mail") : t("Gm.ModeMessage"),
       // Between agents: the other agent's name (with their device icon); to an NPC: the directory name.
       others: th.agents ? otherAgents(th) : [],
       to: th.agents ? "" : gmName(th.phone, th.key),
@@ -958,7 +959,7 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
       canSecure: !th.agents && isSecure(th.phone),
       secure: th.agents ? !!conv[0]?.secure : secureWith(th.phone, th.key),
       unread: th.unread,
-      canCall: !th.agents && !modelOf(th.phone).noCalls,
+      canCall: !th.agents && callsOn(th.phone),
       // The link would go through the satellite (no mobile network there): shown on the buttons.
       viaSat: viaSatellite(th.phone),
       draft: this._state.drafts[th.id] ?? "",

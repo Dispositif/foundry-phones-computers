@@ -122,6 +122,22 @@ const BRANDS = {
       "Obsidian Labs": ["Monolith %#", "Shade %"],
       Voltaic: ["Arc %#"]
     },
+    wrist: {
+      Kaido: ["Kote %#", "KW-%"],
+      Hexatron: ["Cuff %#$"],
+      Voltaic: ["Pulseband %"]
+    },
+    shipconsole: {
+      Hexatron: ["Mainframe %#", "HX-Rig %0#"],
+      Okabe: ["Bastion %#0", "OL-Core %"],
+      "Obsidian Labs": ["Basalt %#"]
+    },
+    tablet: {
+      Kaido: ["{Kage|Tsuki} Slate %", "KS-%#"],
+      Hexatron: ["Datapane %#", "HX-Slate %"],
+      Okabe: ["OL-Tab %#0"],
+      MiraiTek: ["Lumen %#"]
+    },
     desktop: {
       Hexatron: ["Mainframe %#", "HX-Rig %0#"],
       Okabe: ["Bastion %#0", "OL-Core %"],
@@ -151,6 +167,25 @@ const BRANDS = {
       Ironwall: ["JX-%#", "JX-%#0"],
       Aegis: ["RF-%#0", "RF-%#"]
     }
+  },
+  // Space opera: invented makers only.
+  spaceopera: {
+    tablet: {
+      "Helion Dynamics": ["Slate H-%#", "Navi %#0"],
+      Vantar: ["Datapane %#@", "V-%#"],
+      "Orrery Works": ["Astrolabe %", "OW-%##"],
+      "Kesh Fabricators": ["Fieldpad %#", "KF-%0"]
+    },
+    wrist: {
+      "Helion Dynamics": ["Wristlink %#", "H-Com %"],
+      Vantar: ["Band V%#"],
+      "Kesh Fabricators": ["Comlet %#0"]
+    },
+    shipconsole: {
+      "Orrery Works": ["Helm %#", "OW-Bridge %"],
+      "Kesh Fabricators": ["Deckstation %#"],
+      Vantar: ["Command %#@"]
+    }
   }
 };
 
@@ -158,7 +193,8 @@ const BRANDS = {
 export const OPERATORS = {
   retro: ["Continental Cellular", "Pacific Bellwave", "Unitel 2000"],
   modern: ["Halcyon Mobile", "Soren Telecom", "Nexa"],
-  cyberpunk: ["Hexanet", "Sable Mesh", "Tetsu Grid"]
+  cyberpunk: ["Hexanet", "Sable Mesh", "Tetsu Grid"],
+  spaceopera: ["Kesh Relay", "Outer Ring Net", "Helion Relay Grid"]
 };
 // Satellite devices: one operator for all of them (none set: the usual operators).
 export const SAT_OPERATORS = { modern: "Iridium" };
@@ -167,7 +203,8 @@ export const SAT_OPERATORS = { modern: "Iridium" };
 const HOSTS = {
   retro: { computer: ["PORT-%#", "LAPTOP-0%", "PC-%##"], desktop: ["SYS-0%#", "NODE%#", "HQ-0%", "UNIX-%#", "PC-%##"] },
   modern: { computer: ["LAPTOP-&&&&&&&"], desktop: ["DESKTOP-&&&&&&&", "WS-%####"] },
-  cyberpunk: { computer: ["DECK-%#@", "GHOST-%#", "SHARD-$$$"], desktop: ["NODE-$$", "RIG-$$$$", "CORE-%#$"] }
+  spaceopera: { tablet: ["NAV-%#", "SLATE-%@", "DECK%-@"], shipconsole: ["BRIDGE-%#", "HOLD-%@", "ENG-%#"], computer: ["NAV-%#"], desktop: ["BRIDGE-%#", "HOLD-%@"] },
+  cyberpunk: { tablet: ["SLATE-%#@", "PANE-$$$"], shipconsole: ["NODE-$$", "RIG-$$$$", "CORE-%#$"], computer: ["DECK-%#@", "GHOST-%#", "SHARD-$$$"], desktop: ["NODE-$$", "RIG-$$$$", "CORE-%#$"] }
 };
 
 /** Mail domains (invented). */
@@ -245,7 +282,8 @@ export function hostName(phone) {
   const r = rng(phone?.number || "host");
   const key = universeKey();
   const era = HOSTS[key] ? key : "modern";
-  const list = HOSTS[era][phone?.model === "desktop" ? "desktop" : "computer"];
+  const hosts = HOSTS[era];
+  const list = hosts[phone?.model] ?? hosts[phone?.model === "desktop" ? "desktop" : "computer"];
   return expand(pick(list, r), r);
 }
 

@@ -1,6 +1,6 @@
 import { openAttachment, pickImage } from "./attachments.js";
 import { ApplicationV2, MODULE_ID, SOCKET } from "./constants.js";
-import { addLog, allPhones, displayName, findContact, getLog, getPhoneData, inboxOf, isComputer, isFixed, isLandline, isPager, isSatellite, isUnread, keyFor, markRead, modeOf, mutateLog, phoneLabel, playerUnread, sameConv, skinOf, SKINS } from "./devices.js";
+import { addLog, allPhones, displayName, findContact, getLog, getPhoneData, hasSignal, inboxOf, isComputer, isFixed, isMailStyle, isLandline, isPager, isSatellite, isUnread, keyFor, markRead, modeOf, mutateLog, phoneLabel, playerUnread, sameConv, skinOf, SKINS } from "./devices.js";
 import { DIAL_ANGLE, DIAL_DIGITS, DIAL_STOP } from "./dialer.js";
 import { contactsDialog, editPhoneDialog, giveDialog, playerCanGive, playerGiveDialog } from "./dialogs.js";
 import { loadLastDevice, myPhones, saveLastDevice } from "./fab.js";
@@ -38,8 +38,13 @@ function removeEntry(item, { id = null, t: ts = null }) {
 /** Phone keypads: the screen buttons the green and red keys press, first one found. */
 const PHONE_KEYS = {
   green: ["answer", "call", "dialBack"],
+  // Field slate and ship console: SEND answers a call or sends; the slate's middle key declines, hangs up or goes back.
+  select: ["decline", "liveHangup", "outHangup", "liveDismiss", "back", "docBack", "contactBack", "photoBack"],
+  send: ["answer", "send"],
   red: ["decline", "liveHangup", "outHangup", "liveDismiss", "back", "docBack", "contactBack", "photoBack", "openMenu"]
 };
+/** Wrist comm with its display put away: the window keeps only the module (header + module). */
+const WRIST_CLOSED_HEIGHT = 150;
 /** LCD backlight: how long it stays on after the last change or touch. */
 const LIT_MS = 8000;
 
@@ -172,7 +177,7 @@ export class PlayerPhone extends ApplicationV2 {
             return `<div class="spt-bubble ${e.dir}">${att}${e.text ? `<div>${nl2br(e.text)}</div>` : ""}</div>`;
           })
           .join("");
-        showScreen(p, t("Share.ConversationWith", { who: displayName(p.phone, key) }), `<div class="spt-thread ${isComputer(p.phone) ? "mail" : ""}">${lines}</div>`);
+        showScreen(p, t("Share.ConversationWith", { who: displayName(p.phone, key) }), `<div class="spt-thread ${isMailStyle(p.phone) ? "mail" : ""}">${lines}</div>`);
       },
       dtab: function (event, target) {
         this._state.tab = target.dataset.tab;
@@ -507,10 +512,17 @@ export class PlayerPhone extends ApplicationV2 {
     // Smartphone side button: power on / off.
     // Mobile: the keypad's middle key opens the menu (and closes it).
     if (key === "menu") return void this._toggleMenu();
+    // Field slate: arrows scroll the screen, MSG and FILES switch the tab.
+    if (key === "up" || key === "down") return void this._scrollScreen(key === "up" ? -1 : 1);
+    if (key === "msg" || key === "files") {
+      this._state.tab = key === "msg" ? "inbox" : "files";
+      return void this._go("list");
+    }
     if (key === "power") {
       const p = this._current();
       return void (p && this._setMode(p, modeOf(p.phone) === "off" ? "on" : "off"));
     }
+    if (key === "holo" || key === "end") return void this._wristKey(key);
     if (!PHONE_KEYS[key]) return;
     const content = this.element.querySelector(".window-content");
     // Switched off: the green key switches the phone on (the screen shows no power button).
@@ -519,6 +531,76 @@ export class PlayerPhone extends ApplicationV2 {
       const btn = content?.querySelector(`[data-action="${action}"]`);
       if (btn) return void btn.click();
     }
+  }
+
+  /**
+   * Wrist comm keys. HOLO: switches the device on, brings up its display, answers a call,
+   * otherwise opens or closes the menu. END: declines or hangs up, goes back, and on the
+   * first screen puts the display away.
+   */
+  _wristKey(key) {
+    const p = this._current();
+    if (!p) return;
+    const content = this.element.querySelector(".window-content");
+    if (key === "holo") {
+      if (modeOf(p.phone) === "off") {
+        this._holoOff = false;
+        return void this._setMode(p, "on");
+      }
+      if (this._holoOff) {
+        this._holoOff = false;
+        return void this.render();
+      }
+      const answer = content?.querySelector('[data-action="answer"]');
+      return void (answer ? answer.click() : this._toggleMenu());
+    }
+    if (this._holoOff || modeOf(p.phone) === "off") return;
+    for (const action of PHONE_KEYS.red.filter((a) => a !== "openMenu")) {
+      const btn = content?.querySelector(`[data-action="${action}"]`);
+      if (btn) return void btn.click();
+    }
+    this._holoOff = true;
+    this.render();
+  }
+
+  /**
+   * Wrist comm: shows or puts away the floating display (the window shrinks to the module,
+   * its bottom edge stays in place), and fills the module's tiny screen.
+   */
+  _applyWrist(cur) {
+    const el = this.element;
+    const wrist = frameKind(cur?.phone) === "wrist";
+    const inCall = el.classList.contains("spt-in-call");
+    // A call always brings the display up; the GM always sees it.
+    if (inCall || this.gm) this._holoOff = false;
+    const off = !!cur && modeOf(cur.phone) === "off";
+    const hidden = wrist && !this.gm && (off || !!this._holoOff);
+    el.classList.toggle("spt-holo-off", hidden);
+    if (!wrist) return;
+    const height = hidden ? WRIST_CLOSED_HEIGHT : FRAMES.wrist.height;
+    const pos = this.position;
+    if (pos && Number.isFinite(pos.height) && pos.height !== height) {
+      this.setPosition({ height, top: Number.isFinite(pos.top) ? pos.top + pos.height - height : undefined });
+    }
+    const mini = el.querySelector(".spt-wrist-mini");
+    if (!mini) return;
+    const unread = playerUnread(cur.phone);
+    const signal = `<i class="fas ${hasSignal(cur.phone) ? "fa-signal" : "fa-ban"}"></i>`;
+    if (off) mini.innerHTML = `<b class="big"><i class="fas fa-power-off"></i></b>`;
+    else if (inCall) {
+      const caller = el.querySelector(".window-content .spt-incoming .spt-caller")?.textContent?.trim() ?? "";
+      mini.innerHTML = `<span class="row"><i class="fas fa-phone-volume"></i>${signal}</span><b class="name">${esc(caller)}</b>`;
+    } else {
+      const view = this._state.view === "menu" ? "fa-bars" : this._state.view?.startsWith("contact") ? "fa-address-book" : "fa-comment";
+      mini.innerHTML = `<span class="row"><i class="fas ${view}"></i>${signal}</span><b class="big"><i class="fas fa-envelope"></i> ${unread}</b>`;
+    }
+  }
+
+  /** Scrolls the screen's list or thread by about a third of its height (field slate arrows). */
+  _scrollScreen(dir) {
+    const content = this.element.querySelector(".window-content");
+    const box = [content?.querySelector(".spt-thread, .spt-conv-list, .spt-files"), content].find((el) => el && el.scrollHeight > el.clientHeight);
+    box?.scrollBy({ top: dir * Math.max(60, box.clientHeight / 3), behavior: "smooth" });
   }
 
   /** "Give…" in the window's menu (⋮): GM, any carried device; player, a personal device they hold. */
@@ -555,7 +637,14 @@ export class PlayerPhone extends ApplicationV2 {
     this.element.classList.toggle("spt-antenna-up", !!cur && !this.gm && modeOf(cur.phone) !== "off");
     this.element.classList.toggle("spt-gm-view", this.gm);
     this._applyFrame(cur);
-    for (const k of this.element.querySelectorAll("[data-spt-key]")) k.title = k.dataset.sptKey === "power" ? t(modeOf(this._current()?.phone) === "off" ? "PowerOn" : "PowerOff") : k.dataset.sptKey === "menu" ? t("Menu.Title") : k.dataset.sptKey === "green" ? t(this.element.querySelector(".spt-offscreen") ? "PowerOn" : "KeyGreen") : t("KeyRed");
+    // Field slate and ship console: the casing shows the device's name.
+    const plate = this.element.querySelector(".spt-field-name, .spt-ship-name");
+    if (plate) plate.textContent = cur?.phone.label ?? "";
+    // Wrist comm: a call brings up its display and shakes the module.
+    this.element.classList.toggle("spt-in-call", !!this.element.querySelector(".window-content .spt-incoming"));
+    this._applyWrist(cur);
+    const keyTitles = { up: "KeyUp", down: "KeyDown", select: "Back", msg: "Files.Chat", files: "Files.Tab", send: "Send", holo: "KeyHolo", end: "KeyRed" };
+    for (const k of this.element.querySelectorAll("[data-spt-key]")) k.title = keyTitles[k.dataset.sptKey] ? t(keyTitles[k.dataset.sptKey]) : k.dataset.sptKey === "power" ? t(modeOf(this._current()?.phone) === "off" ? "PowerOn" : "PowerOff") : k.dataset.sptKey === "menu" ? t("Menu.Title") : k.dataset.sptKey === "green" ? t(this.element.querySelector(".spt-offscreen") ? "PowerOn" : "KeyGreen") : t("KeyRed");
     // Mobile: the light blinks while a message or missed call is unread.
     this.element.classList.toggle("spt-unread", !!cur && playerUnread(cur.phone) > 0);
     // LCD screens: the backlight comes on when the device's screen changes.
@@ -611,8 +700,8 @@ export class PlayerPhone extends ApplicationV2 {
     for (const btn of el.querySelectorAll("[data-mode]")) {
       btn.addEventListener("click", () => this._setMode(p, btn.dataset.mode));
     }
-    // Texts: Enter sends, Shift+Enter adds a line. Emails are longer: Enter adds a line, Ctrl/Cmd+Enter sends.
-    const mail = p && isComputer(p.phone);
+    // Texts and chats: Enter sends, Shift+Enter adds a line. Emails are longer: Enter adds a line, Ctrl/Cmd+Enter sends.
+    const mail = p && isMailStyle(p.phone);
     el.querySelector("[name=draft]")?.addEventListener("keydown", (ev) => {
       if (ev.key !== "Enter") return;
       const send = mail ? ev.ctrlKey || ev.metaKey : !ev.shiftKey;

@@ -39,6 +39,34 @@ export const FRAMES = {
     before: `<span class="spt-frame-deco spt-frame-webcam"></span>`,
     after: `<span class="spt-frame-deco spt-frame-base"></span>`
   },
+  // Sci-fi data tablet: cut corners, status light, grip.
+  tablet: {
+    width: 600, height: 430,
+    before: `<span class="spt-frame-deco spt-tablet-shell"></span><span class="spt-frame-deco spt-tablet-light"></span><span class="spt-frame-deco spt-tablet-grip"></span>`
+  },
+  // Field slate (tablet, "field" look): packed keys on the left, a bolted control module on the right,
+  // connectors on the bottom lip. Keys press the screen's own buttons (see PlayerPhone._pressKey).
+  field: {
+    width: 780, height: 480,
+    before: `<span class="spt-frame-deco spt-field-shell"></span>`,
+    after: `<div class="spt-frame-deco spt-field-keys" aria-hidden="true"><span data-spt-key="up">▲</span><span data-spt-key="select">■</span><span data-spt-key="down">▼</span></div>
+      <div class="spt-frame-deco spt-field-module" aria-hidden="true"><i class="spt-field-screw"></i><i class="spt-field-screw"></i><i class="spt-field-screw"></i><i class="spt-field-screw"></i>
+        <b class="spt-field-name"></b><span class="spt-field-knob"></span><span class="spt-field-vent"></span><span class="spt-field-socket"></span>
+        <span class="spt-field-btn" data-spt-key="msg">MSG</span><span class="spt-field-btn" data-spt-key="files">FILES</span><span class="spt-field-btn" data-spt-key="send">SEND</span><span class="spt-field-btn pwr" data-spt-key="power">PWR</span>
+        <span class="spt-field-lamps"><i class="unread"></i><i class="on"></i><i></i></span><span class="spt-field-slot"></span><span class="spt-field-datakey"></span></div>
+      <div class="spt-frame-deco spt-field-lip" aria-hidden="true"><i class="flap"></i><i class="dsub"></i><i class="xlr"></i><i class="xlr"></i><i class="jack"></i><i class="jack"></i></div>`
+  },
+  // Ship console: cream casing, coloured keys and a hazard stripe under the screen.
+  shipconsole: {
+    width: 660, height: 480,
+    after: `<div class="spt-frame-deco spt-ship-keys" aria-hidden="true"><span class="r" data-spt-key="power"></span><span class="y" data-spt-key="msg"></span><span class="g" data-spt-key="files"></span><span class="g2" data-spt-key="send"></span></div><span class="spt-frame-deco spt-ship-hazard"></span><span class="spt-frame-deco spt-ship-name"></span>`
+  },
+  // Wrist comm: a small module (tiny screen, 2 keys); the screen proper floats above it
+  // (Holo: a hologram projected from the lens; Neural HUD: an overlay, no light cone).
+  wrist: {
+    width: 360, height: 600,
+    after: `<span class="spt-frame-deco spt-wrist-cone"></span><div class="spt-frame-deco spt-wrist-pod" aria-hidden="true"><span class="lens"></span><span class="spt-wrist-mini"></span><span class="k a" data-spt-key="holo"><i></i></span><span class="k b" data-spt-key="end"><i></i></span><span class="led"></span></div>`
+  },
   monitor: {
     width: 640, height: 440,
     before: `<span class="spt-frame-deco spt-frame-led"></span>`,
@@ -60,5 +88,6 @@ export function frameKind(phone) {
   if (model === "desktop") return ["console", "military"].includes(skin) ? "crt" : "monitor";
   if (model === "landline") return skin === "modern" ? "desk" : "rotary";
   if (model === "satphone") return "bricksat";
+  if (model === "tablet") return ["field", "fieldglitch"].includes(skin) ? "field" : "tablet";
   return FRAMES[model] ? model : null;
 }

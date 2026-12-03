@@ -1,5 +1,5 @@
 import { ApplicationV2, HANGUP_SRC, MODULE_ID, SECURE_SRC, SOCKET } from "./constants.js";
-import { allPhones, directoryActor, findNpc, getLog, getPhoneData, isFixed, isNpcHeld, knownNpcFace, npcCarrier, patchLog, publicNpc } from "./devices.js";
+import { allPhones, callLookClass, directoryActor, findNpc, getLog, getPhoneData, isFixed, isNpcHeld, knownNpcFace, npcCarrier, patchLog, publicNpc } from "./devices.js";
 import { esc, isActiveGM, isMasked, playLocal, rerenderAll, shieldIcon } from "./util.js";
 import { t } from "./i18n.js";
 import { PlayerPhone } from "./player-phone.js";
@@ -141,14 +141,14 @@ function openWindow(callId) {
 function onSmartphone(data) {
   const mine = mySide(data);
   const item = mine?.itemUuid ? fromUuidSync(mine.itemUuid) : null;
-  return ["smartphone", "mobile", "brick", "satphone"].includes(getPhoneData(item)?.model) ? item : null;
+  return ["smartphone", "mobile", "brick", "satphone", "wrist", "tablet", "shipconsole"].includes(getPhoneData(item)?.model) ? item : null;
 }
 
 /* Dialing: as soon as an agent calls, the rest of the table sees who is calling. */
 const noDial = new Set(); // calls this player is called on: no spectator window
 
 /** Spectators: an agent dials (the caller and the GM have their own windows). */
-export function openDial({ callId, exclude = [], name, img }) {
+export function openDial({ callId, exclude = [], name, img, look = "" }) {
   if (game.user.isGM || exclude.includes(game.user.id)) return;
   // A short wait: if this player is the one being called, their ring arrives first and no window opens.
   setTimeout(() => {
@@ -158,17 +158,18 @@ export function openDial({ callId, exclude = [], name, img }) {
     if (known?.dialing && !known.a?.pc) {
       // The other agent's phone already rings here: now we know who calls.
       known.a = a;
+      known.look ||= look;
       windows.get(callId)?.render();
       return;
     }
     if (known) return;
-    liveCalls.set(callId, { callId, a, b: null, dialing: true });
+    liveCalls.set(callId, { callId, a, b: null, dialing: true, look });
     openWindow(callId);
   }, 800);
 }
 
 /** Spectators: an agent's phone rings out loud (not in silent mode). Their portrait joins the window. */
-export function openRinging({ callId, exclude = [], name, img, caller = null }) {
+export function openRinging({ callId, exclude = [], name, img, caller = null, look = "" }) {
   // The caller is not a spectator: their own device shows the call.
   if (game.user.isGM || exclude.includes(game.user.id) || noDial.has(callId) || outgoing?.callId === callId) return;
   const b = { pc: true, name, img: img ?? null, userIds: [] };
@@ -177,12 +178,13 @@ export function openRinging({ callId, exclude = [], name, img, caller = null }) 
   if (known) {
     known.b = b;
     known.ringing = true;
+    known.look = look || known.look;
     windows.get(callId)?.render();
     return;
   }
   // Called by an NPC (the GM): an unknown caller, unless their number is public (name and face).
   const a = caller ? { ...UNKNOWN, pub: caller } : UNKNOWN;
-  liveCalls.set(callId, { callId, a, b, dialing: true, ringing: true });
+  liveCalls.set(callId, { callId, a, b, dialing: true, ringing: true, look });
   openWindow(callId);
 }
 
@@ -426,6 +428,20 @@ class LiveCallWindow extends ApplicationV2 {
 
   _replaceHTML(result, content) {
     content.innerHTML = result;
+  }
+
+  /** Holo or Neural HUD style: from a wrist comm on the line, otherwise the universe's. */
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    const data = liveCalls.get(this.callId);
+    // The viewer's own device first, then the device called, then the caller's.
+    const mine = data ? mySide(data) : null;
+    const sides = data ? [mine, data.b, data.a] : [];
+    const phones = sides.map((s) => (s?.itemUuid ? getPhoneData(fromUuidSync(s.itemUuid)) : null));
+    // Spectators know no device: the look comes with the ringing notice.
+    const look = phones.some(Boolean) ? callLookClass(...phones) : data?.look || callLookClass();
+    this.element.classList.toggle("spt-call-holo", look === "spt-call-holo");
+    this.element.classList.toggle("spt-call-hud", look === "spt-call-hud");
   }
 
   _onClose(options) {

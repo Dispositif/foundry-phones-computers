@@ -21,6 +21,9 @@
     },
     "MyPhone": "Mon téléphone",
     "KeyGreen": "Appeler · Décrocher",
+    "KeyUp": "Défiler vers le haut",
+    "KeyHolo": "Affichage / menu",
+    "KeyDown": "Défiler vers le bas",
     "KeyRed": "Raccrocher · Refuser · Retour",
     "NextDeviceHolder": "Appareil suivant de {name}",
     "NextDevicePlace": "Appareil suivant à {name}",
@@ -34,7 +37,10 @@
       "desktop": "Terminal",
       "jammer": "Brouilleur",
       "brick": "Téléphone brique",
-      "satphone": "Téléphone satellite"
+      "satphone": "Téléphone satellite",
+      "tablet": "Tablette",
+      "wrist": "Bracelet",
+      "shipconsole": "Console"
     },
     "NoPlace": "Sans lieu (accès réseau)",
     "NoHolder": "Sans possesseur",
@@ -301,6 +307,7 @@
       "NoPlaceHint": "Sans lieu, l'appareil n'est accessible que par le réseau : donnez-y accès aux joueurs depuis la barre latérale Objets (Observateur). Pratique pour une base de dossiers partagée.",
       "Secure": "Sécurisé (chiffré)",
       "SecureHint": "Appels et messages chiffrés quand l'autre bout est sécurisé aussi.",
+      "Calls": "Appels",
       "Satellite": "Satellite",
       "SatelliteHint": "Fonctionne sans réseau mobile (zone blanche, brouilleur). Le MJ décide de chaque connexion satellite.",
       "TagCompromised": "Compromis",
@@ -431,7 +438,7 @@
       },
       "universe": {
         "name": "Univers",
-        "hint": "Époque ou genre de la partie : fixe les appareils proposés à la création, leurs habillages par défaut, le téléphone créé pour un personnage qui n'en a pas (un mobile en Vintage, un smartphone sinon) et certains mots. Les appareils existants ne changent pas."
+        "hint": "Époque ou genre de la partie : fixe les appareils proposés à la création, leurs habillages par défaut, le téléphone créé pour un personnage qui n'en a pas (un mobile en Vintage, un bracelet en Space opera, un smartphone sinon) et certains mots. Les appareils existants ne changent pas."
       },
       "gmLook": {
         "name": "Thème du panel MJ",
@@ -450,9 +457,17 @@
     "UniverseName": {
       "retro": "Vintage (années 80-90)",
       "modern": "Moderne",
-      "cyberpunk": "Cyberpunk"
+      "cyberpunk": "Cyberpunk",
+      "spaceopera": "Space opera"
     },
     "Universe": {
+      "spaceopera": {
+        "Model": {
+          "tablet": "Tablette de données",
+          "wrist": "Bracelet de communication",
+          "shipconsole": "Console de vaisseau"
+        }
+      },
       "retro": {
         "Read": {
           "Seen": "Distribué"
@@ -493,6 +508,7 @@
         },
         "Model": {
           "computer": "Deck",
+          "tablet": "Ardoise",
           "smartphone": "Comm",
           "pager": "Bip",
           "landline": "Visiophone"
@@ -542,6 +558,12 @@
       "default": "Celui du modèle",
       "standard": "Standard",
       "neon": "Néon",
+      "fieldglitch": "Ardoise glitch",
+      "field": "Ardoise de terrain",
+      "pure": "Pure",
+      "holo": "Holo",
+      "neural": "HUD neuronal",
+      "tech": "Tech",
       "glitch": "Glitch (parasité)",
       "console": "Console texte",
       "military": "Militaire",
@@ -667,7 +689,10 @@
         "desktop": "Mails, documents",
         "jammer": "Coupe le réseau",
         "brick": "Appels",
-        "satphone": "Appels et SMS par satellite"
+        "satphone": "Appels et SMS par satellite",
+        "tablet": "Appels, messages, documents",
+        "wrist": "Appels, messages, appels holo",
+        "shipconsole": "Appels, messages, documents"
       },
       "Npc": "PNJ…",
       "NpcName": "Nom du PNJ",
@@ -713,6 +738,7 @@
     "Files": {
       "Tab": "Fichiers",
       "Inbox": "Mails",
+      "Chat": "Messages",
       "Empty": "Aucun fichier.",
       "Image": "Image",
       "Denied": "Accès refusé",

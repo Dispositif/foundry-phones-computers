@@ -53,19 +53,30 @@ export const UNIVERSES = {
     defaultModel: "smartphone"
   },
   cyberpunk: {
-    models: ["smartphone", "computer", "desktop", "pager", "landline", "jammer"],
+    // Laptops are replaced by the tablet and the field slate (existing laptops keep working).
+    // Terminals and landlines are replaced by the ship console (existing ones keep working).
+    models: ["smartphone", "wrist", "tablet", "shipconsole", "pager", "jammer"],
     themes: {
       smartphone: ["neon", "glitch", "military"],
-      computer: ["neon", "glitch", "console"],
-      desktop: ["neon", "glitch", "console", "military"],
+      tablet: ["standard", "field", "fieldglitch"],
+      wrist: ["neural", "standard"],
+      shipconsole: ["neon", "glitch", "tech", "console"],
       pager: ["neon", "standard"],
-      landline: ["modern"],
       jammer: ["neon", "standard"]
     },
-    satellite: { smartphone: "option", pager: "option", computer: "option" },
+    satellite: { smartphone: "option", wrist: "option", tablet: "option", pager: "option" },
     defaultModel: "smartphone",
     numberPrefix: "NC-",
     mailPrefix: "NX-",
+    ring: "ring-cyber.ogg"
+  },
+  // Space opera: wrist comms, data tablets, ship consoles.
+  spaceopera: {
+    models: ["wrist", "tablet", "shipconsole", "jammer"],
+    themes: { wrist: ["standard"], tablet: ["standard", "field"], shipconsole: ["tech", "console", "neon", "glitch"] },
+    defaultModel: "wrist",
+    numberPrefix: "KX-",
+    mailPrefix: "ID-",
     ring: "ring-cyber.ogg"
   }
 };
@@ -92,6 +103,8 @@ export function universe() {
 /** In-fiction catalog page of the world's universe on the Soren website. */
 export function catalogUrl() {
   const key = universeKey();
+  // No catalog page for space opera yet: the site's home page.
+  if (key === "spaceopera") return siteUrl();
   return siteUrl(`${key === "retro" ? "vintage" : key}/`);
 }
 

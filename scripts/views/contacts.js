@@ -1,5 +1,5 @@
 import { MODULE_ID } from "../constants.js";
-import { contactsOf, getPhoneData, modelOf, msgOn } from "../devices.js";
+import { callsOn, contactsOf, getPhoneData, modelOf, msgOn } from "../devices.js";
 import { t } from "../i18n.js";
 import { esc } from "../util.js";
 /* Player window: the address book, inside the device (list with search, contact sheet). */
@@ -14,7 +14,7 @@ function sortedContacts(phone) {
 /** Methods of the player window (PlayerPhone), mixed into its prototype: `this` is the window. */
 export const contactViews = {
   _renderContacts(p) {
-    const calls = !modelOf(p.phone).noCalls;
+    const calls = callsOn(p.phone);
     const sms = msgOn(p.phone);
     const q = (this._state.q ?? "").trim().toLocaleLowerCase();
     const rows = sortedContacts(p.phone)
@@ -48,7 +48,7 @@ export const contactViews = {
     const c = this._state.contact ?? { name: "", number: "" };
     const saved = c.idx != null;
     const key = (c.number || c.name || "").trim();
-    const calls = !modelOf(p.phone).noCalls;
+    const calls = callsOn(p.phone);
     return `<header class="spt-phone-top conv">
         <a data-action="contactBack" title="${t("Back")}"><i class="fas fa-chevron-left"></i></a>
         <strong>${saved ? esc(c.name) : t("Contacts.New")}</strong><span></span>

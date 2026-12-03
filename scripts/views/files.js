@@ -1,4 +1,4 @@
-import { filesOf, inboxOf, isComputer, playerUnread } from "../devices.js";
+import { filesOf, inboxOf, isComputer, isMailStyle, playerUnread } from "../devices.js";
 import { findFile, loadEntryDoc, loadFile } from "../files.js";
 import { t } from "../i18n.js";
 import { findEntry } from "../share.js";
@@ -20,11 +20,13 @@ export const fileViews = {
     if (!this.gm && inbox === "none") return "";
     const tab = this._tab(p);
     const unread = this.gm ? 0 : playerUnread(p.phone);
-    const icon = { on: "fa-envelope", locked: "fa-lock", none: "fa-ban" }[inbox] ?? "fa-envelope";
+    // Messages tab: emails on a laptop or terminal, a chat on a tablet.
+    const mail = isMailStyle(p.phone);
+    const icon = { on: mail ? "fa-envelope" : "fa-comments", locked: "fa-lock", none: "fa-ban" }[inbox] ?? "fa-envelope";
     const hint = inbox === "on" ? "" : ` title="${t(`Form.Inbox_${inbox}`)}"`;
     const n = filesOf(p.phone, { gm: this.gm }).length;
     return `<nav class="spt-dtabs">
-        <a class="${tab === "inbox" ? "active" : ""}" data-action="dtab" data-tab="inbox"${hint}><i class="fas ${icon}"></i> ${t("Files.Inbox")}${unread ? ` <span class="spt-badge">${unread}</span>` : ""}</a>
+        <a class="${tab === "inbox" ? "active" : ""}" data-action="dtab" data-tab="inbox"${hint}><i class="fas ${icon}"></i> ${t(mail ? "Files.Inbox" : "Files.Chat")}${unread ? ` <span class="spt-badge">${unread}</span>` : ""}</a>
         <a class="${tab === "files" ? "active" : ""}" data-action="dtab" data-tab="files"><i class="fas fa-folder"></i> ${t("Files.Tab")} <small>${n}</small></a>
       </nav>`;
   },

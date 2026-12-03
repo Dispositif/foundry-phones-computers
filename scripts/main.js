@@ -11,7 +11,7 @@
 import { LEGACY_IDS, MODULE_ID, SHEET_ID, SOCKET } from "./constants.js";
 import { DIRECTORY_SAMPLE } from "./directory-sample.js";
 import { ensureDeviceItems, openSystemSheet, registerPhoneSheet } from "./item-sheet.js";
-import { MODELS, allPhones, createPhone, freeNpcNumber, freezeLooks, migrateSatphones, getPhoneData, isFixed, isJammer, isPager, markPhone, npcDirectory, randomAddress, saveNpc, sharedUsers } from "./devices.js";
+import { MODELS, allPhones, createPhone, freeNpcNumber, freezeLooks, migrateSatphones, getPhoneData, isComputer, isFixed, isJammer, isPager, markPhone, npcDirectory, randomAddress, saveNpc, sharedUsers } from "./devices.js";
 import { openPager } from "./pager.js";
 import { myJammers, openJammer, registerJammerHooks } from "./jammer.js";
 import { editPhoneDialog, giveDialog, newPhoneDialog, transferPhone } from "./dialogs.js";
@@ -559,7 +559,8 @@ function markSceneDevices(root) {
   for (const item of game.items) {
     const phone = getPhoneData(item);
     if (!phone?.sceneId || !isFixed(phone)) continue;
-    const kind = phone.model === "desktop" ? "desktop" : "landline";
+    // Terminals and ship consoles share the terminal icon.
+    const kind = isComputer(phone) ? "desktop" : "landline";
     const entry = byScene.get(phone.sceneId) ?? { landline: [], desktop: [] };
     entry[kind].push(phone.label || item.name);
     byScene.set(phone.sceneId, entry);

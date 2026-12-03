@@ -1,5 +1,5 @@
 import { attChipHtml, attHtml } from "../attachments.js";
-import { conversations, displayName, findContact, getLog, isComputer, isFixed, isPager, modelOf, msgOn, npcDirectory, publicDevices, sameConv, skinOf } from "../devices.js";
+import { callsOn, conversations, displayName, findContact, getLog, isComputer, isFixed, isMailStyle, isPager, modelOf, msgOn, npcDirectory, publicDevices, sameConv, skinOf } from "../devices.js";
 import { t } from "../i18n.js";
 import { catalogUrl } from "../universes.js";
 import { esc, isMasked, nl2br, shieldIcon } from "../util.js";
@@ -39,9 +39,9 @@ export function publicOptions() {
 /** "New" button of the conversation list: call and/or message, depending on what the device can do. */
 export function composeLabel(phone, gm) {
   if (gm) return `<i class="fas fa-pen-to-square"></i> ${t("NewConversation")}`;
-  if (isComputer(phone)) return `<i class="fas fa-pen-to-square"></i> ${t("NewMail")}`;
+  if (isMailStyle(phone)) return `<i class="fas fa-pen-to-square"></i> ${t("NewMail")}`;
   const sms = msgOn(phone);
-  const calls = !modelOf(phone).noCalls;
+  const calls = callsOn(phone);
   if (sms && calls) return `<i class="fas fa-phone"></i><i class="fas fa-comment-sms"></i> ${t("CallOrMessage")}`;
   if (sms) return `<i class="fas fa-comment-sms"></i> ${t("NewMessage")}`;
   return `<i class="fas fa-phone"></i> ${t("Dial")}`;
@@ -124,9 +124,9 @@ export const messageViews = {
     return `<header class="spt-phone-top conv">
         <a data-action="back" title="${t("Back")}"><i class="fas fa-chevron-left"></i></a>
         <strong>${esc(displayName(p.phone, key))}${!masked && displayName(p.phone, key) !== key ? `<small class="spt-conv-num">${esc(key)}</small>` : ""}</strong>
-        <span class="spt-top-actions">${addBtn}${this.gm || !entries.length ? "" : `<a data-action="showConv" title="${t("Share.ShowConversation")}"><i class="fas fa-eye"></i></a>`}${masked || this.gm || modelOf(p.phone).noCalls ? "" : `<a data-action="call" title="${t("Call.Call")}"><i class="fas fa-phone"></i></a>`}</span>
+        <span class="spt-top-actions">${addBtn}${this.gm || !entries.length ? "" : `<a data-action="showConv" title="${t("Share.ShowConversation")}"><i class="fas fa-eye"></i></a>`}${masked || this.gm || !callsOn(p.phone) ? "" : `<a data-action="call" title="${t("Call.Call")}"><i class="fas fa-phone"></i></a>`}</span>
       </header>
-      <div class="spt-thread ${isComputer(p.phone) ? "mail" : ""}">${bubbles || (msgOn(p.phone) ? `<p class="spt-phone-empty">${t("NoMessage")}.</p>` : "")}</div>
+      <div class="spt-thread ${isMailStyle(p.phone) ? "mail" : ""}">${bubbles || (msgOn(p.phone) ? `<p class="spt-phone-empty">${t("NoMessage")}.</p>` : "")}</div>
       ${composer}`;
   },
 
@@ -137,17 +137,17 @@ export const messageViews = {
       .join("") + publicOptions();
     return `<header class="spt-phone-top conv">
         <a data-action="back" title="${t("Back")}"><i class="fas fa-chevron-left"></i></a>
-        <strong>${this.gm ? t("NewConversation") : isComputer(p.phone) ? t("NewMail") : msgOn(p.phone) && !modelOf(p.phone).noCalls ? t("CallOrMessage") : msgOn(p.phone) ? t("NewMessage") : t("Dial")}</strong><span></span>
+        <strong>${this.gm ? t("NewConversation") : isMailStyle(p.phone) ? t("NewMail") : msgOn(p.phone) && callsOn(p.phone) ? t("CallOrMessage") : msgOn(p.phone) ? t("NewMessage") : t("Dial")}</strong><span></span>
       </header>
       <div class="spt-new">
         <input type="text" name="to" list="spt-known" value="${esc(this._state.to)}" placeholder="${this.gm ? t("Gm.CorrespondentPlaceholder") : t("ToPlaceholder")}">
         <datalist id="spt-known">${known}</datalist>
         ${this.gm
           ? this._gmComposer(5)
-          : `${msgOn(p.phone) ? `<textarea name="draft" rows="${isComputer(p.phone) ? 9 : 5}" placeholder="${isComputer(p.phone) ? t("MailPlaceholder") : t("MessagePlaceholder")}">${esc(this._state.draft)}</textarea>` : ""}
+          : `${msgOn(p.phone) ? `<textarea name="draft" rows="${isMailStyle(p.phone) ? 9 : 5}" placeholder="${isMailStyle(p.phone) ? t("MailPlaceholder") : t("MessagePlaceholder")}">${esc(this._state.draft)}</textarea>` : ""}
         <div class="spt-phone-row">
           ${msgOn(p.phone) ? `<button type="button" data-action="send"><i class="fas fa-paper-plane"></i> ${t("Send")}</button>` : ""}
-          ${modelOf(p.phone).noCalls ? "" : `<button type="button" data-action="call"><i class="fas fa-phone"></i> ${t("Call.Call")}</button>`}
+          ${!callsOn(p.phone) ? "" : `<button type="button" data-action="call"><i class="fas fa-phone"></i> ${t("Call.Call")}</button>`}
         </div>`}
       </div>`;
   },
@@ -156,7 +156,7 @@ export const messageViews = {
   _gmComposer(rows) {
     const cur = this._current()?.phone;
     // A pager only receives: no outgoing entries.
-    const types = Object.entries(GM_ENTRY_TYPES).filter(([, ty]) => (ty.kind === "call" ? !modelOf(cur).noCalls : msgOn(cur) && !(isPager(cur) && ty.entry.dir === "out")));
+    const types = Object.entries(GM_ENTRY_TYPES).filter(([, ty]) => (ty.kind === "call" ? callsOn(cur) : msgOn(cur) && !(isPager(cur) && ty.entry.dir === "out")));
     if (!types.some(([k]) => k === this._state.entryType)) this._state.entryType = types[0][0];
     const opts = types
       .map(([k, ty]) => `<option value="${k}" ${k === this._state.entryType ? "selected" : ""}>${ty.label}</option>`)

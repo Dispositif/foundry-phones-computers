@@ -1,5 +1,5 @@
 import { moduleVersion } from "../constants.js";
-import { displayName, hasSignal, phoneImages, shownTheme, isComputer, isSatellite, isSecure, modelOf, msgOn } from "../devices.js";
+import { callsOn, displayName, hasSignal, isComputer, isSatellite, isSecure, modelOf, msgOn, phoneImages, shownTheme, themeLabel } from "../devices.js";
 import { t } from "../i18n.js";
 import { operatorName } from "../names.js";
 import { esc } from "../util.js";
@@ -9,12 +9,12 @@ import { esc } from "../util.js";
 export const menuViews = {
   /** Phones only (no computer, no landline): the menu has something to offer. */
   _hasMenu(p) {
-    return !!p && !isComputer(p.phone) && ["smartphone", "mobile", "satphone"].includes(p.phone.model);
+    return !!p && !isComputer(p.phone) && ["smartphone", "mobile", "satphone", "wrist"].includes(p.phone.model);
   },
 
   _renderMenu(p) {
     const items = [
-      { action: "back", icon: msgOn(p.phone) ? "fa-comment" : "fa-phone", label: msgOn(p.phone) && !modelOf(p.phone).noCalls ? t("Menu.MessagesCalls") : msgOn(p.phone) ? t("Menu.Messages") : t("Menu.Calls") },
+      { action: "back", icon: msgOn(p.phone) ? "fa-comment" : "fa-phone", label: msgOn(p.phone) && callsOn(p.phone) ? t("Menu.MessagesCalls") : msgOn(p.phone) ? t("Menu.Messages") : t("Menu.Calls") },
       this._canEditContacts(p) ? { action: "contacts", icon: "fa-address-book", label: t("Contacts.Title") } : null,
       p.phone.model === "smartphone" ? { action: "images", icon: "fa-images", label: t("Menu.Images") } : null,
       { action: "info", icon: "fa-circle-info", label: t("Menu.Info") },
@@ -63,7 +63,7 @@ export const menuViews = {
     const net = hasSignal(ph) && game.users.activeGM;
     const rows = [
       // The module's version as the phone's model number, then its look.
-      [t("Menu.Type"), `${`${modelOf(ph).label} ${moduleVersion()}`.trim()} · ${t(`Theme.${shownTheme(ph.theme, ph.model)}`)}`],
+      [t("Menu.Type"), `${`${modelOf(ph).label} ${moduleVersion()}`.trim()} · ${themeLabel(shownTheme(ph.theme, ph.model), ph.model)}`],
       [t("Menu.Name"), ph.label],
       [t("Menu.Number"), ph.number],
       [t("Menu.Operator"), operatorName(ph)],

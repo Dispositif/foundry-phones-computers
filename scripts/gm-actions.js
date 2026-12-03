@@ -1,5 +1,6 @@
+import { universe } from "./universes.js";
 import { MODULE_ID, PAGER_MAX, RING_SRC, SECURE_ICON, SMS_SRC, SOCKET } from "./constants.js";
-import { addLog, isComputer, isFixed, mutateLog, isNpcHeld, isSecure, secureWith, setSecureWith, displayName, getPhoneData, holderName, holders, isLandline, keyFor, modelOf, phonesByNumber, gmName, isUnknownNumber, isOffNumber, nameUnknown } from "./devices.js";
+import { addLog, callLookClass, isComputer, isFixed, mutateLog, isNpcHeld, isSecure, secureWith, setSecureWith, displayName, getPhoneData, holderName, holders, isLandline, keyFor, modelOf, phonesByNumber, gmName, isUnknownNumber, isOffNumber, nameUnknown } from "./devices.js";
 import { deliverToPhone } from "./messages.js";
 import { RingDialog } from "./player-calls.js";
 import { finishOrigin, hangUp, networkBusy, pendingCalls, ring } from "./ring.js";
@@ -181,7 +182,7 @@ export async function onPlayerCall({ fromItemUuid, to, callId, userId }) {
   const face = (from.parent instanceof Actor ? from.parent : game.users.get(userId)?.character)?.img ?? null;
   const dialog = new RingDialog({
     window: { title: emptyRooms ? t("Gm.EmptyLandlineCall") : t("Gm.AgentCalling"), icon: emptyRooms ? "fas fa-phone" : "fas fa-mobile-screen" },
-    classes: ["spt-dialog", "spt-phone-ring-dialog", "spt-gm-ring"],
+    classes: ["spt-dialog", "spt-phone-ring-dialog", "spt-gm-ring", callLookClass(fromPhone)].filter(Boolean),
     position: { width: 520 },
     content: `<div class="spt-phone-ring">${face ? `<img class="spt-ring-face" src="${esc(face)}" alt="">` : ""}<i class="fas fa-phone-volume"></i><p class="spt-caller">${esc(gmName(fromPhone, key))}${unknown ? ` <small>(${t("Directory.Unknown")})</small>` : ""}</p>${unknown ? `<p class="spt-unknown-name"><input type="text" name="sptNpcName" placeholder="${esc(t("Directory.WhoAnswers"))}" aria-label="${esc(t("Directory.WhoAnswers"))}" autocomplete="off"></p>` : ""}${place ? `<p><strong>${esc(place)}</strong><br><em>${t("Gm.NobodyThere")}</em></p>` : ""}${npcDevice ? `<p><i class="fas fa-mobile-screen"></i> <strong>${esc(npcDevice)}</strong></p>` : ""}<p>${t("Gm.CalledBy", { who: `<strong>${esc(who)}</strong>` })}</p>${fromPhone.compromised ? `<p class="spt-compromised"><i class="fas fa-triangle-exclamation"></i> ${t("Gm.CompromisedDevice", { label: esc(fromPhone.label) })}</p>` : ""}</div>`,
     buttons: Object.entries(NPC_OUTCOMES).flatMap(([action, o]) => {
@@ -201,7 +202,9 @@ export async function onPlayerCall({ fromItemUuid, to, callId, userId }) {
     // Unknown number: the name the GM types is kept for the directory.
     dialog.element?.querySelector("[name=sptNpcName]")?.addEventListener("input", (ev) => (call.npcName = ev.target.value));
   });
-  call.sound = await playLocal(RING_SRC, { loop: true });
+  // The NPC's phone rings with the universe's ringtone (Cyberpunk, Space opera), otherwise the standard one.
+  const uniRing = universe().ring;
+  call.sound = await playLocal(uniRing ? `modules/${MODULE_ID}/sounds/${uniRing}` : RING_SRC, { loop: true });
   if (call.done) call.sound?.stop();
 }
 

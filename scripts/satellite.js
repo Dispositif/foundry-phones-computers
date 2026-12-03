@@ -1,5 +1,5 @@
 import { DialogV2, MODULE_ID } from "./constants.js";
-import { holderName, phoneUsers, viaSatellite } from "./devices.js";
+import { callLookClass, holderName, phoneUsers, viaSatellite } from "./devices.js";
 import { esc, isActiveGM, rerenderAll } from "./util.js";
 import { t } from "./i18n.js";
 /* -------------------------------------------- */
@@ -76,7 +76,7 @@ export function requestLink(id, { sats, who, to, kind, text = "" }) {
     const quote = kind !== "call" && text ? `<blockquote class="spt-sat-text">${esc(text)}</blockquote>` : "";
     const dialog = new SatDialog({
       window: { title: t("Satellite.Title"), icon: "fas fa-satellite-dish" },
-      classes: ["spt-dialog", "spt-sat-dialog"],
+      classes: ["spt-dialog", "spt-sat-dialog", callLookClass()].filter(Boolean),
       position: { width: 460 },
       content: `<div class="spt-sat-request">
           <p class="spt-sat-question">${t("Satellite.Question")}</p>

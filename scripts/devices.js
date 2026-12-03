@@ -2,7 +2,7 @@ import { feature } from "./features.js";
 import { LOG_MAX, MASKED, MODULE_ID, SHEET_ID } from "./constants.js";
 import { esc, maskedLabel, norm, randomNumber, isMasked } from "./util.js";
 import { t } from "./i18n.js";
-import { UNIVERSES, satellitePolicy, storedUniverseKey, universe } from "./universes.js";
+import { UNIVERSES, satellitePolicy, storedUniverseKey, universe, universeKey } from "./universes.js";
 import { deviceName, randomEmail } from "./names.js";
 /* -------------------------------------------- */
 /*  Model: phones, contacts, history            */
@@ -27,8 +27,14 @@ export const MODELS = {
   satphone: { get label() { return t("Model.satphone"); }, icon: "spt-ico-satphone", skin: "mobile", noSilent: true, sms: true, callerId: true, attachments: false, ring: "ring-mobile.ogg", notif: "sms-mobile.ogg", satellite: true, satAlways: true },
   pager: { get label() { return t("Model.pager"); }, icon: "fa-pager", sms: true, pager: true, noCalls: true, callerId: true, attachments: false, notif: "pager.ogg", satellite: true },
   smartphone: { get label() { return t("Model.smartphone"); }, icon: "fa-mobile-screen", sms: true, callerId: true, attachments: true, ring: "ring.ogg", satellite: true },
-  computer: { get label() { return t("Model.computer"); }, icon: "fa-laptop", sms: true, mail: true, noCalls: true, callerId: true, attachments: true, notif: "mail.ogg", satellite: true },
-  desktop: { get label() { return t("Model.desktop"); }, icon: "fa-desktop", fixed: true, sms: true, mail: true, noCalls: true, callerId: true, attachments: true, notif: "mail.ogg" },
+  computer: { get label() { return t("Model.computer"); }, icon: "fa-laptop", sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg", satellite: true },
+  desktop: { get label() { return t("Model.desktop"); }, icon: "fa-desktop", fixed: true, sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg" },
+  // Sci-fi wrist comm: calls and short texts, holographic calls.
+  wrist: { get label() { return t("Model.wrist"); }, icon: "fa-clock", sms: true, callerId: true, attachments: false, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
+  // Sci-fi ship (or station) console: an installed computer whose messages read as a chat. Own look: "tech".
+  shipconsole: { get label() { return t("Model.shipconsole"); }, icon: "fa-terminal", fixed: true, skin: "tech", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "mail.ogg" },
+  // Sci-fi data tablet: a computer (address, files) whose messages read as a chat.
+  tablet: { get label() { return t("Model.tablet"); }, icon: "fa-tablet-screen-button", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", satellite: true },
   // No screen, no number: an on/off switch that cuts the network on the carrier's scene.
   jammer: { get label() { return t("Model.jammer"); }, icon: "fa-tower-broadcast", jammer: true, sms: false, noCalls: true, callerId: false, attachments: false }
 };
@@ -118,8 +124,22 @@ export function isPager(phone) {
   return !!modelOf(phone).pager;
 }
 
+/** Computer: laptop, terminal or tablet (an address instead of a number, files, mailbox). */
 export function isComputer(phone) {
   return !!modelOf(phone).mail;
+}
+
+/**
+ * How the device shows its messages, set by its model: "mail" (emails, first line = subject)
+ * or "chat" (bubbles, Enter sends). Phones are "chat".
+ */
+export function msgStyle(phone) {
+  return modelOf(phone).style ?? "chat";
+}
+
+/** Messages shown as emails (laptop, terminal). */
+export function isMailStyle(phone) {
+  return msgStyle(phone) === "mail";
 }
 
 /** Computer mailbox: "on" (available), "locked" (tab shown, content restricted) or "none" (files only). */
@@ -161,13 +181,55 @@ export const THEMES = {
   modern: { models: ["landline"] },
   vintage: { models: ["landline"], skin: "landline" },
   federal: { models: ["computer", "desktop"] },
-  console: { models: SCREENS },
+  console: { models: [...SCREENS, "shipconsole"] },
   military: { models: SCREENS },
   // Cyberpunk / neon noir looks
-  neon: { models: ["smartphone", "computer", "desktop", "pager", "jammer"] },
-  glitch: { models: ["smartphone", "computer", "desktop"] }
+  neon: { models: ["smartphone", "computer", "desktop", "pager", "jammer", "shipconsole"] },
+  glitch: { models: ["smartphone", "computer", "desktop", "shipconsole"] },
+  // Clean sci-fi screen (ship console's own look).
+  tech: { models: ["shipconsole"] },
+  // Worn field slate: big amber screen, physical keys, bolted control module.
+  field: { models: ["tablet"] },
+  // Same slate, Glitch screen (split colours, blur, flicker).
+  fieldglitch: { models: ["tablet"] },
+  // Wrist comm, Cyberpunk: a neural HUD laid over the eye instead of a projected hologram.
+  neural: { models: ["wrist"] }
 };
 export const SKINS = [...Object.keys(MODELS), ...Object.keys(THEMES)];
+
+/**
+ * Whether the device takes calls. A model's capability; tablets and ship consoles (callOption)
+ * let the GM switch calls off per device (phone.calls, on by default).
+ */
+export function callsOn(phone) {
+  const m = modelOf(phone);
+  if (m.callOption) return phone?.calls !== false;
+  return !m.noCalls;
+}
+
+/** Call window style of a device's look: Neural HUD for the Cyberpunk looks, Holo for the clean sci-fi ones. */
+const CALL_LOOKS = { neural: "spt-call-hud", neon: "spt-call-hud", glitch: "spt-call-hud", fieldglitch: "spt-call-hud", wrist: "spt-call-holo", tech: "spt-call-holo" };
+
+/**
+ * Class of the call windows (ringing, outgoing, live call, GM): the style of the first device given
+ * that has one (the device that rings or that the viewer holds goes first), otherwise the world's
+ * (Cyberpunk: Neural HUD, Space opera: Holo, other universes: the plain windows).
+ */
+export function callLookClass(...phones) {
+  for (const p of phones) {
+    const look = p ? CALL_LOOKS[skinOf(p)] : null;
+    if (look) return look;
+  }
+  return { cyberpunk: "spt-call-hud", spaceopera: "spt-call-holo" }[universeKey()] ?? "";
+}
+
+/** Name of a look for a model: the tablet's own look is "Pure", the wrist comm's "Holo". */
+export function themeLabel(theme, model) {
+  if (model === "tablet" && [BASE_THEME, DEFAULT_THEME].includes(theme)) return t("Theme.pure");
+  // The wrist comm's own look: its hologram.
+  if (model === "wrist" && [BASE_THEME, DEFAULT_THEME].includes(theme)) return t("Theme.holo");
+  return t(`Theme.${theme}`);
+}
 
 export function themeFits(theme, model) {
   return !!THEMES[theme]?.models.includes(model);
@@ -227,6 +289,10 @@ export function skinOf(phone) {
  */
 export function ringOf(phone) {
   if (phone?.ring) return phone.ring;
+  // A universe with its own ringtone (Cyberpunk, Space opera): every device rings with it, even one
+  // created before the world switched universe (the rotary dial keeps its bell).
+  const uniRing = universe().ring;
+  if (uniRing && skinOf(phone) !== "landline") return uniRing;
   return skinOf(phone) === "modern" ? "ring-landline.ogg" : modelOf(phone).ring;
 }
 
@@ -978,7 +1044,7 @@ export function newSatellite(model, choice) {
   return policy === "forced" || (policy === "option" && !!choice);
 }
 
-export async function createPhone(actor, { label, number, model = "smartphone", sceneId = null, theme = null, secure = false, satellite, pub = false }) {
+export async function createPhone(actor, { label, number, model = "smartphone", sceneId = null, theme = null, secure = false, satellite, pub = false, calls }) {
   satellite = newSatellite(model, satellite);
   label ||= deviceName(model, { satellite }) ?? MODELS[model]?.label ?? MODELS.smartphone.label;
   number ||= randomAddress(model, { name: actor?.name });
@@ -990,7 +1056,7 @@ export async function createPhone(actor, { label, number, model = "smartphone", 
       img: modelImg(model),
       flags: {
         core: { sheetClass: SHEET_ID },
-        [MODULE_ID]: { phone: { label, number, model, sceneId, theme: cleanTheme(!theme || theme === DEFAULT_THEME ? newTheme(model) : theme, model), mode: "on", contacts: [], log: [], ...(secure ? { secure: true } : {}), ...(satellite ? { satellite: true } : {}), ...(pub ? { pub: true } : {}), ...newRing(model) } }
+        [MODULE_ID]: { phone: { label, number, model, sceneId, theme: cleanTheme(!theme || theme === DEFAULT_THEME ? newTheme(model) : theme, model), mode: "on", contacts: [], log: [], ...(secure ? { secure: true } : {}), ...(satellite ? { satellite: true } : {}), ...(pub ? { pub: true } : {}), ...(calls === false && MODELS[model]?.callOption ? { calls: false } : {}), ...newRing(model) } }
       }
     },
     options
@@ -1006,7 +1072,7 @@ function newRing(model) {
   return ring && MODELS[model]?.ring ? { ring } : {};
 }
 
-export async function markPhone(item, { label, number, model, sceneId, theme, inbox, pub, secure, satellite }) {
+export async function markPhone(item, { label, number, model, sceneId, theme, inbox, pub, secure, satellite, calls }) {
   const prev = getPhoneData(item) ?? { mode: "on", contacts: [], log: [] };
   const next = { ...prev, label, number };
   if (model) next.model = model;
@@ -1015,6 +1081,8 @@ export async function markPhone(item, { label, number, model, sceneId, theme, in
   if (pub !== undefined) next.pub = !!pub;
   if (secure !== undefined) next.secure = !!secure;
   if (satellite !== undefined) next.satellite = !!satellite && !!MODELS[next.model ?? "smartphone"]?.satellite;
+  // Calls switched off: only for models with the option (tablet, ship console); on otherwise.
+  if (calls !== undefined) next.calls = !!calls;
   if (theme !== undefined || !next.theme) next.theme = cleanTheme(theme ?? next.theme, next.model ?? "smartphone");
   const patch = deviceItemPatch(item, next);
   // Device and item share one name.
@@ -1036,7 +1104,7 @@ export async function unmarkPhone(item) {
 export function carriedPhone(user) {
   const actor = user?.character ?? null;
   if (!actor) return null;
-  const order = ["smartphone", "mobile", "satphone", "brick"];
+  const order = ["smartphone", "wrist", "mobile", "satphone", "brick"];
   return allPhones()
     .filter((p) => p.actor === actor && order.includes(p.phone.model))
     .sort((a, b) => order.indexOf(a.phone.model) - order.indexOf(b.phone.model))[0] ?? null;

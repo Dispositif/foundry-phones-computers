@@ -1,5 +1,8 @@
 # Changelog
 
+## next
+- Soren catalog
+
 ## 1.6.0 - Frictionless and Robustness
 - **Give a device**: players give their own device to another PC, the GM any carried device.
 - **Dead zones** shown to the GM (Send tab, status bar, floating button, Scenes sidebar).

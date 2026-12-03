@@ -22,6 +22,9 @@
     "MyPhone": "My phone",
     "CopyAddress": "Copy",
     "KeyGreen": "Call · Answer",
+    "KeyUp": "Scroll up",
+    "KeyHolo": "Display / menu",
+    "KeyDown": "Scroll down",
     "KeyRed": "Hang up · Decline · Back",
     "NextDeviceHolder": "Next device of {name}",
     "NextDevicePlace": "Next device in {name}",
@@ -34,7 +37,10 @@
       "desktop": "Terminal",
       "jammer": "Jammer",
       "brick": "Brick phone",
-      "satphone": "Satellite phone"
+      "satphone": "Satellite phone",
+      "tablet": "Tablet",
+      "wrist": "Wrist comm",
+      "shipconsole": "Console"
     },
     "NoPlace": "No location (network access)",
     "NoHolder": "No holder",
@@ -301,6 +307,7 @@
       "NoPlaceHint": "Without a location, the device is reached over the network only: give players access to it from the Items sidebar (Observer). Handy for a shared case-file database.",
       "Secure": "Secure (encrypted)",
       "SecureHint": "Calls and messages are encrypted when the other end is secure too.",
+      "Calls": "Calls",
       "Satellite": "Satellite",
       "SatelliteHint": "Works without the mobile network (dead zone, jammer). The GM decides each satellite connection.",
       "TagCompromised": "Compromised",
@@ -431,7 +438,7 @@
       },
       "universe": {
         "name": "Universe",
-        "hint": "Era or genre of the game: sets the devices offered for new devices, their default looks, the phone created for a character who has none (a mobile in Vintage, a smartphone otherwise) and some words. Existing devices do not change."
+        "hint": "Era or genre of the game: sets the devices offered for new devices, their default looks, the phone created for a character who has none (a mobile in Vintage, a wrist comm in Space opera, a smartphone otherwise) and some words. Existing devices do not change."
       },
       "gmLook": {
         "name": "GM panel theme",
@@ -450,9 +457,17 @@
     "UniverseName": {
       "retro": "Vintage (1980s-1990s)",
       "modern": "Modern",
-      "cyberpunk": "Cyberpunk"
+      "cyberpunk": "Cyberpunk",
+      "spaceopera": "Space opera"
     },
     "Universe": {
+      "spaceopera": {
+        "Model": {
+          "tablet": "Data slate",
+          "wrist": "Wrist comm",
+          "shipconsole": "Ship console"
+        }
+      },
       "retro": {
         "Read": {
           "Seen": "Delivered"
@@ -493,6 +508,7 @@
         },
         "Model": {
           "computer": "Deck",
+          "tablet": "Slate",
           "smartphone": "Comm",
           "pager": "Beeper",
           "landline": "Vidphone"
@@ -542,6 +558,12 @@
       "default": "Model default",
       "standard": "Standard",
       "neon": "Neon",
+      "fieldglitch": "Glitch slate",
+      "field": "Field slate",
+      "pure": "Pure",
+      "holo": "Holo",
+      "neural": "Neural HUD",
+      "tech": "Tech",
       "glitch": "Glitch (interference)",
       "console": "Text console",
       "military": "Military",
@@ -667,7 +689,10 @@
         "desktop": "Emails, documents",
         "jammer": "Cuts the network",
         "brick": "Calls",
-        "satphone": "Calls and texts by satellite"
+        "satphone": "Calls and texts by satellite",
+        "tablet": "Calls, chat, documents",
+        "wrist": "Calls, texts, holo calls",
+        "shipconsole": "Calls, chat, documents"
       },
       "Npc": "NPC…",
       "NpcName": "NPC name",
@@ -713,6 +738,7 @@
     "Files": {
       "Tab": "Files",
       "Inbox": "Mail",
+      "Chat": "Messages",
       "Empty": "No files.",
       "Image": "Image",
       "Denied": "Access denied",
