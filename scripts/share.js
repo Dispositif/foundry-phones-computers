@@ -1,5 +1,5 @@
 import { DialogV2, SOCKET } from "./constants.js";
-import { conversations, displayName, getLog, idSuffix, modelOf, skinOf } from "./devices.js";
+import { allPhones, attOn, conversations, displayName, getLog, holders, iconOf, idSuffix, isFixed, modelOf, modeOf, msgOn, skinOf } from "./devices.js";
 import { playerSendSms } from "./player-calls.js";
 import { deviceNotice, esc, isMasked } from "./util.js";
 import { t } from "./i18n.js";
@@ -99,7 +99,7 @@ function readerWindow({ windowTitle, icon, heading, html, skin, button }) {
 /** Forwards a message or an attachment over the network, like a real message. */
 export async function forwardEntry(p, e) {
   let att = e.att ?? null;
-  if (att && !modelOf(p.phone).attachments) {
+  if (att && !attOn(p.phone)) {
     if (!e.text) return deviceNotice(t("Fwd.NoAttachments"), { warn: true });
     att = null;
     deviceNotice(t("Fwd.TextOnly"));
@@ -109,17 +109,44 @@ export async function forwardEntry(p, e) {
     .map((c) => `<option value="${esc(displayName(p.phone, c.key))}">`)
     .join("");
   const what = att ? (att.type === "image" ? t("Fwd.AnImage") : `« ${att.name} »`) : t("Fwd.ThisMessage");
+  // One click on one of the character's own carried devices (receives messages, not locked, not off).
+  const mine = allPhones().filter((q) => q.item.uuid !== p.item.uuid && !isFixed(q.phone) && q.phone.number
+    && holders(q).some((u) => u.id === game.user.id) && msgOn(q.phone) && !q.phone.locked && modeOf(q.phone) !== "off");
+  const chips = mine.map((q) => {
+    const noAtt = !!att && !attOn(q.phone);
+    return `<button type="button" class="spt-fwd-chip" data-number="${esc(q.phone.number)}"${noAtt ? ` disabled title="${t("Fwd.NoAttHere")}"` : ` title="${esc(q.phone.number)}"`}><i class="fas ${iconOf(q.phone)}"></i> ${esc(q.phone.label)}</button>`;
+  }).join("");
+  const mineRow = chips ? `<div class="spt-fwd-mine"><small>${t("Fwd.MyDevices")}</small><div>${chips}</div></div>` : "";
   const to = await DialogV2.wait({
     classes: ["spt-dialog"],
     window: { title: t("Fwd.Forward"), icon: "fas fa-share" },
     position: { width: 340 },
-    content: `<div class="spt-phone-form"><p>${t("Fwd.ForwardTo", { what: esc(what) })}</p>
+    content: `<div class="spt-phone-form"><p>${t("Fwd.ForwardTo", { what: esc(what) })}</p>${mineRow}
         <input type="text" name="to" list="spt-fwd-known" placeholder="${t(`NameOrNumber${idSuffix(p.phone)}`)}" autofocus>
         <datalist id="spt-fwd-known">${known}</datalist></div>`,
     buttons: [
       { action: "ok", label: t("Fwd.Forward"), icon: "fas fa-share", default: true, callback: (event, button) => button.form.elements.to.value.trim() },
       { action: "cancel", label: t("Cancel"), icon: "fas fa-xmark", callback: () => false }
     ],
+    // A chip fills the recipient (highlighted); a double click forwards at once.
+    render: (event, x) => {
+      const dialog = x?.element ? x : event?.target;
+      const root = dialog?.element ?? x;
+      const input = root?.querySelector?.('input[name="to"]');
+      root?.querySelectorAll?.(".spt-fwd-chip:not([disabled])").forEach((b) => {
+        b.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          input.value = b.dataset.number;
+          root.querySelectorAll(".spt-fwd-chip").forEach((c) => c.classList.toggle("active", c === b));
+        });
+        b.addEventListener("dblclick", (ev) => {
+          ev.preventDefault();
+          input.value = b.dataset.number;
+          root.querySelector('[data-action="ok"]')?.click();
+        });
+      });
+      input?.addEventListener("input", () => root.querySelectorAll(".spt-fwd-chip.active").forEach((c) => c.classList.remove("active")));
+    },
     rejectClose: false
   });
   if (!to) return;

@@ -1,5 +1,5 @@
 import { moduleVersion } from "../constants.js";
-import { callsOn, displayName, hasSignal, isComputer, isSatellite, isSecure, modelOf, msgOn, phoneImages, shownTheme, themeLabel } from "../devices.js";
+import { attOn, callsOn, displayName, hasSignal, inboxOf, isComputer, isSatellite, isSecure, modelOf, msgOn, phoneImages, shownTheme, themeLabel } from "../devices.js";
 import { t } from "../i18n.js";
 import { operatorName } from "../names.js";
 import { esc } from "../util.js";
@@ -74,6 +74,10 @@ export const menuViews = {
       [t("Menu.Operator"), operatorName(ph)],
       [t("Menu.Network"), net ? t("Net.Signal") : t("Net.NoSignalShort")],
       isSatellite(ph) ? [t("Satellite.Signal"), t("Menu.Yes")] : null,
+      // Options of the device: its messaging (computer family: available, locked or none) and calls.
+      isComputer(ph) ? [t("Menu.Messages"), { on: t("Menu.Yes"), locked: t("Form.Inbox_locked"), none: t("Menu.No") }[inboxOf(ph)] ?? t("Menu.Yes")] : null,
+      modelOf(ph).callOption ? [t("Menu.Calls"), callsOn(ph) ? t("Menu.Yes") : t("Menu.No")] : null,
+      modelOf(ph).attOption ? [t("Form.Attachments"), attOn(ph) ? t("Menu.Yes") : t("Menu.No")] : null,
       isSecure(ph) ? [t("Menu.Security"), t("Secure.Device")] : null
     ].filter((r) => r && r[1]);
     return `<header class="spt-phone-top conv">

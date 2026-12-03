@@ -332,3 +332,16 @@
 .spt-player-phone:is(.spt-frame-tablet, .spt-frame-field, .spt-frame-shipconsole) .spt-incoming .spt-ring-face { animation: spt-ring-halo-skin 1.3s ease-out infinite; }
 @keyframes spt-ring-halo-skin { 0% { outline: 2px solid currentColor; outline-offset: 0; } 100% { outline: 2px solid transparent; outline-offset: 14px; } }
 @media (prefers-reduced-motion: reduce) { .spt-player-phone:is(.spt-frame-tablet, .spt-frame-field, .spt-frame-shipconsole) .spt-incoming .spt-ring-face { animation: none; } }
+
+/* Images on the holo (comm pebble) and the Neural HUD: tinted to the display, see-through, with scanlines.
+   The share icons stay above them (see .spt-share in player.css). */
+.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural) .spt-att-img {
+  opacity: 0.78; border-radius: 2px;
+  -webkit-mask-image: repeating-linear-gradient(0deg, #000 0 2px, rgba(0,0,0,0.55) 2px 3px);
+  mask-image: repeating-linear-gradient(0deg, #000 0 2px, rgba(0,0,0,0.55) 2px 3px);
+  transition: opacity 0.2s, filter 0.2s;
+}
+.spt-player-phone.spt-skin-wrist .spt-att-img { filter: grayscale(1) sepia(1) hue-rotate(160deg) saturate(2.6) brightness(1.15) contrast(1.05) drop-shadow(0 0 4px rgba(127,227,255,0.55)); }
+.spt-player-phone.spt-skin-neural .spt-att-img { filter: grayscale(1) sepia(1) hue-rotate(135deg) saturate(3) brightness(1.2) drop-shadow(0 0 4px rgba(25,240,255,0.5)); }
+.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural) .spt-att-img:hover { opacity: 0.95; }
+

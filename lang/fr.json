@@ -247,7 +247,9 @@
       "ForwardTo": "Transférer {what} à :",
       "Done": "Transféré à {to}.",
       "Verb": "transfère",
-      "Forwarded": "Transféré"
+      "Forwarded": "Transféré",
+      "MyDevices": "Mes appareils",
+      "NoAttHere": "Ne reçoit pas les pièces jointes"
     },
     "NameOrNumber": "nom ou numéro",
     "NameOrNumberId": "nom ou ID",
@@ -315,7 +317,8 @@
       "Satellite": "Satellite",
       "SatelliteHint": "Fonctionne sans réseau mobile (zone blanche, brouilleur). Le MJ décide de chaque connexion satellite.",
       "TagCompromised": "Compromis",
-      "TagNoSignal": "Réseau coupé"
+      "TagNoSignal": "Réseau coupé",
+      "Attachments": "Images et documents"
     },
     "Ok": "Valider",
     "NewDevice": "Nouvel appareil",
@@ -845,7 +848,7 @@
         "satphone": "Appels et SMS par satellite",
         "tablet": "Appels, messages, documents",
         "wrist": "Appels, messages, appels holo",
-        "neural": "Appels, messages, appels HUD",
+        "neural": "Appels, messages, images et documents sous les yeux",
         "shipconsole": "Appels, messages, documents"
       },
       "Npc": "PNJ…",
@@ -1098,7 +1101,8 @@
       "MessagesCalls": "Messages / Appels",
       "Calls": "Appels",
       "Images": "Images",
-      "NoImage": "Aucune image pour l'instant."
+      "NoImage": "Aucune image pour l'instant.",
+      "No": "Non"
     },
     "KeySelect": "Retour / Menu",
     "KeySend": "Envoyer / Répondre / Nouveau",

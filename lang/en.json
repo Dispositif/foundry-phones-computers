@@ -247,7 +247,9 @@
       "ForwardTo": "Forward {what} to:",
       "Done": "Forwarded to {to}.",
       "Verb": "forwards",
-      "Forwarded": "Forwarded"
+      "Forwarded": "Forwarded",
+      "MyDevices": "My devices",
+      "NoAttHere": "Can't receive attachments"
     },
     "NameOrNumber": "name or number",
     "NameOrNumberId": "name or ID",
@@ -315,7 +317,8 @@
       "Satellite": "Satellite",
       "SatelliteHint": "Works without the mobile network (dead zone, jammer). The GM decides each satellite connection.",
       "TagCompromised": "Compromised",
-      "TagNoSignal": "Network cut"
+      "TagNoSignal": "Network cut",
+      "Attachments": "Images and documents"
     },
     "Ok": "OK",
     "NewDevice": "New device",
@@ -843,7 +846,7 @@
         "satphone": "Calls and texts by satellite",
         "tablet": "Calls, chat, documents",
         "wrist": "Calls, texts, holo calls",
-        "neural": "Calls, texts, HUD calls",
+        "neural": "Calls, messages, images and documents in sight",
         "shipconsole": "Calls, chat, documents"
       },
       "Npc": "NPC…",
@@ -1096,7 +1099,8 @@
       "MessagesCalls": "Messages / Calls",
       "Calls": "Calls",
       "Images": "Images",
-      "NoImage": "No image yet."
+      "NoImage": "No image yet.",
+      "No": "No"
     },
     "KeySelect": "Back / Menu",
     "KeySend": "Send / Answer / New",

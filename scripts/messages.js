@@ -1,6 +1,6 @@
 import { attChatHtml } from "./attachments.js";
 import { MASKED, MODULE_ID, PAGER_MAX, SOCKET } from "./constants.js";
-import { addLog, isSecure, secureWith, setSecureWith, allPhones, defaultDeviceFor, getLog, getPhoneData, hasSignal, holders, isNpcHeld, keyFor, modelOf, msgOn, npcDevices, npcNumber, senderKey, phoneLabel, phonesByNumber, withItemLock, modeOf } from "./devices.js";
+import { attOn, addLog, isSecure, secureWith, setSecureWith, allPhones, defaultDeviceFor, getLog, getPhoneData, hasSignal, holders, isNpcHeld, keyFor, modelOf, msgOn, npcDevices, npcNumber, senderKey, phoneLabel, phonesByNumber, withItemLock, modeOf } from "./devices.js";
 import { esc, isMasked, maskedLabel, nl2br } from "./util.js";
 import { t } from "./i18n.js";
 /* -------------------------------------------- */
@@ -20,7 +20,7 @@ export async function deliverToPhone(p, senderKeyOrName, text, att = null, { fwd
     if (game.user.isGM) ui.notifications.warn(`📱 ${phoneLabel(p)} : ${t("Warn.NoSms")}`);
     return "nosms";
   }
-  if (att && !model.attachments) {
+  if (att && !attOn(p.phone)) {
     if (game.user.isGM) ui.notifications.warn(`📱 ${phoneLabel(p)} : ${t("Warn.NoAttachments")}`);
     att = null;
     if (!text) return "nosms";

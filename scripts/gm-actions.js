@@ -1,6 +1,6 @@
 import { universe } from "./universes.js";
 import { MODULE_ID, PAGER_MAX, RING_SRC, SECURE_ICON, SMS_SRC, SOCKET } from "./constants.js";
-import { addLog, callLookClass, isComputer, isFixed, mutateLog, isNpcHeld, isSecure, secureWith, setSecureWith, displayName, getPhoneData, holderName, holders, isLandline, keyFor, modelOf, phonesByNumber, gmName, isUnknownNumber, isOffNumber, nameUnknown } from "./devices.js";
+import { attOn, addLog, callLookClass, isComputer, isFixed, mutateLog, isNpcHeld, isSecure, secureWith, setSecureWith, displayName, getPhoneData, holderName, holders, isLandline, keyFor, modelOf, phonesByNumber, gmName, isUnknownNumber, isOffNumber, nameUnknown } from "./devices.js";
 import { deliverToPhone } from "./messages.js";
 import { RingDialog } from "./player-calls.js";
 import { finishOrigin, hangUp, networkBusy, pendingCalls, ring } from "./ring.js";
@@ -36,7 +36,7 @@ export async function onPlayerSms({ fromItemUuid, to, text, att = null, fwd = fa
   const fromPhone = getPhoneData(from);
   text = text ?? "";
   if (!fromPhone || (!text.trim() && !att) || !to?.trim()) return;
-  if (att && !modelOf(fromPhone).attachments) att = null;
+  if (att && !attOn(fromPhone)) att = null;
   if (!text.trim() && !att) return;
   const extra = { ...(att ? { att } : {}), ...(fwd ? { fwd: true } : {}) };
   const key = keyFor(fromPhone, to);

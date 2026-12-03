@@ -9,7 +9,7 @@ import { t } from "./i18n.js";
 /*  Dialogs (GM, and contacts for the player)    */
 /* -------------------------------------------- */
 
-export async function phoneFormDialog({ title, selectHtml = "", label = null, number = null, model = "smartphone", sceneId = null, theme = null, inbox = "on", pub = false, secure = false, satellite = false, calls = true, withModel = true, holder = null, state = null, onGive = null }) {
+export async function phoneFormDialog({ title, selectHtml = "", label = null, number = null, model = "smartphone", sceneId = null, theme = null, inbox = "on", pub = false, secure = false, satellite = false, calls = true, attachments = false, withModel = true, holder = null, state = null, onGive = null }) {
   // Default name = a random brand and model, following the model as long as the GM has not changed it.
   const randomName = (m) => deviceName(m) ?? MODELS[m]?.label ?? MODELS.smartphone.label;
   const autoLabel = label === null;
@@ -70,6 +70,7 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         <div class="form-group spt-if-themes"><label>${t("Form.Theme")}</label><select name="theme">${themeOpts}</select></div>
         <div class="form-group spt-if-computer"><label>${t("Form.Inbox")}</label><select name="inbox">${["on", "locked", "none"].map((k) => `<option value="${k}" ${k === inbox ? "selected" : ""}>${t(`Form.Inbox_${k}`)}</option>`).join("")}</select></div>
         ${callsRow(calls)}
+        ${attRow(attachments)}
         ${secureRow(secure)}
         ${satelliteRow(satellite)}
         ${tagsRow(pub, state)}
@@ -113,6 +114,8 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         root.querySelector(".spt-secure-row")?.classList.toggle("hidden", !!MODELS[select?.value ?? model]?.jammer);
         // Calls: an option of the tablet and the ship console only.
         root.querySelector(".spt-calls-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.callOption);
+        // Images and documents: an option of the comm pebble only.
+        root.querySelector(".spt-att-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.attOption);
         // Tags: none for a jammer; an installed device always has a line (no "network cut").
         root.querySelector(".spt-tags-row")?.classList.toggle("hidden", !!MODELS[select?.value ?? model]?.jammer);
         root.querySelector(".spt-tag-signal")?.classList.toggle("hidden", landline);
@@ -166,6 +169,7 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
             noSignal: f.noSignal && !MODELS[model]?.fixed ? f.noSignal.checked : undefined,
             secure: f.secure ? f.secure.checked : undefined,
             calls: f.calls && MODELS[model]?.callOption ? f.calls.checked : undefined,
+            attachments: f.attachments && MODELS[model]?.attOption ? f.attachments.checked : undefined,
             satellite: forcedSat(model) ? true : f.satellite ? f.satellite.checked && !!MODELS[model]?.satellite : undefined,
             sceneId: MODELS[model]?.fixed ? scene?.id ?? null : undefined
           };
@@ -197,6 +201,10 @@ function tagsRow(pub, state) {
 
 /** "Secure (encrypted)" option, in New device and Edit device. */
 /** Calls on or off: tablets and ship consoles (on by default). */
+function attRow(checked) {
+  return `<div class="form-group spt-att-row"><label>${t("Form.Attachments")}</label><div class="form-fields"><input type="checkbox" name="attachments" ${checked ? "checked" : ""}></div></div>`;
+}
+
 function callsRow(checked) {
   return `<div class="form-group spt-calls-row"><label>${t("Form.Calls")}</label><div class="form-fields"><input type="checkbox" name="calls" ${checked ? "checked" : ""}></div></div>`;
 }
@@ -357,6 +365,7 @@ function kindForm(kind, { actor = null } = {}) {
       pub: !!f.pub?.checked,
       secure: !!f.secure?.checked,
       calls: model.callOption ? !!f.calls?.checked : undefined,
+      attachments: model.attOption ? !!f.attachments?.checked : undefined,
       satellite: satPolicy === "forced" || (satPolicy === "option" && !!f.satellite?.checked),
       open
     };
@@ -378,6 +387,7 @@ function kindForm(kind, { actor = null } = {}) {
         ${model.jammer ? `<p class="hint">${t("Jammer.NewHint")}</p>` : ""}
         ${lookRow}
         ${model.callOption ? callsRow(true) : ""}
+        ${model.attOption ? attRow(false) : ""}
         ${model.jammer ? "" : secureRow(false)}
         ${satPolicy === "option" ? satelliteRow(false) : ""}
         ${model.jammer ? "" : tagsRow(false, null)}
@@ -602,6 +612,7 @@ export async function editPhoneDialog(item) {
     pub: !!phone.pub,
     secure: !!phone.secure,
     calls: phone.calls !== false,
+    attachments: phone.attachments === true,
     satellite: !!phone.satellite,
     holder: item.parent?.name ?? null,
     state: { locked: !!phone.locked, compromised: !!phone.compromised, noSignal: !!phone.noSignal },

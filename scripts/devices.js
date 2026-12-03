@@ -30,9 +30,9 @@ export const MODELS = {
   computer: { get label() { return t("Model.computer"); }, icon: "fa-laptop", sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg", satellite: true },
   desktop: { get label() { return t("Model.desktop"); }, icon: "fa-desktop", fixed: true, sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg" },
   // Sci-fi wrist comm: calls and short texts, holographic calls.
-  wrist: { get label() { return t("Model.wrist"); }, icon: "fa-circle-dot", sms: true, callerId: true, attachments: false, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
+  wrist: { get label() { return t("Model.wrist"); }, icon: "fa-circle-dot", sms: true, callerId: true, attachments: false, attOption: true, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
   // Neural HUD (Cyberpunk): an implant, no body. Its overlay opens from the floating button. Own look: "neural".
-  neural: { get label() { return t("Model.neural"); }, icon: "fa-eye", sms: true, callerId: true, attachments: false, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
+  neural: { get label() { return t("Model.neural"); }, icon: "fa-eye", sms: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
   // Sci-fi ship (or station) console: an installed computer whose messages read as a chat. Own look: "tech".
   shipconsole: { get label() { return t("Model.shipconsole"); }, icon: "fa-terminal", fixed: true, skin: "tech", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "mail.ogg" },
   // Sci-fi data tablet: a computer (address, files) whose messages read as a chat.
@@ -206,6 +206,16 @@ export const SKINS = [...Object.keys(MODELS), ...Object.keys(THEMES)];
  * Whether the device takes calls. A model's capability; tablets and ship consoles (callOption)
  * let the GM switch calls off per device (phone.calls, on by default).
  */
+/**
+ * Whether the device receives images and documents. A model's capability; the comm pebble (attOption)
+ * lets the GM switch them on per device (phone.attachments, off by default).
+ */
+export function attOn(phone) {
+  const m = modelOf(phone);
+  if (m.attOption) return phone?.attachments === true;
+  return !!m.attachments;
+}
+
 export function callsOn(phone) {
   const m = modelOf(phone);
   if (m.callOption) return phone?.calls !== false;
@@ -1069,7 +1079,7 @@ export function newSatellite(model, choice) {
   return policy === "forced" || (policy === "option" && !!choice);
 }
 
-export async function createPhone(actor, { label, number, model = "smartphone", sceneId = null, theme = null, secure = false, satellite, pub = false, calls }) {
+export async function createPhone(actor, { label, number, model = "smartphone", sceneId = null, theme = null, secure = false, satellite, pub = false, calls, attachments }) {
   satellite = newSatellite(model, satellite);
   label ||= deviceName(model, { satellite }) ?? MODELS[model]?.label ?? MODELS.smartphone.label;
   number ||= randomAddress(model, { name: actor?.name });
@@ -1081,7 +1091,7 @@ export async function createPhone(actor, { label, number, model = "smartphone", 
       img: modelImg(model),
       flags: {
         core: { sheetClass: SHEET_ID },
-        [MODULE_ID]: { phone: { label, number, model, sceneId, theme: cleanTheme(!theme || theme === DEFAULT_THEME ? newTheme(model) : theme, model), mode: "on", contacts: [], log: [], ...(secure ? { secure: true } : {}), ...(satellite ? { satellite: true } : {}), ...(pub ? { pub: true } : {}), ...(calls === false && MODELS[model]?.callOption ? { calls: false } : {}), ...newRing(model) } }
+        [MODULE_ID]: { phone: { label, number, model, sceneId, theme: cleanTheme(!theme || theme === DEFAULT_THEME ? newTheme(model) : theme, model), mode: "on", contacts: [], log: [], ...(secure ? { secure: true } : {}), ...(satellite ? { satellite: true } : {}), ...(pub ? { pub: true } : {}), ...(calls === false && MODELS[model]?.callOption ? { calls: false } : {}), ...(attachments && MODELS[model]?.attOption ? { attachments: true } : {}), ...newRing(model) } }
       }
     },
     options
@@ -1097,7 +1107,7 @@ function newRing(model) {
   return ring && MODELS[model]?.ring ? { ring } : {};
 }
 
-export async function markPhone(item, { label, number, model, sceneId, theme, inbox, pub, secure, satellite, calls }) {
+export async function markPhone(item, { label, number, model, sceneId, theme, inbox, pub, secure, satellite, calls, attachments }) {
   const prev = getPhoneData(item) ?? { mode: "on", contacts: [], log: [] };
   const next = { ...prev, label, number };
   if (model) next.model = model;
@@ -1108,6 +1118,8 @@ export async function markPhone(item, { label, number, model, sceneId, theme, in
   if (satellite !== undefined) next.satellite = !!satellite && !!MODELS[next.model ?? "smartphone"]?.satellite;
   // Calls switched off: only for models with the option (tablet, ship console); on otherwise.
   if (calls !== undefined) next.calls = !!calls;
+  // Images and documents: an option of the comm pebble only.
+  if (attachments !== undefined) next.attachments = !!attachments;
   if (theme !== undefined || !next.theme) next.theme = cleanTheme(theme ?? next.theme, next.model ?? "smartphone");
   const patch = deviceItemPatch(item, next);
   // Device and item share one name.
