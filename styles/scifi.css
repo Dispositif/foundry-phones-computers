@@ -215,6 +215,8 @@
 }
 .spt-player-phone.spt-frame-hud.spt-skin-jack:not(.minimized) > .window-content {
   font-size: 1.15em; background: var(--skin-bg); border-radius: 0; text-shadow: 0 0 6px rgba(125,255,74,0.45);
+  /* Blurred background, player and GM views alike (green text on a busy scene tires the eye). */
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
 }
 /* Corner brackets and faint scanlines. */
 .spt-player-phone.spt-frame-hud.spt-skin-jack:not(.minimized) > .window-content::after {

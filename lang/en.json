@@ -551,6 +551,9 @@
         "Mode": {
           "on": "Audible alert",
           "silent": "Discreet"
+        },
+        "Scene": {
+          "DeadZoneHint": "No link on this scene: no relay, no onboard network."
         }
       },
       "retro": {
@@ -705,6 +708,9 @@
         "Mode": {
           "on": "Audible alert",
           "silent": "Discreet"
+        },
+        "Scene": {
+          "DeadZoneHint": "No uplink on this scene: no Net, no local network."
         }
       }
     },

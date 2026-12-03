@@ -552,6 +552,9 @@
         "Mode": {
           "on": "Alerte sonore",
           "silent": "Discret"
+        },
+        "Scene": {
+          "DeadZoneHint": "Aucune liaison sur cette scène : ni relais, ni réseau de bord."
         }
       },
       "retro": {
@@ -707,6 +710,9 @@
         "Mode": {
           "on": "Alerte sonore",
           "silent": "Discret"
+        },
+        "Scene": {
+          "DeadZoneHint": "Aucune liaison sur cette scène : ni Net, ni réseau local."
         }
       }
     },
