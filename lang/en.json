@@ -466,6 +466,36 @@
           "tablet": "Data slate",
           "wrist": "Wrist comm",
           "shipconsole": "Ship console"
+        },
+        "Satellite": {
+          "Device": "Relay device",
+          "Title": "Long-range relay",
+          "Question": "Conditions to establish the relay?",
+          "Call": "{who} calls {to} via long-range relay.",
+          "Sms": "{who} writes to {to} via long-range relay.",
+          "Mail": "{who} emails {to} via long-range relay.",
+          "SkyOpen": "Relay open for the whole scene: {scenes}",
+          "Hint": "A relay beacon in range, no interference, a clear transmission window… Until you decide, the device searches for the relay.",
+          "Establish": "Establish the relay",
+          "NotFound": "Out of relay range",
+          "JammerHere": "A jammer is on in this scene (it does not cut the relay).",
+          "Searching": "Searching for relay…",
+          "Signal": "Relay"
+        },
+        "Form": {
+          "Satellite": "Long-range relay",
+          "SatelliteHint": "Works outside the local network (dead zone, jammer). The GM decides each relay link."
+        },
+        "Warn": {
+          "SmsNoSat": "Out of relay range. Transmission not sent."
+        },
+        "CallerResult": {
+          "nosat": "Out of relay range. The call could not be completed."
+        },
+        "Track": {
+          "Via": {
+            "sat": "long-range relay"
+          }
         }
       },
       "retro": {
@@ -503,7 +533,8 @@
           "Via": {
             "gps": "Satellite",
             "gsm": "Cell grid",
-            "wifi": "Net node"
+            "wifi": "Net node",
+            "sat": "orbital uplink"
           }
         },
         "Model": {
@@ -538,7 +569,8 @@
           "NoSignalShort": "No uplink"
         },
         "CallerResult": {
-          "busy": "Net overloaded. Try again later."
+          "busy": "Net overloaded. Try again later.",
+          "nosat": "Uplink not found. The call could not be completed."
         },
         "Masked": "Untraceable ID",
         "Secure": {
@@ -551,6 +583,28 @@
         "Guide": {
           "Title": "User manual",
           "Link": "User manual"
+        },
+        "Satellite": {
+          "Device": "Uplink device",
+          "Title": "Orbital uplink",
+          "Question": "Conditions to establish the orbital uplink?",
+          "Call": "{who} calls {to} via orbital uplink.",
+          "Sms": "{who} writes to {to} via orbital uplink.",
+          "Mail": "{who} emails {to} via orbital uplink.",
+          "SkyOpen": "Uplink open for the whole scene: {scenes}",
+          "Hint": "Line of sight to the sky, no shielding, a sat in range… Until you decide, the device searches for an uplink.",
+          "Establish": "Establish the uplink",
+          "NotFound": "Uplink not found",
+          "JammerHere": "A jammer is on in this scene (it does not cut the uplink).",
+          "Searching": "Searching for uplink…",
+          "Signal": "Uplink"
+        },
+        "Form": {
+          "Satellite": "Orbital uplink",
+          "SatelliteHint": "Works off the city network (dead zone, jammer). The GM decides each uplink."
+        },
+        "Warn": {
+          "SmsNoSat": "Uplink not found. Message not sent."
         }
       }
     },
@@ -886,9 +940,9 @@
       "jammer": "Jammer",
       "jammerSetting": "Advanced feature: Jammer",
       "jammerHint": "A carried device that cuts the network in its scene.",
-      "satellite": "Satellite communication",
-      "satelliteSetting": "Advanced feature: Satellite communication",
-      "satelliteHint": "Satellite option for phones and laptops (Modern, Cyberpunk)."
+      "satellite": "Long-range communication",
+      "satelliteSetting": "Advanced feature: Long-range communication",
+      "satelliteHint": "Long-range option for mobile devices (satellite, orbital uplink, relay): works off the network, the GM grants each link."
     },
     "Guide": {
       "Title": "Getting started",

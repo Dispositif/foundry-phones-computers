@@ -466,6 +466,36 @@
           "tablet": "Tablette de données",
           "wrist": "Bracelet de communication",
           "shipconsole": "Console de vaisseau"
+        },
+        "Satellite": {
+          "Device": "Appareil à relais",
+          "Title": "Relais longue portée",
+          "Question": "Conditions pour établir le relais ?",
+          "Call": "{who} appelle {to} par relais longue portée.",
+          "Sms": "{who} écrit à {to} par relais longue portée.",
+          "Mail": "{who} envoie un mail à {to} par relais longue portée.",
+          "SkyOpen": "Relais ouvert pour toute la scène : {scenes}",
+          "Hint": "Une balise relais à portée, pas d'interférences, une fenêtre de transmission… Tant que vous n'avez pas décidé, l'appareil cherche le relais.",
+          "Establish": "Établir le relais",
+          "NotFound": "Hors de portée du relais",
+          "JammerHere": "Un brouilleur est allumé dans cette scène (il ne coupe pas le relais).",
+          "Searching": "Recherche du relais…",
+          "Signal": "Relais"
+        },
+        "Form": {
+          "Satellite": "Relais longue portée",
+          "SatelliteHint": "Fonctionne hors du réseau local (zone blanche, brouilleur). Le MJ décide de chaque liaison relais."
+        },
+        "Warn": {
+          "SmsNoSat": "Hors de portée du relais. Transmission non envoyée."
+        },
+        "CallerResult": {
+          "nosat": "Hors de portée du relais. L'appel n'a pas pu aboutir."
+        },
+        "Track": {
+          "Via": {
+            "sat": "relais longue portée"
+          }
         }
       },
       "retro": {
@@ -503,7 +533,8 @@
           "Via": {
             "gps": "Satellite",
             "gsm": "Réseau cellulaire",
-            "wifi": "Nœud du Net"
+            "wifi": "Nœud du Net",
+            "sat": "uplink orbital"
           }
         },
         "Model": {
@@ -538,7 +569,8 @@
           "NoSignalShort": "Pas de liaison"
         },
         "CallerResult": {
-          "busy": "Net saturé. Réessayez plus tard."
+          "busy": "Net saturé. Réessayez plus tard.",
+          "nosat": "Uplink introuvable. L'appel n'a pas pu aboutir."
         },
         "Masked": "ID intraçable",
         "Secure": {
@@ -551,6 +583,28 @@
         "Guide": {
           "Title": "Manuel utilisateur",
           "Link": "Manuel utilisateur"
+        },
+        "Satellite": {
+          "Device": "Appareil uplink",
+          "Title": "Liaison orbitale",
+          "Question": "Conditions pour établir l'uplink orbital ?",
+          "Call": "{who} appelle {to} par uplink orbital.",
+          "Sms": "{who} écrit à {to} par uplink orbital.",
+          "Mail": "{who} envoie un mail à {to} par uplink orbital.",
+          "SkyOpen": "Uplink ouvert pour toute la scène : {scenes}",
+          "Hint": "Vue sur le ciel, pas de blindage, un sat à portée… Tant que vous n'avez pas décidé, l'appareil cherche un uplink.",
+          "Establish": "Établir l'uplink",
+          "NotFound": "Uplink introuvable",
+          "JammerHere": "Un brouilleur est allumé dans cette scène (il ne coupe pas l'uplink).",
+          "Searching": "Recherche d'uplink…",
+          "Signal": "Uplink"
+        },
+        "Form": {
+          "Satellite": "Uplink orbital",
+          "SatelliteHint": "Fonctionne hors du réseau urbain (zone blanche, brouilleur). Le MJ décide de chaque uplink."
+        },
+        "Warn": {
+          "SmsNoSat": "Uplink introuvable. Message non envoyé."
         }
       }
     },
@@ -886,9 +940,9 @@
       "jammer": "Brouilleur",
       "jammerSetting": "Fonction avancée : Brouilleur",
       "jammerHint": "Un appareil porté qui coupe le réseau dans sa scène.",
-      "satellite": "Communications satellite",
-      "satelliteSetting": "Fonction avancée : Communications satellite",
-      "satelliteHint": "Option satellite pour téléphones et laptops (Moderne, Cyberpunk)."
+      "satellite": "Communications longue portée",
+      "satelliteSetting": "Fonction avancée : Communications longue portée",
+      "satelliteHint": "Option longue portée pour les appareils mobiles (satellite, uplink orbital, relais) : fonctionne hors réseau, le MJ accorde chaque liaison."
     },
     "Guide": {
       "Title": "Bien démarrer",
