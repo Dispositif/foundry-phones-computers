@@ -1,0 +1,29 @@
+/* Soren catalog journal (scripts/catalog.js): one device per row, image then name, type and ad line. */
+.journal-entry-page .spt-catalog-item {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin: 0.75em 0;
+}
+.journal-entry-page .spt-catalog-item img {
+  flex: none;
+  width: 260px;
+  max-height: 220px;
+  object-fit: contain;
+  border: none;
+}
+.journal-entry-page .spt-catalog-item h3 {
+  margin: 0;
+  border: none;
+}
+.journal-entry-page .spt-catalog-type {
+  margin: 0.1em 0 0.4em;
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+}
+.journal-entry-page .spt-catalog-version {
+  font-size: 0.85em;
+  opacity: 0.6;
+}

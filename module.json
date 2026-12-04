@@ -38,7 +38,8 @@
     "styles/gm-looks.css",
     "styles/gm-settings.css",
     "styles/tablet.css",
-    "styles/scifi.css"
+    "styles/scifi.css",
+    "styles/catalog.css"
   ],
   "socket": true,
   "languages": [

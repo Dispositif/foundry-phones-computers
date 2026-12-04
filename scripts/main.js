@@ -32,6 +32,7 @@ import { esc, isActiveGM, norm, rerenderAll } from "./util.js";
 import { FEATURES, featureAvailable, initFeatures, registerFeatureSettings } from "./features.js";
 import { resetOpenSky } from "./satellite.js";
 import { t, tn } from "./i18n.js";
+import "./catalog.js";
 
 
 /* -------------------------------------------- */
