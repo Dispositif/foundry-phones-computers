@@ -199,14 +199,6 @@ export const OPERATORS = {
 // Satellite devices: one operator for all of them (none set: the usual operators).
 export const SAT_OPERATORS = { modern: "Iridium" };
 
-/** Machine names of laptops and terminals. */
-const HOSTS = {
-  retro: { computer: ["PORT-%#", "LAPTOP-0%", "PC-%##"], desktop: ["SYS-0%#", "NODE%#", "HQ-0%", "UNIX-%#", "PC-%##"] },
-  modern: { computer: ["LAPTOP-&&&&&&&"], desktop: ["DESKTOP-&&&&&&&", "WS-%####"] },
-  spaceopera: { pad: ["NAV-%#", "SLATE-%@", "DECK%-@"], shipconsole: ["BRIDGE-%#", "HOLD-%@", "ENG-%#"], computer: ["NAV-%#"], desktop: ["BRIDGE-%#", "HOLD-%@"] },
-  cyberpunk: { pad: ["SLATE-%#@", "PANE-$$$"], shipconsole: ["NODE-$$", "RIG-$$$$", "CORE-%#$"], computer: ["DECK-%#@", "GHOST-%#", "SHARD-$$$"], desktop: ["NODE-$$", "RIG-$$$$", "CORE-%#$"] }
-};
-
 /** Mail domains (invented). */
 const MAIL = {
   retro: { domains: ["dialnet.net", "telmail.com", "bbslink.net", "infoserv.com"], numeric: ["dialnet.net", "infoserv.com"] },
@@ -275,16 +267,6 @@ export const BOOT_MS = 2500;
 /** Text shown when a phone is switched on: its operator, or "No signal". */
 export function bootText(phone) {
   return hasSignal(phone) && game.users.activeGM ? operatorName(phone) : t("Net.NoSignalShort");
-}
-
-/** Machine name of a laptop or a terminal: always the same for a given device (seeded by its number). */
-export function hostName(phone) {
-  const r = rng(phone?.number || "host");
-  const key = universeKey();
-  const era = HOSTS[key] ? key : "modern";
-  const hosts = HOSTS[era];
-  const list = hosts[phone?.model] ?? hosts[phone?.model === "desktop" ? "desktop" : "computer"];
-  return expand(pick(list, r), r);
 }
 
 /* "Ana María Reyes" -> ["ana", "maria", "reyes"] (letters and digits only). */
