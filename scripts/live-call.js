@@ -1,4 +1,5 @@
-import { ApplicationV2, HANGUP_SRC, MODULE_ID, SECURE_SRC, SOCKET } from "./constants.js";
+import { ApplicationV2, MODULE_ID, SECURE_SRC, SOCKET } from "./constants.js";
+import { callSound } from "./universes.js";
 import { allPhones, callLookClass, directoryActor, modelOf, findNpc, getLog, getPhoneData, isFixed, isJack, isNpcHeld, isSecure, knownNpcFace, npcCarrier, patchLog, publicNpc } from "./devices.js";
 import { esc, isActiveGM, isMasked, playLocal, rerenderAll, shieldIcon } from "./util.js";
 import { t } from "./i18n.js";
@@ -304,7 +305,7 @@ export function endLive(callId, reason = "hangup") {
   }
   saveLive();
   // The agents on the line and the GM hear the hang-up fully, the rest of the table softer.
-  playLocal(HANGUP_SRC, { gain: game.user.isGM || mySide(data) ? 1 : 0.7 });
+  playLocal(callSound("hangup"), { gain: game.user.isGM || mySide(data) ? 1 : 0.7 });
   const app = windows.get(callId);
   if (app?.rendered) app.render();
   rerenderAll();

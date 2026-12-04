@@ -37,13 +37,13 @@ export const MODELS = {
   computer: { get label() { return t("Model.computer"); }, icon: "fa-laptop", sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg", satellite: true },
   desktop: { get label() { return t("Model.desktop"); }, icon: "fa-desktop", fixed: true, sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg" },
   // Sci-fi wrist comm: calls and short texts, holographic calls.
-  pebble: { get label() { return t("Model.pebble"); }, callScreen: true, callFace: true, menu: true, idAddress: true, neverOff: true, icon: "fa-circle-dot", sms: true, callerId: true, attachments: false, attOption: true, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
+  pebble: { get label() { return t("Model.pebble"); }, callScreen: true, callFace: true, menu: true, idAddress: true, neverOff: true, icon: "fa-circle-dot", sms: true, callerId: true, attachments: false, attOption: true, ring: "ring-cyber.ogg", notif: "notif-scifi.ogg", satellite: true },
   // Neural HUD (Cyberpunk): an implant, no body. Its overlay opens from the floating button. Own look: "neural".
-  neural: { get label() { return t("Model.neural"); }, callScreen: true, callFace: true, menu: true, idAddress: true, implant: true, wordsOnly: true, icon: "fa-eye", sms: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
+  neural: { get label() { return t("Model.neural"); }, callScreen: true, callFace: true, menu: true, idAddress: true, implant: true, wordsOnly: true, icon: "fa-eye", sms: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "notif-scifi.ogg", satellite: true },
   // Sci-fi ship (or station) console: an installed computer whose messages read as a chat. Own look: "tech".
   shipconsole: { get label() { return t("Model.shipconsole"); }, callScreen: true, callFace: true, icon: "fa-terminal", fixed: true, skin: "tech", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "mail.ogg" },
   // Sci-fi data pad: a computer (address, files) whose messages read as a chat.
-  pad: { get label() { return t("Model.pad"); }, callScreen: true, callFace: true, menu: true, modes: true, wordsOnly: true, icon: "fa-tablet-screen-button", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", satellite: true },
+  pad: { get label() { return t("Model.pad"); }, callScreen: true, callFace: true, menu: true, modes: true, wordsOnly: true, icon: "fa-tablet-screen-button", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "notif-scifi.ogg", satellite: true },
   // No screen, no number: an on/off switch that cuts the network on the carrier's scene.
   jammer: { get label() { return t("Model.jammer"); }, icon: "fa-tower-broadcast", jammer: true, sms: false, noCalls: true, callerId: false, attachments: false }
 };

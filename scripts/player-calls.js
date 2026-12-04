@@ -1,4 +1,5 @@
-import { DialogV2, HANGUP_SRC, MODULE_ID, PICKUP_SRC, RINGBACK_SRC, RING_SRC, SAT_SEARCH_SRC, SIT_MS, SIT_SRC, SOCKET, VIBRATE_SRC } from "./constants.js";
+import { DialogV2, MODULE_ID, RING_SRC, SOCKET, VIBRATE_SRC } from "./constants.js";
+import { callSound } from "./universes.js";
 import { callLookClass, callsOn, displayName, findContact, getPhoneData, hasSignal, isUnknownName, keyFor, knownNpcFace, modelOf, modeOf, msgOn, phonesByNumber, skinOf, viaSatellite } from "./devices.js";
 import { updateFab } from "./fab.js";
 import { deviceNotice, esc, isMasked, maskedLabel, playLocal, rerenderAll, shieldIcon } from "./util.js";
@@ -79,8 +80,8 @@ export function endCall(result, call = activeCall) {
   if (call.dialog?.rendered) call.dialog.close();
   if (call.screen) rerenderAll();
 
-  if (result === "answer") playLocal(PICKUP_SRC);
-  else if (result === "decline") playLocal(HANGUP_SRC);
+  if (result === "answer") playLocal(callSound("pickup"));
+  else if (result === "decline") playLocal(callSound("hangup"));
   if (result === "cancelled") return;
   game.socket.emit(SOCKET, { type: "response", callId: call.callId, result, userId: game.user.id });
 }
@@ -166,7 +167,7 @@ export function playerCall(item, to) {
 /** Searching for the satellite: the whole table hears the device beep until the GM decides. */
 function startSatSearch(call) {
   game.socket.emit(SOCKET, { type: "satNearby", callId: call.callId, exclude: [game.user.id] });
-  playLocal(SAT_SEARCH_SRC, { loop: true, gain: 0.5 }).then((sound) => {
+  playLocal(callSound("search"), { loop: true, gain: 0.5 }).then((sound) => {
     call.sound = sound;
     if (call.done || !call.searching) sound?.stop();
   });
@@ -177,7 +178,7 @@ function startRingback(call, item) {
   const agent = item?.parent?.name ?? game.user.character?.name ?? game.user.name;
   const img = item?.parent?.img ?? game.user.character?.img ?? null;
   game.socket.emit(SOCKET, { type: "callNearby", callId: call.callId, exclude: [game.user.id], name: agent, img, timeout: game.settings.get(MODULE_ID, "ringTimeout"), look: callLookClass(getPhoneData(item)) });
-  playLocal(RINGBACK_SRC, { loop: true }).then((sound) => {
+  playLocal(callSound("ringback"), { loop: true }).then((sound) => {
     call.sound?.stop();
     call.sound = sound;
     if (call.done || call.ringing) sound?.stop();
@@ -257,13 +258,13 @@ export function onCallResult({ callId, result, name }) {
   if (call.dialog?.rendered) call.dialog.close();
   if (call.screen) rerenderAll();
   // Answered: the device shows the call, no notice. Otherwise, a notice on the device.
-  if (result === "answer") return playLocal(PICKUP_SRC);
+  if (result === "answer") return playLocal(callSound("pickup"));
   const msg = (CALLER_RESULTS[result] ?? CALLER_RESULTS.noanswer)(name);
   const notice = () => deviceNotice(msg, { warn: true, icon: ["busy", "neterror"].includes(result) ? "fa-signal spt-busy" : result === "nosat" ? "fa-satellite" : null });
   // Not in service: the network's tones come first, then the device says it.
   if (result !== "unassigned") return notice();
-  playLocal(SIT_SRC);
-  setTimeout(notice, SIT_MS);
+  playLocal(callSound("sit"));
+  setTimeout(notice, callSound("sitMs"));
 }
 
 
@@ -295,11 +296,11 @@ export function receiveNearbyRing({ callId, exclude, ringSrc, timeout }) {
 }
 
 export function receiveNearbyCall({ callId, exclude, timeout }) {
-  return playNearby({ kind: "call", callId, exclude, timeout, src: RINGBACK_SRC });
+  return playNearby({ kind: "call", callId, exclude, timeout, src: callSound("ringback") });
 }
 
 export function receiveNearbySat({ callId, exclude }) {
-  return playNearby({ kind: "sat", callId, exclude, timeout: 0, src: SAT_SEARCH_SRC });
+  return playNearby({ kind: "sat", callId, exclude, timeout: 0, src: callSound("search") });
 }
 
 export function stopNearbySat({ callId }) {

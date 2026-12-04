@@ -11,14 +11,7 @@ export const siteUrl = (path = "") =>
 export const feedbackUrl = () => siteUrl("feedback/");
 export const RING_SRC = `modules/${MODULE_ID}/sounds/ring.ogg`;
 export const SMS_SRC = `modules/${MODULE_ID}/sounds/sms.ogg`;
-export const PICKUP_SRC = `modules/${MODULE_ID}/sounds/pickup.ogg`;
-export const HANGUP_SRC = `modules/${MODULE_ID}/sounds/hangup.ogg`;
-export const RINGBACK_SRC = `modules/${MODULE_ID}/sounds/ringback.ogg`;
-// Three rising tones of a number not in service, heard before the device says so.
-export const SIT_SRC = `modules/${MODULE_ID}/sounds/sit.ogg`;
-export const SIT_MS = 3100;
-// Searching for the satellite: short regular beeps (the pager beeps for now).
-export const SAT_SEARCH_SRC = `modules/${MODULE_ID}/sounds/pager.ogg`;
+// Call sounds (ringback, pickup, hangup, not in service, long-range search): callSound() in universes.js.
 // Icon of secure (encrypted) devices, lines and messages: a shield, never a padlock (locked device).
 export const SECURE_ICON = "fa-shield-halved";
 // Data exchange heard when a secure line is set up.

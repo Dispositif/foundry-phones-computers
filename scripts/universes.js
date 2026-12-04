@@ -19,12 +19,23 @@ import { feature } from "./features.js";
  *               until the GM types their own (see syncNumberPrefix in main.js).
  * mailPrefix:   laptops and terminals get an ID ("NX-4217") instead of a random email address.
  * ring:         ringtone given to new devices that ring (file in sounds/), instead of the model's.
+ * sounds:       call sounds of the universe (files in sounds/), instead of the phone ones: ringback,
+ *               pickup, hangup, sit (number not in service, sitMs = its length), search (long-range link).
  *
  * The universe only sets what is offered for NEW devices: existing devices keep their look,
  * ringtone and options when the universe changes.
  * Vocabulary: the language files may override any key under "Universe.<key>.<same key>".
  */
 export const DEFAULT_UNIVERSE = "modern";
+// Cyberpunk and Space opera share their call sounds.
+const SCIFI_SOUNDS = {
+  ringback: "ringback-scifi.ogg",
+  pickup: "hangup-scifi.ogg",
+  hangup: "hangup-scifi.ogg",
+  sit: "sit-scifi.ogg",
+  sitMs: 1800,
+  search: "search-scifi.ogg"
+};
 export const UNIVERSES = {
   retro: {
     models: ["landline", "pager", "mobile", "brick", "computer", "desktop", "jammer"],
@@ -68,7 +79,8 @@ export const UNIVERSES = {
     defaultModel: "neural",
     numberPrefix: "NC-",
     mailPrefix: "NX-",
-    ring: "ring-cyber.ogg"
+    ring: "ring-cyber.ogg",
+    sounds: SCIFI_SOUNDS
   },
   // Space opera: comm pebbles, data tablets, ship consoles.
   spaceopera: {
@@ -83,7 +95,8 @@ export const UNIVERSES = {
     defaultModel: "pebble",
     numberPrefix: "NC-",
     mailPrefix: "ID-",
-    ring: "ring-cyber.ogg"
+    ring: "ring-cyber.ogg",
+    sounds: SCIFI_SOUNDS
   }
 };
 
@@ -114,6 +127,14 @@ export function playerIcon() {
 
 export function universe() {
   return UNIVERSES[universeKey()];
+}
+
+const CALL_SOUNDS = { ringback: "ringback.ogg", pickup: "pickup.ogg", hangup: "hangup.ogg", sit: "sit.ogg", sitMs: 3100, search: "pager.ogg" };
+
+/** A call sound of the world's universe: path of the file, or "sitMs" (length of the not-in-service tones). */
+export function callSound(name) {
+  const value = universe()?.sounds?.[name] ?? CALL_SOUNDS[name];
+  return name === "sitMs" ? value : `modules/${MODULE_ID}/sounds/${value}`;
 }
 
 /** In-fiction catalog page of the world's universe on the Soren website. */
