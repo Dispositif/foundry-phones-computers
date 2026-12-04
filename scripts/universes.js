@@ -20,7 +20,8 @@ import { feature } from "./features.js";
  * mailPrefix:   laptops and terminals get an ID ("NX-4217") instead of a random email address.
  * ring:         ringtone given to new devices that ring (file in sounds/), instead of the model's.
  * sounds:       call sounds of the universe (files in sounds/), instead of the phone ones: ringback,
- *               pickup, hangup, sit (number not in service, sitMs = its length), search (long-range link).
+ *               pickup, hangup, sit (number not in service, sitMs = its length), search (long-range link),
+ *               silent (instead of the vibrator), unreachable, noanswer, jackIn / jackOut (Neural jack).
  *
  * The universe only sets what is offered for NEW devices: existing devices keep their look,
  * ringtone and options when the universe changes.
@@ -34,7 +35,12 @@ const SCIFI_SOUNDS = {
   hangup: "hangup-scifi.ogg",
   sit: "sit-scifi.ogg",
   sitMs: 1800,
-  search: "search-scifi.ogg"
+  search: "search-scifi.ogg",
+  silent: "silent-scifi.ogg",
+  unreachable: "unreachable-scifi.ogg",
+  noanswer: "noanswer-scifi.ogg",
+  jackIn: "jack-in.ogg",
+  jackOut: "jack-out.ogg"
 };
 export const UNIVERSES = {
   retro: {
@@ -128,12 +134,13 @@ export function universe() {
   return UNIVERSES[universeKey()];
 }
 
-const CALL_SOUNDS = { ringback: "ringback.ogg", pickup: "pickup.ogg", hangup: "hangup.ogg", sit: "sit.ogg", sitMs: 3100, search: "pager.ogg" };
+const CALL_SOUNDS = { ringback: "ringback.ogg", pickup: "pickup.ogg", hangup: "hangup.ogg", sit: "sit.ogg", sitMs: 3100, search: "pager.ogg", silent: "vibrate.ogg", jackIn: "jack-in.ogg", jackOut: "jack-out.ogg" };
 
-/** A call sound of the world's universe: path of the file, or "sitMs" (length of the not-in-service tones). */
+/** A call sound of the world's universe: path of the file (null: no sound), or "sitMs" (length of the not-in-service tones). */
 export function callSound(name) {
   const value = universe()?.sounds?.[name] ?? CALL_SOUNDS[name];
-  return name === "sitMs" ? value : `modules/${MODULE_ID}/sounds/${value}`;
+  if (name === "sitMs") return value;
+  return value ? `modules/${MODULE_ID}/sounds/${value}` : null;
 }
 
 /** In-fiction catalog page of the world's universe on the Soren website. */

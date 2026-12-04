@@ -16,7 +16,8 @@ const JACK_MS = 1500;
 import { openPager, PagerWindow } from "./pager.js";
 import { activeCall, endCall, outgoing, playerCall, playerSendSms } from "./player-calls.js";
 import { attShowHtml, findEntry, forwardEntry, openReader, showScreen } from "./share.js";
-import { deviceNotice, esc, nl2br, onRerender, setNoticeHost } from "./util.js";
+import { deviceNotice, esc, nl2br, onRerender, playLocal, setNoticeHost } from "./util.js";
+import { callSound } from "./universes.js";
 import { devicePos, deviceSize, saveDevicePos } from "./window-pos.js";
 import { fileViews } from "./views/files.js";
 import { headerViews } from "./views/header.js";
@@ -408,10 +409,14 @@ export class PlayerPhone extends ApplicationV2 {
     if (!this.gm && isJack(p.phone)) {
       if (this._jackedIn !== p.item.uuid) {
         this._jackedIn = p.item.uuid;
+        playLocal(callSound("jackIn"));
         this._boot = { uuid: p.item.uuid, until: Date.now() + JACK_MS, jack: true };
         setTimeout(() => this.rendered && this._rerender(), JACK_MS + 50);
       }
-    } else if (!this.gm) this._jackedIn = null;
+    } else if (!this.gm && this._jackedIn) {
+      this._jackedIn = null;
+      playLocal(callSound("jackOut"));
+    }
     if (!this.gm && this._boot?.uuid === p.item.uuid && Date.now() < this._boot.until) return this._boot.jack ? this._renderJackIn(p) : this._renderBoot(p, mine);
     if (!this.gm && p.phone.locked) return this._renderLocked(p, mine);
     if (!this.gm) welcomeDevice(p);
@@ -765,6 +770,7 @@ export class PlayerPhone extends ApplicationV2 {
     super._onClose?.(options);
     // Reopened: placed again where its device was left.
     this._posUuid = null;
+    if (this._jackedIn) playLocal(callSound("jackOut"));
     this._jackedIn = null;
     // Closed during a call: the call window takes over. Closed while dialing: the call is dropped (as closing the window did).
     if (!this.gm) phoneClosed();

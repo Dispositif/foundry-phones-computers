@@ -1,4 +1,5 @@
-import { MODULE_ID, PAGER_MAX, SMS_SRC, VIBRATE_SRC } from "./constants.js";
+import { MODULE_ID, PAGER_MAX, SMS_SRC } from "./constants.js";
+import { callSound } from "./universes.js";
 import { markEntryRead, markRead } from "./devices.js";
 import { openPager } from "./pager.js";
 import { smsBanner } from "./player-phone.js";
@@ -51,7 +52,7 @@ export function onSocket(data, senderId) {
       break;
     case "sms":
       if (forMe) {
-        playLocal(data.silent ? VIBRATE_SRC : data.notif ? `modules/${MODULE_ID}/sounds/${data.notif}` : SMS_SRC);
+        playLocal(data.silent ? callSound("silent") : data.notif ? `modules/${MODULE_ID}/sounds/${data.notif}` : SMS_SRC);
         if (data.open) openPager(data.open, { latest: true });
         else if (data.item) smsBanner(data.item);
       }

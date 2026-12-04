@@ -1,4 +1,4 @@
-import { DialogV2, MODULE_ID, RING_SRC, SOCKET, VIBRATE_SRC } from "./constants.js";
+import { DialogV2, MODULE_ID, RING_SRC, SOCKET } from "./constants.js";
 import { callSound } from "./universes.js";
 import { callLookClass, callsOn, displayName, findContact, getPhoneData, hasSignal, isUnknownName, keyFor, knownNpcFace, modelOf, modeOf, msgOn, phonesByNumber, skinOf, viaSatellite } from "./devices.js";
 import { updateFab } from "./fab.js";
@@ -64,7 +64,7 @@ export async function receiveRing({ callId, caller, callerNumber, callerImg, tim
   // Silent mode: the agent still feels the phone buzz (only them).
   // The ring time starts now: the sound may wait for Foundry's audio unlock (no click in the page yet) and never start.
   if (timeout > 0) call.timer = setTimeout(() => endCall("missed", call), timeout * 1000);
-  const src = silent ? VIBRATE_SRC : ringSrc ? `modules/${MODULE_ID}/sounds/${ringSrc}` : RING_SRC;
+  const src = silent ? callSound("silent") : ringSrc ? `modules/${MODULE_ID}/sounds/${ringSrc}` : RING_SRC;
   call.sound = await playLocal(src, { loop: true });
   if (call.done) call.sound?.stop(); // call ended while the sound was loading
 }
@@ -261,6 +261,9 @@ export function onCallResult({ callId, result, name }) {
   if (result === "answer") return playLocal(callSound("pickup"));
   const msg = (CALLER_RESULTS[result] ?? CALLER_RESULTS.noanswer)(name);
   const notice = () => deviceNotice(msg, { warn: true, icon: ["busy", "neterror"].includes(result) ? "fa-signal spt-busy" : result === "nosat" ? "fa-satellite" : null });
+  // Unreachable, no answer (sci-fi universes): the line ends with a sound.
+  const end = { unreachable: "unreachable", nosat: "unreachable", noanswer: "noanswer" }[result];
+  if (end && callSound(end)) playLocal(callSound(end));
   // Not in service: the network's tones come first, then the device says it.
   if (result !== "unassigned") return notice();
   playLocal(callSound("sit"));

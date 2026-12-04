@@ -17,7 +17,6 @@ export const SECURE_ICON = "fa-shield-halved";
 // Data exchange heard when a secure line is set up.
 export const SECURE_SRC = `modules/${MODULE_ID}/sounds/secure.ogg`;
 export const JAM_SRC = `modules/${MODULE_ID}/sounds/jammer.ogg`;
-export const VIBRATE_SRC = `modules/${MODULE_ID}/sounds/vibrate.ogg`;
 /** Stored value for a hidden number (internal data, shown translated). */
 export const MASKED = "Numéro masqué"; // kept in French: stored in existing data
 export const PAGER_MAX = 12; // characters on a pager's one-line screen
