@@ -40,14 +40,6 @@ const BRANDS = {
       Panasonic: ["KX-T####"],
       Siemens: ["Euroset %#"]
     },
-    computer: {
-      Toshiba: ["T%###", "Satellite %##"],
-      Compaq: ["LTE %86", "Armada %##"],
-      IBM: ["ThinkPad %#0", "PS/% L##"],
-      NEC: ["UltraLite %#"],
-      Zenith: ["MinisPort %#"],
-      Olivetti: ["Quaderno %#"]
-    },
     desktop: {
       IBM: ["PS/% %0", "%#86"],
       Commodore: ["PC %0", "Amiga %000"],

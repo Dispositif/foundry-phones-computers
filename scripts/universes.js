@@ -38,13 +38,12 @@ const SCIFI_SOUNDS = {
 };
 export const UNIVERSES = {
   retro: {
-    models: ["landline", "pager", "mobile", "brick", "computer", "desktop", "jammer"],
+    models: ["landline", "pager", "mobile", "brick", "desktop", "jammer"],
     themes: {
       landline: ["modern", "vintage"],
       mobile: ["standard"],
       brick: ["standard"],
       pager: ["standard"],
-      computer: ["console", "standard"],
       desktop: ["console", "standard", "military", "federal"]
     },
     defaultModel: "mobile"
