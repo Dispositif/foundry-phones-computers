@@ -39,8 +39,8 @@ export const FRAMES = {
     before: `<span class="spt-frame-deco spt-frame-webcam"></span>`,
     after: `<span class="spt-frame-deco spt-frame-base"></span>`
   },
-  // Sci-fi data tablet: cut corners, status light, grip.
-  tablet: {
+  // Sci-fi data pad: cut corners, status light, grip.
+  pad: {
     width: 600, height: 430,
     before: `<span class="spt-frame-deco spt-tablet-shell"></span><span class="spt-frame-deco spt-tablet-light"></span><span class="spt-frame-deco spt-tablet-grip"></span>`
   },
@@ -63,7 +63,7 @@ export const FRAMES = {
   },
   // Comm pebble (wrist comm), Holo look: a small module (tiny screen, 2 keys); the screen proper
   // is a hologram projected above it.
-  wrist: {
+  pebble: {
     width: 360, height: 570,
     after: `<span class="spt-frame-deco spt-wrist-cone"></span><div class="spt-frame-deco spt-wrist-pod" aria-hidden="true"><span class="lens"></span><span class="spt-wrist-mini" data-spt-key="screen"></span><span class="k a" data-spt-key="holo"><i></i></span><span class="k b" data-spt-key="end"><i></i></span><span class="led"></span></div>`
   },
@@ -99,6 +99,6 @@ export function frameKind(phone) {
   if (model === "satphone") return "bricksat";
   if (model === "neural") return "hud";
   if (model === "shipconsole" && skin === "jack") return "hud";
-  if (model === "tablet") return ["field", "fieldglitch"].includes(skin) ? "field" : "tablet";
+  if (model === "pad") return ["field", "fieldglitch"].includes(skin) ? "field" : "pad";
   return FRAMES[model] ? model : null;
 }

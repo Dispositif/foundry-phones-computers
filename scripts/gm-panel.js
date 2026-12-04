@@ -286,7 +286,7 @@ export function bindIconSelects(root) {
 
 /** How precisely the network can place a device: carried, switched on, with signal. */
 /** model -> [precision, how the network places it] */
-const TRACK_LEVEL = { smartphone: ["high", "gps"], computer: ["high", "wifi"], tablet: ["high", "wifi"], mobile: ["medium", "gsm"], brick: ["medium", "gsm"], satphone: ["medium", "gsm"], pager: ["low", "gsm"] };
+const TRACK_LEVEL = { smartphone: ["high", "gps"], computer: ["high", "wifi"], pad: ["high", "wifi"], mobile: ["medium", "gsm"], brick: ["medium", "gsm"], satphone: ["medium", "gsm"], pager: ["low", "gsm"] };
 /** Precision for this device: a satellite device reports its GPS position to the satellite network. */
 const trackLevel = (phone) => (isSatellite(phone) ? ["high", "sat"] : TRACK_LEVEL[phone.model]);
 const TRACK_ORDER = { high: 0, medium: 1, low: 2, none: 3 };

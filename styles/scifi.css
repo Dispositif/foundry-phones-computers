@@ -74,21 +74,21 @@
 /* ---------- Wrist comm: a small module; its display floats above it ----------
    The window has no body: the module sits at the bottom, the display (.window-content) above it.
    Holo (the model's own look): a hologram projected from the lens. Neural HUD: an overlay, no cone. */
-.application.spt-player-phone.spt-frame-wrist:not(.minimized) {
+.application.spt-player-phone.spt-frame-pebble:not(.minimized) {
   padding: 30px 0 120px; border-radius: 0; background: transparent; box-shadow: none; pointer-events: none;
 }
-.spt-player-phone.spt-frame-wrist:not(.minimized) > :is(.window-header, .window-content, .controls-dropdown) { pointer-events: auto; }
-.spt-player-phone.spt-frame-wrist:not(.minimized) > .window-resize-handle { display: none; }
-.spt-player-phone.spt-frame-wrist:not(.minimized) > .window-header { height: 26px; padding: 0 6px; color: #bfeeff; }
-.spt-player-phone.spt-frame-wrist:not(.minimized) > .window-header .header-control { width: 18px; height: 18px; font-size: 10px; background: rgba(0,0,0,0.35); }
-.spt-player-phone.spt-frame-wrist:not(.minimized) > .window-content { border-radius: 4px; overflow: hidden; }
+.spt-player-phone.spt-frame-pebble:not(.minimized) > :is(.window-header, .window-content, .controls-dropdown) { pointer-events: auto; }
+.spt-player-phone.spt-frame-pebble:not(.minimized) > .window-resize-handle { display: none; }
+.spt-player-phone.spt-frame-pebble:not(.minimized) > .window-header { height: 26px; padding: 0 6px; color: #bfeeff; }
+.spt-player-phone.spt-frame-pebble:not(.minimized) > .window-header .header-control { width: 18px; height: 18px; font-size: 10px; background: rgba(0,0,0,0.35); }
+.spt-player-phone.spt-frame-pebble:not(.minimized) > .window-content { border-radius: 4px; overflow: hidden; }
 /* Put away (or switched off): only the module stays. */
-.spt-player-phone.spt-frame-wrist.spt-holo-off:not(.minimized) { padding-bottom: 0; }
-.spt-player-phone.spt-frame-wrist.spt-holo-off:not(.minimized) > .window-content,
-.spt-frame-wrist.spt-holo-off .spt-wrist-cone { display: none; }
-.spt-player-phone.spt-frame-wrist.spt-holo-off:not(.minimized) > .window-header { opacity: 0.35; }
+.spt-player-phone.spt-frame-pebble.spt-holo-off:not(.minimized) { padding-bottom: 0; }
+.spt-player-phone.spt-frame-pebble.spt-holo-off:not(.minimized) > .window-content,
+.spt-frame-pebble.spt-holo-off .spt-wrist-cone { display: none; }
+.spt-player-phone.spt-frame-pebble.spt-holo-off:not(.minimized) > .window-header { opacity: 0.35; }
 /* Player: the pebble is worn, no title bar (it is never closed nor minimized). */
-.spt-player-phone.spt-frame-wrist:not(.spt-gm-view):not(.minimized) > :is(.window-header, .controls-dropdown) { visibility: hidden; pointer-events: none; }
+.spt-player-phone.spt-frame-pebble:not(.spt-gm-view):not(.minimized) > :is(.window-header, .controls-dropdown) { visibility: hidden; pointer-events: none; }
 
 /* Neural HUD (comm pebble): no body, only the overlay with a discreet header. */
 .application.spt-player-phone.spt-frame-hud:not(.minimized) {
@@ -108,15 +108,15 @@
 
 /* The module, a pebble: the tiny screen fills its face, the lens on top, the two keys on its sides
    (left: display / answer, right: end), the unread light in the screen's corner. */
-.spt-frame-wrist .spt-wrist-pod {
+.spt-frame-pebble .spt-wrist-pod {
   left: 50%; bottom: 8px; width: 72px; height: 66px; transform: translateX(-50%); border-radius: 20px;
   background: linear-gradient(170deg, #5d6672, #353b44 50%, #22262c);
   box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), inset 0 -3px 0 rgba(0,0,0,0.4), 0 10px 18px rgba(0,0,0,0.6);
 }
 /* Dragging the module moves the window; its tiny screen shows or puts away the display (click). */
-.spt-player-phone.spt-framed.spt-frame-wrist .spt-wrist-pod { pointer-events: auto; cursor: grab; touch-action: none; }
+.spt-player-phone.spt-framed.spt-frame-pebble .spt-wrist-pod { pointer-events: auto; cursor: grab; touch-action: none; }
 .spt-wrist-pod .lens { position: absolute; left: 50%; top: 3px; width: 20px; height: 4px; transform: translateX(-50%); border-radius: 3px; background: #0c1116; box-shadow: inset 0 0 0 1px #000; }
-.spt-frame-wrist:not(.spt-holo-off) .spt-wrist-pod .lens { background: radial-gradient(ellipse, #d9f7ff, #38bdf8 45%, #0c1116 80%); box-shadow: 0 0 8px #7fe3ff; }
+.spt-frame-pebble:not(.spt-holo-off) .spt-wrist-pod .lens { background: radial-gradient(ellipse, #d9f7ff, #38bdf8 45%, #0c1116 80%); box-shadow: 0 0 8px #7fe3ff; }
 .spt-wrist-mini {
   position: absolute; left: 8px; right: 8px; top: 10px; bottom: 9px; overflow: hidden;
   border-radius: 10px; padding: 4px 5px; background: #05080b; box-shadow: inset 0 0 0 2px #0e1318, 0 0 0 1px #6b7480;
@@ -134,45 +134,45 @@
 .spt-wrist-pod .k.b { right: -6px; background: linear-gradient(270deg, #e2574c, #8c2e27); }
 .spt-wrist-pod .k:hover { filter: brightness(1.2); }
 .spt-wrist-pod .led { position: absolute; right: 11px; top: 14px; width: 4px; height: 4px; border-radius: 50%; background: #1a2027; z-index: 1; pointer-events: none; }
-.spt-frame-wrist.spt-unread .spt-wrist-pod .led { background: #7fe3ff; box-shadow: 0 0 6px #7fe3ff; }
+.spt-frame-pebble.spt-unread .spt-wrist-pod .led { background: #7fe3ff; box-shadow: 0 0 6px #7fe3ff; }
 
 /* Holo: light cone from the lens to the display. */
-.spt-frame-wrist .spt-wrist-cone {
+.spt-frame-pebble .spt-wrist-cone {
   left: 0; right: 0; bottom: 71px; height: 49px; z-index: 0;
   clip-path: polygon(47% 100%, 53% 100%, 100% 0, 0 0);
   background: linear-gradient(0deg, rgba(127,227,255,0.4), rgba(127,227,255,0.04));
 }
 
 /* Holo look: translucent cyan panel, scanlines, a drifting interference line. */
-.spt-player-phone.spt-skin-wrist {
+.spt-player-phone.spt-skin-pebble {
   --skin-bg: rgba(14, 60, 84, 0.34); --skin-fg: #c9f3ff; --skin-font: "IBM Plex Mono", Menlo, Consolas, monospace;
   --skin-line: rgba(127,227,255,0.4); --skin-line-soft: rgba(127,227,255,0.16); --skin-hover: rgba(127,227,255,0.12);
   --skin-input-bg: rgba(127,227,255,0.06); --skin-input-border: rgba(200,245,255,0.6);
   --skin-btn-bg: transparent; --skin-btn-fg: #c9f3ff; --skin-btn-border: rgba(200,245,255,0.6); --skin-radius: 3px; --skin-link: #9fe9ff;
 }
-.spt-player-phone.spt-frame-wrist.spt-skin-wrist:not(.minimized) > .window-content {
+.spt-player-phone.spt-frame-pebble.spt-skin-pebble:not(.minimized) > .window-content {
   font-size: 1.2em; background: var(--skin-bg); border: 1px solid rgba(127,227,255,0.55); text-shadow: 0 0 6px rgba(127,227,255,0.6);
   box-shadow: 0 0 22px rgba(56,189,248,0.35), inset 0 0 28px rgba(56,189,248,0.15); backdrop-filter: blur(1px);
 }
-.spt-player-phone.spt-frame-wrist.spt-skin-wrist:not(.minimized) > .window-content::after {
+.spt-player-phone.spt-frame-pebble.spt-skin-pebble:not(.minimized) > .window-content::after {
   content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none;
   background: linear-gradient(transparent 49.5%, rgba(200,245,255,0.28) 50%, transparent 50.8%) 0 0 / 100% 300%,
     repeating-linear-gradient(0deg, rgba(127,227,255,0.09) 0 1px, transparent 1px 4px);
 }
-.spt-player-phone.spt-skin-wrist :is(.spt-phone-top, .spt-phone-foot) { background: transparent; }
-.spt-player-phone.spt-skin-wrist .spt-phone-top { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.86em; border-bottom: 1px solid var(--skin-line); }
-.spt-player-phone.spt-skin-wrist .spt-phone-top :is(a, i, .spt-mode) { color: var(--skin-fg); }
+.spt-player-phone.spt-skin-pebble :is(.spt-phone-top, .spt-phone-foot) { background: transparent; }
+.spt-player-phone.spt-skin-pebble .spt-phone-top { text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.86em; border-bottom: 1px solid var(--skin-line); }
+.spt-player-phone.spt-skin-pebble .spt-phone-top :is(a, i, .spt-mode) { color: var(--skin-fg); }
 /* Ring / vibrate toggle: no Foundry button border (red on hover or focus), a thin cyan ring when on. */
-.application.spt-player-phone.spt-skin-wrist .spt-modes .spt-mode,
-.application.spt-player-phone.spt-skin-wrist .spt-modes .spt-mode:is(:hover, :focus, :focus-visible, :active, .active) { background: transparent; border: 0; outline: none; color: var(--skin-fg); }
-.application.spt-player-phone.spt-skin-wrist .spt-modes .spt-mode.active { box-shadow: 0 0 0 1px rgba(127,227,255,0.6) inset; }
-.spt-player-phone.spt-skin-wrist .spt-conv-head strong { color: #fff; }
-.spt-player-phone.spt-skin-wrist .spt-bubble { border-radius: 2px 10px 10px 10px; }
-.spt-player-phone.spt-skin-wrist .spt-bubble.in { background: rgba(127,227,255,0.08); color: #e8f9ff; border: 1px solid rgba(127,227,255,0.45); }
-.spt-player-phone.spt-skin-wrist .spt-bubble.out { border-radius: 10px 2px 10px 10px; background: rgba(127,227,255,0.22); color: #fff; border: 1px solid rgba(200,245,255,0.7); }
-.spt-player-phone.spt-skin-wrist .spt-badge { background: #7fe3ff; color: #04121c; text-shadow: none; }
-.spt-player-phone.spt-skin-wrist .spt-incoming .spt-caller { color: #fff; letter-spacing: 0.18em; text-transform: uppercase; text-shadow: 0 0 10px rgba(127,227,255,0.9); }
-.spt-player-phone.spt-skin-wrist .spt-live-face { border-color: #8fe8ff; filter: grayscale(1) sepia(1) hue-rotate(160deg) saturate(3) brightness(1.15) opacity(0.85); box-shadow: 0 0 14px rgba(80,210,255,0.7); }
+.application.spt-player-phone.spt-skin-pebble .spt-modes .spt-mode,
+.application.spt-player-phone.spt-skin-pebble .spt-modes .spt-mode:is(:hover, :focus, :focus-visible, :active, .active) { background: transparent; border: 0; outline: none; color: var(--skin-fg); }
+.application.spt-player-phone.spt-skin-pebble .spt-modes .spt-mode.active { box-shadow: 0 0 0 1px rgba(127,227,255,0.6) inset; }
+.spt-player-phone.spt-skin-pebble .spt-conv-head strong { color: #fff; }
+.spt-player-phone.spt-skin-pebble .spt-bubble { border-radius: 2px 10px 10px 10px; }
+.spt-player-phone.spt-skin-pebble .spt-bubble.in { background: rgba(127,227,255,0.08); color: #e8f9ff; border: 1px solid rgba(127,227,255,0.45); }
+.spt-player-phone.spt-skin-pebble .spt-bubble.out { border-radius: 10px 2px 10px 10px; background: rgba(127,227,255,0.22); color: #fff; border: 1px solid rgba(200,245,255,0.7); }
+.spt-player-phone.spt-skin-pebble .spt-badge { background: #7fe3ff; color: #04121c; text-shadow: none; }
+.spt-player-phone.spt-skin-pebble .spt-incoming .spt-caller { color: #fff; letter-spacing: 0.18em; text-transform: uppercase; text-shadow: 0 0 10px rgba(127,227,255,0.9); }
+.spt-player-phone.spt-skin-pebble .spt-live-face { border-color: #8fe8ff; filter: grayscale(1) sepia(1) hue-rotate(160deg) saturate(3) brightness(1.15) opacity(0.85); box-shadow: 0 0 14px rgba(80,210,255,0.7); }
 
 /* Neural HUD look: an overlay on the eye. No cone, corner brackets, magenta and cyan, colour split. */
 .spt-player-phone.spt-skin-neural {
@@ -273,11 +273,11 @@
 /* Motion: the display unfolds (Holo) or flickers in (Neural HUD); the interference line drifts;
    the module shakes while a call rings. */
 @media (prefers-reduced-motion: no-preference) {
-  .spt-player-phone.spt-frame-wrist.spt-skin-wrist:not(.minimized, .spt-holo-off) > .window-content { animation: spt-holo-in 0.3s ease-out; transform-origin: 50% 100%; }
-  .spt-player-phone.spt-frame-wrist.spt-skin-wrist:not(.minimized) > .window-content::after { animation: spt-holo-line 7s linear infinite; }
+  .spt-player-phone.spt-frame-pebble.spt-skin-pebble:not(.minimized, .spt-holo-off) > .window-content { animation: spt-holo-in 0.3s ease-out; transform-origin: 50% 100%; }
+  .spt-player-phone.spt-frame-pebble.spt-skin-pebble:not(.minimized) > .window-content::after { animation: spt-holo-line 7s linear infinite; }
   .spt-player-phone.spt-frame-hud.spt-skin-neural:not(.minimized) > .window-content { animation: spt-hud-in 0.45s steps(6, end); }
-  .spt-frame-wrist.spt-in-call .spt-wrist-pod { animation: spt-wrist-buzz 1.2s ease-in-out infinite; }
-  .spt-frame-wrist.spt-in-call .spt-wrist-cone { animation: spt-holo 2.4s ease-in-out infinite; }
+  .spt-frame-pebble.spt-in-call .spt-wrist-pod { animation: spt-wrist-buzz 1.2s ease-in-out infinite; }
+  .spt-frame-pebble.spt-in-call .spt-wrist-cone { animation: spt-holo 2.4s ease-in-out infinite; }
 }
 @keyframes spt-holo-in { from { transform: scaleY(0.05); opacity: 0; } 60% { opacity: 1; } to { transform: none; } }
 @keyframes spt-holo-line { from { background-position: 0 0, 0 0; } to { background-position: 0 300%, 0 0; } }
@@ -286,29 +286,29 @@
 @keyframes spt-holo { 50% { opacity: 0.65; } 52% { opacity: 0.9; } }
 
 /* ---------- Wrist comm: call keys in the display's own style (no round green / red buttons) ---------- */
-.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural, .spt-skin-jack) .window-content .spt-incoming-keys { gap: 14px; }
-.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural, .spt-skin-jack) .window-content .spt-incoming-keys button {
+.spt-player-phone:is(.spt-skin-pebble, .spt-skin-neural, .spt-skin-jack) .window-content .spt-incoming-keys { gap: 14px; }
+.spt-player-phone:is(.spt-skin-pebble, .spt-skin-neural, .spt-skin-jack) .window-content .spt-incoming-keys button {
   width: auto; min-width: 112px; flex: 0 0 auto; height: 34px; padding: 0 14px; gap: 8px;
   border-radius: 3px; font: 600 0.78rem/1 var(--skin-font); letter-spacing: 0.14em; text-transform: uppercase;
 }
-.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural, .spt-skin-jack) .window-content .spt-incoming-keys button > i { font-size: 0.9rem; }
-.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural, .spt-skin-jack) .window-content .spt-incoming-keys .spt-key-label { display: inline; }
+.spt-player-phone:is(.spt-skin-pebble, .spt-skin-neural, .spt-skin-jack) .window-content .spt-incoming-keys button > i { font-size: 0.9rem; }
+.spt-player-phone:is(.spt-skin-pebble, .spt-skin-neural, .spt-skin-jack) .window-content .spt-incoming-keys .spt-key-label { display: inline; }
 /* Holo: everything in the hologram's blue; answering is the lit key. */
-.spt-player-phone.spt-skin-wrist .window-content .spt-incoming-keys button { background: transparent; color: #c9f3ff; border: 1px solid rgba(127,227,255,0.55); text-shadow: 0 0 6px rgba(127,227,255,0.7); }
-.spt-player-phone.spt-skin-wrist .window-content .spt-incoming-keys .spt-answer { background: rgba(127,227,255,0.25); color: #fff; border-color: rgba(200,245,255,0.95); box-shadow: 0 0 10px rgba(127,227,255,0.5); }
-.spt-player-phone.spt-skin-wrist .window-content .spt-incoming-keys :is(.spt-decline, .spt-dismiss) { background: rgba(127,227,255,0.04); color: #9fdff5; }
-.spt-player-phone.spt-skin-wrist .window-content .spt-incoming-keys button:hover { filter: none; background: rgba(127,227,255,0.32); }
+.spt-player-phone.spt-skin-pebble .window-content .spt-incoming-keys button { background: transparent; color: #c9f3ff; border: 1px solid rgba(127,227,255,0.55); text-shadow: 0 0 6px rgba(127,227,255,0.7); }
+.spt-player-phone.spt-skin-pebble .window-content .spt-incoming-keys .spt-answer { background: rgba(127,227,255,0.25); color: #fff; border-color: rgba(200,245,255,0.95); box-shadow: 0 0 10px rgba(127,227,255,0.5); }
+.spt-player-phone.spt-skin-pebble .window-content .spt-incoming-keys :is(.spt-decline, .spt-dismiss) { background: rgba(127,227,255,0.04); color: #9fdff5; }
+.spt-player-phone.spt-skin-pebble .window-content .spt-incoming-keys button:hover { filter: none; background: rgba(127,227,255,0.32); }
 /* Neural HUD: square keys, a discreet green / red edge. */
 .spt-player-phone.spt-skin-neural .window-content .spt-incoming-keys button { border-radius: 0; background: rgba(16,4,26,0.4); color: #f2e6ff; border: 1px solid rgba(25,240,255,0.6); }
 .spt-player-phone.spt-skin-neural .window-content .spt-incoming-keys .spt-answer { color: #b8ffe0; border-color: #3dffa8; box-shadow: inset 3px 0 0 #3dffa8, 0 0 8px rgba(61,255,168,0.35); }
 .spt-player-phone.spt-skin-neural .window-content .spt-incoming-keys .spt-decline { color: #ffc2d1; border-color: #ff2b5e; box-shadow: inset 3px 0 0 #ff2b5e, 0 0 8px rgba(255,43,94,0.35); }
 .spt-player-phone.spt-skin-neural .window-content .spt-incoming-keys button:hover { filter: none; background: rgba(25,240,255,0.12); }
 /* Portraits and call state in the same colours. */
-.spt-player-phone.spt-skin-wrist .spt-incoming .spt-ring-face { border-color: #7fe3ff; }
+.spt-player-phone.spt-skin-pebble .spt-incoming .spt-ring-face { border-color: #7fe3ff; }
 .spt-player-phone.spt-skin-neural .spt-incoming .spt-ring-face { border-color: #19f0ff; border-radius: 0; }
-.spt-player-phone.spt-skin-wrist .spt-live-screen .spt-live-state:not(.ended) { color: #7fe3ff; }
+.spt-player-phone.spt-skin-pebble .spt-live-screen .spt-live-state:not(.ended) { color: #7fe3ff; }
 .spt-player-phone.spt-skin-neural .spt-live-screen .spt-live-state:not(.ended) { color: #19f0ff; }
-.spt-player-phone.spt-skin-wrist .spt-incoming .spt-ring-face { animation: spt-ring-halo-holo 1.3s ease-out infinite; }
+.spt-player-phone.spt-skin-pebble .spt-incoming .spt-ring-face { animation: spt-ring-halo-holo 1.3s ease-out infinite; }
 .spt-player-phone.spt-skin-neural .spt-incoming .spt-ring-face { animation: spt-ring-halo-neural 1s linear infinite; }
 
 /* ---------- Call windows in the Holo (.spt-call-holo) and Neural HUD (.spt-call-hud) styles ----------
@@ -376,38 +376,38 @@
 
 /* ---------- Calls on the tablet (Pure, field slate) and the ship console screens ----------
    Rectangular labelled keys in the screen's own colours, a square portrait (no round green / red buttons). */
-.spt-player-phone:is(.spt-frame-tablet, .spt-frame-field, .spt-frame-shipconsole) .window-content .spt-incoming-keys { gap: 14px; }
-.spt-player-phone:is(.spt-frame-tablet, .spt-frame-field, .spt-frame-shipconsole) .window-content .spt-incoming-keys button {
+.spt-player-phone:is(.spt-frame-pad, .spt-frame-field, .spt-frame-shipconsole) .window-content .spt-incoming-keys { gap: 14px; }
+.spt-player-phone:is(.spt-frame-pad, .spt-frame-field, .spt-frame-shipconsole) .window-content .spt-incoming-keys button {
   width: auto; min-width: 120px; flex: 0 0 auto; height: 34px; padding: 0 16px; gap: 8px;
   border-radius: var(--skin-radius, 2px); border: 1px solid var(--skin-btn-border); background: var(--skin-btn-bg); color: var(--skin-btn-fg);
   font: 600 0.8rem/1 var(--skin-font); letter-spacing: 0.14em; text-transform: uppercase;
 }
-.spt-player-phone:is(.spt-frame-tablet, .spt-frame-field, .spt-frame-shipconsole) .window-content .spt-incoming-keys button > i { font-size: 0.9rem; }
-.spt-player-phone:is(.spt-frame-tablet, .spt-frame-field, .spt-frame-shipconsole) .window-content .spt-incoming-keys .spt-key-label { display: inline; }
-.spt-player-phone:is(.spt-frame-tablet, .spt-frame-field, .spt-frame-shipconsole) .window-content .spt-incoming-keys .spt-answer {
+.spt-player-phone:is(.spt-frame-pad, .spt-frame-field, .spt-frame-shipconsole) .window-content .spt-incoming-keys button > i { font-size: 0.9rem; }
+.spt-player-phone:is(.spt-frame-pad, .spt-frame-field, .spt-frame-shipconsole) .window-content .spt-incoming-keys .spt-key-label { display: inline; }
+.spt-player-phone:is(.spt-frame-pad, .spt-frame-field, .spt-frame-shipconsole) .window-content .spt-incoming-keys .spt-answer {
   background: color-mix(in srgb, var(--skin-btn-fg) 24%, transparent); color: var(--skin-fg); border-color: var(--skin-btn-fg);
   box-shadow: 0 0 10px color-mix(in srgb, var(--skin-btn-fg) 40%, transparent);
 }
-.spt-player-phone:is(.spt-frame-tablet, .spt-frame-field, .spt-frame-shipconsole) .window-content .spt-incoming-keys button:hover { filter: none; background: color-mix(in srgb, var(--skin-btn-fg) 32%, transparent); }
-.spt-player-phone:is(.spt-frame-tablet, .spt-frame-field, .spt-frame-shipconsole) :is(.spt-live-face, .spt-ring-face) {
+.spt-player-phone:is(.spt-frame-pad, .spt-frame-field, .spt-frame-shipconsole) .window-content .spt-incoming-keys button:hover { filter: none; background: color-mix(in srgb, var(--skin-btn-fg) 32%, transparent); }
+.spt-player-phone:is(.spt-frame-pad, .spt-frame-field, .spt-frame-shipconsole) :is(.spt-live-face, .spt-ring-face) {
   border-radius: var(--skin-radius, 2px); border: 2px solid var(--skin-btn-border); color: var(--skin-btn-fg); box-shadow: none;
 }
-.spt-player-phone:is(.spt-frame-tablet, .spt-frame-field, .spt-frame-shipconsole) .spt-live-screen .spt-live-state:not(.ended) { color: var(--skin-btn-fg); }
-.spt-player-phone:is(.spt-frame-tablet, .spt-frame-field, .spt-frame-shipconsole) .spt-incoming .spt-ring-face { animation: spt-ring-halo-skin 1.3s ease-out infinite; }
+.spt-player-phone:is(.spt-frame-pad, .spt-frame-field, .spt-frame-shipconsole) .spt-live-screen .spt-live-state:not(.ended) { color: var(--skin-btn-fg); }
+.spt-player-phone:is(.spt-frame-pad, .spt-frame-field, .spt-frame-shipconsole) .spt-incoming .spt-ring-face { animation: spt-ring-halo-skin 1.3s ease-out infinite; }
 @keyframes spt-ring-halo-skin { 0% { outline: 2px solid currentColor; outline-offset: 0; } 100% { outline: 2px solid transparent; outline-offset: 14px; } }
-@media (prefers-reduced-motion: reduce) { .spt-player-phone:is(.spt-frame-tablet, .spt-frame-field, .spt-frame-shipconsole) .spt-incoming .spt-ring-face { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .spt-player-phone:is(.spt-frame-pad, .spt-frame-field, .spt-frame-shipconsole) .spt-incoming .spt-ring-face { animation: none; } }
 
 /* Images on the holo (comm pebble) and the Neural HUD: tinted to the display, see-through, with scanlines.
    The share icons stay above them (see .spt-share in player.css). */
-.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural, .spt-skin-jack) :is(.spt-att-img, .spt-fileview img) {
+.spt-player-phone:is(.spt-skin-pebble, .spt-skin-neural, .spt-skin-jack) :is(.spt-att-img, .spt-fileview img) {
   opacity: 0.78; border-radius: 2px;
   -webkit-mask-image: repeating-linear-gradient(0deg, #000 0 2px, rgba(0,0,0,0.55) 2px 3px);
   mask-image: repeating-linear-gradient(0deg, #000 0 2px, rgba(0,0,0,0.55) 2px 3px);
   transition: opacity 0.2s, filter 0.2s;
 }
-.spt-player-phone.spt-skin-wrist :is(.spt-att-img, .spt-fileview img) { filter: grayscale(1) sepia(1) hue-rotate(160deg) saturate(2.6) brightness(1.15) contrast(1.05) drop-shadow(0 0 4px rgba(127,227,255,0.55)); }
+.spt-player-phone.spt-skin-pebble :is(.spt-att-img, .spt-fileview img) { filter: grayscale(1) sepia(1) hue-rotate(160deg) saturate(2.6) brightness(1.15) contrast(1.05) drop-shadow(0 0 4px rgba(127,227,255,0.55)); }
 .spt-player-phone.spt-skin-neural :is(.spt-att-img, .spt-fileview img) { filter: grayscale(1) sepia(1) hue-rotate(135deg) saturate(3) brightness(1.2) drop-shadow(0 0 4px rgba(25,240,255,0.5)); }
-.spt-player-phone:is(.spt-skin-wrist, .spt-skin-neural, .spt-skin-jack) :is(.spt-att-img, .spt-fileview img):hover { opacity: 0.95; }
+.spt-player-phone:is(.spt-skin-pebble, .spt-skin-neural, .spt-skin-jack) :is(.spt-att-img, .spt-fileview img):hover { opacity: 0.95; }
 
 /* On-screen notices (e.g. access denied) in the HUD overlays: square, see-through, in the display's colours. */
 .spt-player-phone:is(.spt-skin-neural, .spt-skin-jack) .spt-device-notice {

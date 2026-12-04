@@ -30,13 +30,13 @@ export const MODELS = {
   computer: { get label() { return t("Model.computer"); }, icon: "fa-laptop", sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg", satellite: true },
   desktop: { get label() { return t("Model.desktop"); }, icon: "fa-desktop", fixed: true, sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg" },
   // Sci-fi wrist comm: calls and short texts, holographic calls.
-  wrist: { get label() { return t("Model.wrist"); }, icon: "fa-circle-dot", sms: true, callerId: true, attachments: false, attOption: true, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
+  pebble: { get label() { return t("Model.pebble"); }, icon: "fa-circle-dot", sms: true, callerId: true, attachments: false, attOption: true, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
   // Neural HUD (Cyberpunk): an implant, no body. Its overlay opens from the floating button. Own look: "neural".
   neural: { get label() { return t("Model.neural"); }, icon: "fa-eye", sms: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "sms-mobile.ogg", satellite: true },
   // Sci-fi ship (or station) console: an installed computer whose messages read as a chat. Own look: "tech".
   shipconsole: { get label() { return t("Model.shipconsole"); }, icon: "fa-terminal", fixed: true, skin: "tech", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "mail.ogg" },
-  // Sci-fi data tablet: a computer (address, files) whose messages read as a chat.
-  tablet: { get label() { return t("Model.tablet"); }, icon: "fa-tablet-screen-button", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", satellite: true },
+  // Sci-fi data pad: a computer (address, files) whose messages read as a chat.
+  pad: { get label() { return t("Model.pad"); }, icon: "fa-tablet-screen-button", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", satellite: true },
   // No screen, no number: an on/off switch that cuts the network on the carrier's scene.
   jammer: { get label() { return t("Model.jammer"); }, icon: "fa-tower-broadcast", jammer: true, sms: false, noCalls: true, callerId: false, attachments: false }
 };
@@ -165,11 +165,11 @@ export function playerUnread(phone) {
 /** Ring mode (on, silent, off). Computers have none: always on. */
 export function modeOf(phone) {
   // Laptops and terminals are always on; a tablet rings, goes discreet or is switched off like a phone.
-  if (isComputer(phone) && phone?.model !== "tablet") return "on";
+  if (isComputer(phone) && phone?.model !== "pad") return "on";
   // Neural HUD: an implant, never off, always silent (only its wearer notices a call).
   if (phone?.model === "neural") return "silent";
   // Comm pebble: never switched off (rings or vibrates).
-  if (phone?.model === "wrist" && phone?.mode === "off") return "on";
+  if (phone?.model === "pebble" && phone?.mode === "off") return "on";
   // A brick has no silent mode: it rings.
   if (modelOf(phone).noSilent && phone?.mode === "silent") return "on";
   return phone?.mode ?? "on";
@@ -198,9 +198,9 @@ export const THEMES = {
   // Clean sci-fi screen (ship console's own look).
   tech: { models: ["shipconsole"] },
   // Worn field slate: big amber screen, physical keys, bolted control module.
-  field: { models: ["tablet"] },
+  field: { models: ["pad"] },
   // Same slate, Glitch screen (split colours, blur, flicker).
-  fieldglitch: { models: ["tablet"] }
+  fieldglitch: { models: ["pad"] }
 };
 export const SKINS = [...Object.keys(MODELS), ...Object.keys(THEMES)];
 
@@ -225,7 +225,7 @@ export function callsOn(phone) {
 }
 
 /** Call window style of a device's look: Neural HUD for the Cyberpunk looks, Holo for the clean sci-fi ones. */
-const CALL_LOOKS = { neural: "spt-call-hud", neon: "spt-call-hud", glitch: "spt-call-hud", fieldglitch: "spt-call-hud", jack: "spt-call-hud", wrist: "spt-call-holo", tech: "spt-call-holo" };
+const CALL_LOOKS = { neural: "spt-call-hud", neon: "spt-call-hud", glitch: "spt-call-hud", fieldglitch: "spt-call-hud", jack: "spt-call-hud", pebble: "spt-call-holo", tech: "spt-call-holo" };
 
 /**
  * Class of the call windows (ringing, outgoing, live call, GM): the style of the first device given
@@ -242,9 +242,9 @@ export function callLookClass(...phones) {
 
 /** Name of a look for a model: the tablet's own look is "Pure", the wrist comm's "Holo". */
 export function themeLabel(theme, model) {
-  if (model === "tablet" && [BASE_THEME, DEFAULT_THEME].includes(theme)) return t("Theme.pure");
+  if (model === "pad" && [BASE_THEME, DEFAULT_THEME].includes(theme)) return t("Theme.pure");
   // The wrist comm's own look: its hologram.
-  if (model === "wrist" && [BASE_THEME, DEFAULT_THEME].includes(theme)) return t("Theme.holo");
+  if (model === "pebble" && [BASE_THEME, DEFAULT_THEME].includes(theme)) return t("Theme.holo");
   return t(`Theme.${theme}`);
 }
 
@@ -347,10 +347,22 @@ export async function migrateSatphones() {
   }
 }
 
+/** Development builds before 1.7: the comm pebble and the pad had other keys ("wrist", "tablet"). */
+export async function migrateModelKeys() {
+  const renamed = { wrist: "pebble", tablet: "pad" };
+  for (const { item, phone } of allPhones()) {
+    const model = renamed[phone.model];
+    if (!model) continue;
+    const patch = { [`flags.${MODULE_ID}.phone.model`]: model };
+    if (item.img?.startsWith(`modules/${MODULE_ID}/icons/`)) patch.img = modelImg(model);
+    await item.update(patch);
+  }
+}
+
 /** Comm pebbles that had the former "Neural HUD" look become Neural HUD devices. */
 export async function migrateNeural() {
   for (const { item, phone } of allPhones()) {
-    if (phone.model !== "wrist" || phone.theme !== "neural") continue;
+    if (phone.model !== "pebble" || phone.theme !== "neural") continue;
     const patch = { [`flags.${MODULE_ID}.phone.model`]: "neural", [`flags.${MODULE_ID}.phone.theme`]: DEFAULT_THEME };
     if (item.img?.startsWith(`modules/${MODULE_ID}/icons/`)) patch.img = modelImg("neural");
     await item.update(patch);
@@ -989,7 +1001,7 @@ export function isJack(phone) {
 
 /** Sci-fi comms (comm pebble, Neural HUD) reach people by an ID, not a phone number: text key suffix "Id". */
 export function idSuffix(phone) {
-  return ["wrist", "neural"].includes(phone?.model) ? "Id" : "";
+  return ["pebble", "neural"].includes(phone?.model) ? "Id" : "";
 }
 
 /** Icon of the "Call" buttons: a handset, a speaking head on the Neural HUD (no phone there). */
@@ -1161,7 +1173,7 @@ export async function unmarkPhone(item) {
 export function carriedPhone(user) {
   const actor = user?.character ?? null;
   if (!actor) return null;
-  const order = ["smartphone", "wrist", "neural", "mobile", "satphone", "brick"];
+  const order = ["smartphone", "pebble", "neural", "mobile", "satphone", "brick"];
   return allPhones()
     .filter((p) => p.actor === actor && order.includes(p.phone.model))
     .sort((a, b) => order.indexOf(a.phone.model) - order.indexOf(b.phone.model))[0] ?? null;

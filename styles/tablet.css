@@ -2,96 +2,96 @@
 
 /* ---------- Frame ----------
    The shell is drawn by a deco layer behind the screen (clip-path would also cut the window menu). */
-.application.spt-player-phone.spt-frame-tablet:not(.minimized) {
+.application.spt-player-phone.spt-frame-pad:not(.minimized) {
   padding: 22px 24px; border-radius: 0; background: transparent; box-shadow: none;
   filter: drop-shadow(0 24px 30px rgba(0,0,0,0.55));
 }
-.spt-frame-tablet .spt-tablet-shell,
-.spt-frame-tablet .spt-tablet-shell::before {
+.spt-frame-pad .spt-tablet-shell,
+.spt-frame-pad .spt-tablet-shell::before {
   --cut: 26px;
   clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
 }
-.spt-frame-tablet .spt-tablet-shell {
+.spt-frame-pad .spt-tablet-shell {
   z-index: -1; inset: 0;
   /* Outer rim: a light edge around the body. */
   background: linear-gradient(160deg, #5a606a, #2a2e35 40%, #1c1f24);
 }
-.spt-frame-tablet .spt-tablet-shell::before {
+.spt-frame-pad .spt-tablet-shell::before {
   content: ""; position: absolute; inset: 3px; --cut: 24px;
   background: linear-gradient(165deg, #343941 0%, #23272d 45%, #191c20 100%);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
 }
 /* Status light, top right: amber, blinking while something is unread. */
-.spt-frame-tablet .spt-tablet-light { top: 8px; right: 58px; width: 34px; height: 5px; border-radius: 3px; background: #6b4a1c; box-shadow: inset 0 1px 1px rgba(0,0,0,0.5); }
-.spt-frame-tablet:not(.spt-gm-view) .spt-tablet-light { background: #f0a43a; box-shadow: 0 0 8px rgba(240,164,58,0.7); }
-.spt-frame-tablet.spt-unread .spt-tablet-light { animation: spt-tablet-blink 1.4s steps(2, jump-none) infinite; }
+.spt-frame-pad .spt-tablet-light { top: 8px; right: 58px; width: 34px; height: 5px; border-radius: 3px; background: #6b4a1c; box-shadow: inset 0 1px 1px rgba(0,0,0,0.5); }
+.spt-frame-pad:not(.spt-gm-view) .spt-tablet-light { background: #f0a43a; box-shadow: 0 0 8px rgba(240,164,58,0.7); }
+.spt-frame-pad.spt-unread .spt-tablet-light { animation: spt-tablet-blink 1.4s steps(2, jump-none) infinite; }
 @keyframes spt-tablet-blink { 50% { opacity: 0.3; } }
-@media (prefers-reduced-motion: reduce) { .spt-frame-tablet.spt-unread .spt-tablet-light { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .spt-frame-pad.spt-unread .spt-tablet-light { animation: none; } }
 /* Grip lines on the left edge. */
-.spt-frame-tablet .spt-tablet-grip { left: 9px; top: 50%; transform: translateY(-50%); width: 4px; height: 70px; background: repeating-linear-gradient(0deg, #15171b 0 3px, #3a3f47 3px 6px); border-radius: 2px; }
+.spt-frame-pad .spt-tablet-grip { left: 9px; top: 50%; transform: translateY(-50%); width: 4px; height: 70px; background: repeating-linear-gradient(0deg, #15171b 0 3px, #3a3f47 3px 6px); border-radius: 2px; }
 /* Foundry's bar (drag, ⋮, ✕) on the top edge. */
-.spt-player-phone.spt-frame-tablet:not(.minimized) > .window-header { top: 0; height: 20px; padding: 0 100px 0 40px; }
-.spt-player-phone.spt-frame-tablet:not(.minimized) > .window-header .header-control { width: 16px; height: 16px; font-size: 10px; }
-.spt-player-phone.spt-frame-tablet:not(.minimized) > .window-content {
+.spt-player-phone.spt-frame-pad:not(.minimized) > .window-header { top: 0; height: 20px; padding: 0 100px 0 40px; }
+.spt-player-phone.spt-frame-pad:not(.minimized) > .window-header .header-control { width: 16px; height: 16px; font-size: 10px; }
+.spt-player-phone.spt-frame-pad:not(.minimized) > .window-content {
   border-radius: 6px; box-shadow: 0 0 0 5px #0f1114, 0 0 0 6px #4a4f58;
 }
 /* Glass: a faint glow from the top and darker corners. */
-.spt-player-phone.spt-frame-tablet:not(.minimized) > .window-content::after {
+.spt-player-phone.spt-frame-pad:not(.minimized) > .window-content::after {
   content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none; border-radius: inherit;
   background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255,190,110,0.05), transparent 70%);
   box-shadow: inset 0 0 30px rgba(0,0,0,0.6);
 }
 
 /* ---------- Look: amber data screen (tablet and field slate) ---------- */
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) {
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) {
   --skin-bg: #0b0a08; --skin-fg: #f2b866; --skin-font: "IBM Plex Mono", Menlo, Consolas, "Courier New", monospace;
   --skin-line: rgba(242,184,102,0.35); --skin-line-soft: rgba(242,184,102,0.16);
   --skin-hover: rgba(242,184,102,0.07); --skin-input-bg: #120f0a; --skin-input-border: rgba(242,184,102,0.45);
   --skin-btn-bg: transparent; --skin-btn-fg: #f2b866; --skin-btn-border: rgba(242,184,102,0.55); --skin-radius: 0; --skin-link: #f2b866;
   --tablet-hi: #fff0d6; --tablet-cyan: #6fd3f0; --tablet-red: #ff6a55;
 }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .window-content { font-size: 0.92em; letter-spacing: 0.02em; }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .window-content, .spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .window-content * { scrollbar-width: thin; scrollbar-color: rgba(242,184,102,0.4) transparent; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .window-content { font-size: 0.92em; letter-spacing: 0.02em; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .window-content, .spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .window-content * { scrollbar-width: thin; scrollbar-color: rgba(242,184,102,0.4) transparent; }
 /* Header: small capitals, spaced, a thin amber rule. */
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top { background: transparent; border-bottom: 1px solid var(--skin-line); text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.9em; }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top :is(a, .spt-mode, i) { color: var(--skin-fg); }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top { background: transparent; border-bottom: 1px solid var(--skin-line); text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.9em; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top :is(a, .spt-mode, i) { color: var(--skin-fg); }
 /* Ring toggle: a plain status icon, no button frame (Foundry's red focus border included). */
-.application.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-modes .spt-mode,
-.application.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-modes .spt-mode:is(:hover, :focus, :focus-visible, :active, .active) { background: transparent; border: 0; outline: none; box-shadow: none; color: var(--skin-fg); }
+.application.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-modes .spt-mode,
+.application.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-modes .spt-mode:is(:hover, :focus, :focus-visible, :active, .active) { background: transparent; border: 0; outline: none; box-shadow: none; color: var(--skin-fg); }
 /* No network: the Wi-Fi icon becomes a "no entry" sign (screen colour), and a banner tops the screen. */
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top :is(i.spt-signal.off, .spt-signal.off, .spt-signal.off > i) { color: var(--skin-fg); opacity: 1; }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) :is(i.spt-signal.off, .spt-signal.off > i)::before { content: "\f05e"; }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top select { background: transparent; color: var(--skin-fg); border-color: var(--skin-line); text-transform: uppercase; letter-spacing: 0.1em; }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top select option { background: #0b0a08; }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv-num { color: var(--skin-fg); opacity: 0.6; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top :is(i.spt-signal.off, .spt-signal.off, .spt-signal.off > i) { color: var(--skin-fg); opacity: 1; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) :is(i.spt-signal.off, .spt-signal.off > i)::before { content: "\f05e"; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top select { background: transparent; color: var(--skin-fg); border-color: var(--skin-line); text-transform: uppercase; letter-spacing: 0.1em; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-phone-top select option { background: #0b0a08; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv-num { color: var(--skin-fg); opacity: 0.6; }
 /* Conversations: a diamond before each one (amber when unread), names in light ink. */
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv { padding-left: 2rem; }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv::before {
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv { padding-left: 2rem; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv::before {
   content: ""; position: absolute; left: 0.8rem; top: 0.85rem; width: 7px; height: 7px; transform: rotate(45deg);
   background: var(--tablet-cyan); box-shadow: 0 0 6px rgba(111,211,240,0.6);
 }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv.unread::before { background: #f0a43a; box-shadow: 0 0 6px rgba(240,164,58,0.8); }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv-head strong { color: var(--tablet-hi); font-weight: 600; }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv-preview { color: var(--skin-fg); }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-badge { background: transparent; color: #f0a43a; border: 1px solid #f0a43a; border-radius: 0; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv.unread::before { background: #f0a43a; box-shadow: 0 0 6px rgba(240,164,58,0.8); }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv-head strong { color: var(--tablet-hi); font-weight: 600; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv-preview { color: var(--skin-fg); }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-badge { background: transparent; color: #f0a43a; border: 1px solid #f0a43a; border-radius: 0; }
 /* Chat: square bubbles, received ones outlined, sent ones amber tinted. */
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-bubble,
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-bubble.in { border-radius: 0 6px 6px 6px; background: transparent; color: var(--tablet-hi); border: 1px solid var(--skin-line); }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-bubble.out { border-radius: 6px 0 6px 6px; background: rgba(242,184,102,0.14); color: var(--tablet-hi); border-color: rgba(242,184,102,0.5); }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-bubble .spt-del { background: #0b0a08; color: var(--skin-fg); border: 1px solid var(--skin-line); }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-call-line { color: var(--skin-fg); opacity: 0.7; }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-att-card { border-color: var(--skin-line); }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-bubble,
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-bubble.in { border-radius: 0 6px 6px 6px; background: transparent; color: var(--tablet-hi); border: 1px solid var(--skin-line); }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-bubble.out { border-radius: 6px 0 6px 6px; background: rgba(242,184,102,0.14); color: var(--tablet-hi); border-color: rgba(242,184,102,0.5); }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-bubble .spt-del { background: #0b0a08; color: var(--skin-fg); border: 1px solid var(--skin-line); }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-call-line { color: var(--skin-fg); opacity: 0.7; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-att-card { border-color: var(--skin-line); }
 /* Tabs (Messages, Files) at the bottom, as boxed keys like the device's own buttons. */
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-dtabs { order: 10; gap: 10px; padding: 8px 12px 10px; border-bottom: none; border-top: 1px solid var(--skin-line-soft); }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-dtabs a { padding: 5px 0; border: 1px solid var(--skin-line); opacity: 0.8; text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.82em; }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-dtabs a.active { opacity: 1; font-weight: normal; border-color: #f0a43a; background: rgba(240,164,58,0.16); color: #ffcf8a; }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-dtabs a:hover { text-shadow: none; background: var(--skin-hover); }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .window-content button { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.85em; }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .window-content button:hover { background: rgba(242,184,102,0.12); box-shadow: none; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-dtabs { order: 10; gap: 10px; padding: 8px 12px 10px; border-bottom: none; border-top: 1px solid var(--skin-line-soft); }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-dtabs a { padding: 5px 0; border: 1px solid var(--skin-line); opacity: 0.8; text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.82em; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-dtabs a.active { opacity: 1; font-weight: normal; border-color: #f0a43a; background: rgba(240,164,58,0.16); color: #ffcf8a; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-dtabs a:hover { text-shadow: none; background: var(--skin-hover); }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .window-content button { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.85em; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .window-content button:hover { background: rgba(242,184,102,0.12); box-shadow: none; }
 /* Files: amber icons, light names. */
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-file-icon { color: var(--tablet-cyan); opacity: 1; }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-file-name strong { color: var(--tablet-hi); font-weight: normal; }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv-num { margin-left: 0.6em; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-file-icon { color: var(--tablet-cyan); opacity: 1; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-file-name strong { color: var(--tablet-hi); font-weight: normal; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-conv-num { margin-left: 0.6em; }
 
 /* ---------- Field slate (tablet, "field" look) ----------
    Worn gunmetal housing, big screen sunk in a stepped frame, packed keys on the left,
@@ -190,7 +190,7 @@
 .spt-frame-field.spt-antenna-up.spt-net-ok .spt-field-lamps i.net { background: #7cff6b; box-shadow: 0 0 8px #7cff6b; }
 .spt-frame-field.spt-antenna-up.spt-net-down .spt-field-lamps i.net { background: #ff3b2f; box-shadow: 0 0 8px #ff3b2f; animation: spt-tablet-blink 1.4s steps(2, jump-none) infinite; }
 @media (prefers-reduced-motion: reduce) { .spt-frame-field .spt-field-lamps i.net { animation: none; } }
-.spt-player-phone:is(.spt-skin-tablet, .spt-skin-field, .spt-skin-fieldglitch) .spt-banner.spt-nolink { background: transparent; color: var(--skin-fg); border-bottom: 1px solid var(--skin-line); text-transform: uppercase; font-weight: 600; padding: 4px 0; }
+.spt-player-phone:is(.spt-skin-pad, .spt-skin-field, .spt-skin-fieldglitch) .spt-banner.spt-nolink { background: transparent; color: var(--skin-fg); border-bottom: 1px solid var(--skin-line); text-transform: uppercase; font-weight: 600; padding: 4px 0; }
 @media (prefers-reduced-motion: reduce) { .spt-frame-field.spt-unread .spt-field-lamps i.unread { animation: none; } }
 /* Data key in its slot. */
 .spt-field-slot { left: 18px; bottom: 50px; width: 114px; height: 11px; border-radius: 3px; background: #0a0a09; box-shadow: inset 0 2px 3px rgba(0,0,0,0.9), 0 1px 0 rgba(255,255,255,0.15); }

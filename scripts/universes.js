@@ -58,13 +58,13 @@ export const UNIVERSES = {
   cyberpunk: {
     // Laptops are replaced by the tablet and the field slate, terminals and landlines by the console,
     // smartphones by the Neural HUD, pagers are gone (existing devices keep working).
-    models: ["neural", "tablet", "shipconsole", "jammer"],
+    models: ["neural", "pad", "shipconsole", "jammer"],
     themes: {
-      tablet: ["standard", "field", "fieldglitch"],
+      pad: ["standard", "field", "fieldglitch"],
       shipconsole: ["neon", "glitch", "tech", "console", "jack"],
       jammer: ["neon", "standard"]
     },
-    satellite: { neural: "option", tablet: "option" },
+    satellite: { neural: "option", pad: "option" },
     defaultModel: "neural",
     numberPrefix: "NC-",
     mailPrefix: "NX-",
@@ -72,15 +72,15 @@ export const UNIVERSES = {
   },
   // Space opera: comm pebbles, data tablets, ship consoles.
   spaceopera: {
-    models: ["wrist", "tablet", "shipconsole", "jammer"],
+    models: ["pebble", "pad", "shipconsole", "jammer"],
     themes: {
-      wrist: ["standard"],
-      tablet: ["standard", "field", "fieldglitch"],
+      pebble: ["standard"],
+      pad: ["standard", "field", "fieldglitch"],
       shipconsole: ["tech", "glitch", "console"],
       jammer: ["standard"]
     },
-    satellite: { wrist: "option", tablet: "option" },
-    defaultModel: "wrist",
+    satellite: { pebble: "option", pad: "option" },
+    defaultModel: "pebble",
     numberPrefix: "NC-",
     mailPrefix: "ID-",
     ring: "ring-cyber.ogg"

@@ -101,10 +101,10 @@ test("message style comes from the model: emails on laptops and terminals, a cha
   assert.equal(msgStyle({ model: "desktop" }), "mail");
   assert.equal(msgStyle({ model: "smartphone" }), "chat");
   // The tablet is a computer (address, files) that chats.
-  assert.equal(isComputer({ model: "tablet" }), true);
-  assert.equal(isMailStyle({ model: "tablet" }), false);
+  assert.equal(isComputer({ model: "pad" }), true);
+  assert.equal(isMailStyle({ model: "pad" }), false);
   // Unlike laptops, a tablet has modes (ring, discreet, off).
-  assert.equal(modeOf({ model: "tablet", mode: "silent" }), "silent");
+  assert.equal(modeOf({ model: "pad", mode: "silent" }), "silent");
   assert.equal(modeOf({ model: "computer", mode: "silent" }), "on");
 });
 
@@ -112,9 +112,9 @@ test("calls: a model capability, an option on tablets and ship consoles (on by d
   assert.equal(callsOn({ model: "smartphone" }), true);
   assert.equal(callsOn({ model: "computer" }), false);
   assert.equal(callsOn({ model: "pager" }), false);
-  assert.equal(callsOn({ model: "tablet" }), true);
-  assert.equal(callsOn({ model: "tablet", theme: "field" }), true);
-  assert.equal(callsOn({ model: "tablet", calls: false }), false);
+  assert.equal(callsOn({ model: "pad" }), true);
+  assert.equal(callsOn({ model: "pad", theme: "field" }), true);
+  assert.equal(callsOn({ model: "pad", calls: false }), false);
   assert.equal(callsOn({ model: "shipconsole" }), true);
   assert.equal(callsOn({ model: "shipconsole", calls: false }), false);
   // The option means nothing on other models.

@@ -485,7 +485,7 @@ export class PlayerPhone extends ApplicationV2 {
     const el = this.element;
     const wantLeft = position?.left;
     const pos = super._updatePosition(position);
-    if (!el?.classList.contains("spt-frame-wrist") || !el.classList.contains("spt-holo-off")) return pos;
+    if (!el?.classList.contains("spt-frame-pebble") || !el.classList.contains("spt-holo-off")) return pos;
     if (!Number.isFinite(wantLeft) || !Number.isFinite(pos?.width)) return pos;
     const margin = Math.max(0, (pos.width - 80) / 2);
     pos.left = Math.min(Math.max(wantLeft, -margin), window.innerWidth - pos.width + margin);
@@ -511,7 +511,7 @@ export class PlayerPhone extends ApplicationV2 {
 
   _wornWrist() {
     const cur = this._current();
-    return !!cur && frameKind(cur.phone) === "wrist" && !isFixed(cur.phone);
+    return !!cur && frameKind(cur.phone) === "pebble" && !isFixed(cur.phone);
   }
 
   /** Minimized or restored: the floating button shows or leaves out a worn wrist comm. */
@@ -709,7 +709,7 @@ export class PlayerPhone extends ApplicationV2 {
    */
   _applyWrist(cur) {
     const el = this.element;
-    const wrist = frameKind(cur?.phone) === "wrist";
+    const wrist = frameKind(cur?.phone) === "pebble";
     const inCall = el.classList.contains("spt-in-call");
     // A call always brings the display up; the GM always sees it.
     if (inCall || this.gm) this._holoOff = false;
@@ -717,7 +717,7 @@ export class PlayerPhone extends ApplicationV2 {
     const hidden = wrist && !this.gm && (off || !!this._holoOff);
     el.classList.toggle("spt-holo-off", hidden);
     if (!wrist) return;
-    const height = hidden ? WRIST_CLOSED_HEIGHT : FRAMES.wrist.height;
+    const height = hidden ? WRIST_CLOSED_HEIGHT : FRAMES.pebble.height;
     const pos = this.position;
     if (pos && Number.isFinite(pos.height) && pos.height !== height) {
       this.setPosition({ height, top: Number.isFinite(pos.top) ? pos.top + pos.height - height : undefined });
@@ -752,7 +752,7 @@ export class PlayerPhone extends ApplicationV2 {
   /** Devices whose own menu holds "Give…" (comm pebble, Neural HUD, slates with physical keys): not in the ⋯ menu. */
   _giveInMenu() {
     const p = this._current();
-    return !!p && (["wrist", "neural"].includes(p.phone.model) || frameKind(p.phone) === "field");
+    return !!p && (["pebble", "neural"].includes(p.phone.model) || frameKind(p.phone) === "field");
   }
 
   _canGive() {
@@ -786,8 +786,8 @@ export class PlayerPhone extends ApplicationV2 {
     // Brick: the antenna is pulled out while the device is on.
     this.element.classList.toggle("spt-antenna-up", !!cur && !this.gm && modeOf(cur.phone) !== "off");
     // Tablet: network lamp (field slate) and a "no link" banner on the screen.
-    const netDown = !!cur && !this.gm && cur.phone.model === "tablet" && !hasSignal(cur.phone);
-    this.element.classList.toggle("spt-net-ok", !!cur && cur.phone.model === "tablet" && !netDown);
+    const netDown = !!cur && !this.gm && cur.phone.model === "pad" && !hasSignal(cur.phone);
+    this.element.classList.toggle("spt-net-ok", !!cur && cur.phone.model === "pad" && !netDown);
     this.element.classList.toggle("spt-net-down", netDown);
     const screen = this.element.querySelector(".window-content");
     if (netDown && modeOf(cur.phone) !== "off" && screen && !screen.querySelector(".spt-lockscreen")) {
@@ -960,7 +960,7 @@ onRerender(() => {
 /** Player: a carried wrist comm is worn. Its window opens at login, display put away, where it was left. */
 export function wearWrist() {
   if (game.user.isGM || PlayerPhone.instance?.rendered) return;
-  const p = myPhones().find((x) => !isFixed(x.phone) && frameKind(x.phone) === "wrist");
+  const p = myPhones().find((x) => !isFixed(x.phone) && frameKind(x.phone) === "pebble");
   if (!p) return;
   const app = PlayerPhone.instance ?? new PlayerPhone();
   app._state.phoneUuid = p.item.uuid;

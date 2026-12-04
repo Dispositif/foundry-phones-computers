@@ -1,8 +1,14 @@
 # Changelog
 
 ## next
-- Soren catalog
+- **Space opera** universe: comm pebble, data tablet, ship console.
+- **Cyberpunk** devices: Neural HUD, slates with physical keys, ship console with Neon, Glitch and Neural jack looks.
+- In-game vocabulary follows the universe (no "phone" in sci-fi).
+- Forward an image or a file to your own devices.
+- Images and documents on the Neural HUD, as an option on the comm pebble.
+- Links to the Soren catalog and feedback survey.
 - An NPC who calls shows their portrait, even from an unknown number.
+- QoL: switched-off devices marked in the GM Send tab, GM call window look.
 
 ## 1.6.0 - Frictionless and Robustness
 - **Give a device**: players give their own device to another PC, the GM any carried device.

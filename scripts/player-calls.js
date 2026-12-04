@@ -28,7 +28,7 @@ export async function receiveRing({ callId, caller, callerNumber, callerImg, tim
 
   const ringing = getPhoneData(fromUuidSync(itemUuid));
   const icon = ringing ? modelOf(ringing).icon : "fa-mobile-screen";
-  const onScreen = ["smartphone", "mobile", "brick", "satphone", "wrist", "neural", "tablet", "shipconsole"].includes(ringing?.model) || (ringing?.model === "landline" && skinOf(ringing) === "modern");
+  const onScreen = ["smartphone", "mobile", "brick", "satphone", "pebble", "neural", "pad", "shipconsole"].includes(ringing?.model) || (ringing?.model === "landline" && skinOf(ringing) === "modern");
   if (!game.user.isGM && onScreen) {
     // Smartphone, mobile and modern landline show the call on the device itself: open it (or bring it forward).
     call.screen = { caller: caller ? maskedLabel(caller) : callerNumber || null, known: !!caller, silent, img: callerImg ?? null, secure };
@@ -151,9 +151,9 @@ export function playerCall(item, to) {
   call.hangup = hangup;
   // Through the satellite: the device searches for it until the GM decides (no ringback tone yet).
   call.searching = viaSatellite(phone);
-  if (["smartphone", "mobile", "brick", "satphone", "wrist", "neural", "tablet", "shipconsole"].includes(phone.model)) {
+  if (["smartphone", "mobile", "brick", "satphone", "pebble", "neural", "pad", "shipconsole"].includes(phone.model)) {
     // Smartphone, mobile, brick and satellite phone: the call shows on the device itself, not in a window.
-    call.screen = { name, img: knownFace(phone, to), face: ["smartphone", "wrist", "neural", "tablet", "shipconsole"].includes(phone.model), searching: call.searching };
+    call.screen = { name, img: knownFace(phone, to), face: ["smartphone", "pebble", "neural", "pad", "shipconsole"].includes(phone.model), searching: call.searching };
     const app = PlayerPhone.instance ?? new PlayerPhone();
     app._state.phoneUuid = item.uuid;
     app.render({ force: true }).then(() => app.bringToFront?.());

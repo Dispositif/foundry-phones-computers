@@ -122,7 +122,7 @@ const BRANDS = {
       "Obsidian Labs": ["Monolith %#", "Shade %"],
       Voltaic: ["Arc %#"]
     },
-    wrist: {
+    pebble: {
       Kaido: ["Kote %#", "KW-%"],
       Hexatron: ["Cuff %#$"],
       Voltaic: ["Pulseband %"]
@@ -132,7 +132,7 @@ const BRANDS = {
       Okabe: ["Bastion %#0", "OL-Core %"],
       "Obsidian Labs": ["Basalt %#"]
     },
-    tablet: {
+    pad: {
       Kaido: ["{Kage|Tsuki} Slate %", "KS-%#"],
       Hexatron: ["Datapane %#", "HX-Slate %"],
       Okabe: ["OL-Tab %#0"],
@@ -170,13 +170,13 @@ const BRANDS = {
   },
   // Space opera: invented makers only.
   spaceopera: {
-    tablet: {
+    pad: {
       "Helion Dynamics": ["Slate H-%#", "Navi %#0"],
       Vantar: ["Datapane %#@", "V-%#"],
       "Orrery Works": ["Astrolabe %", "OW-%##"],
       "Kesh Fabricators": ["Fieldpad %#", "KF-%0"]
     },
-    wrist: {
+    pebble: {
       "Helion Dynamics": ["Wristlink %#", "H-Com %"],
       Vantar: ["Band V%#"],
       "Kesh Fabricators": ["Comlet %#0"]
@@ -203,8 +203,8 @@ export const SAT_OPERATORS = { modern: "Iridium" };
 const HOSTS = {
   retro: { computer: ["PORT-%#", "LAPTOP-0%", "PC-%##"], desktop: ["SYS-0%#", "NODE%#", "HQ-0%", "UNIX-%#", "PC-%##"] },
   modern: { computer: ["LAPTOP-&&&&&&&"], desktop: ["DESKTOP-&&&&&&&", "WS-%####"] },
-  spaceopera: { tablet: ["NAV-%#", "SLATE-%@", "DECK%-@"], shipconsole: ["BRIDGE-%#", "HOLD-%@", "ENG-%#"], computer: ["NAV-%#"], desktop: ["BRIDGE-%#", "HOLD-%@"] },
-  cyberpunk: { tablet: ["SLATE-%#@", "PANE-$$$"], shipconsole: ["NODE-$$", "RIG-$$$$", "CORE-%#$"], computer: ["DECK-%#@", "GHOST-%#", "SHARD-$$$"], desktop: ["NODE-$$", "RIG-$$$$", "CORE-%#$"] }
+  spaceopera: { pad: ["NAV-%#", "SLATE-%@", "DECK%-@"], shipconsole: ["BRIDGE-%#", "HOLD-%@", "ENG-%#"], computer: ["NAV-%#"], desktop: ["BRIDGE-%#", "HOLD-%@"] },
+  cyberpunk: { pad: ["SLATE-%#@", "PANE-$$$"], shipconsole: ["NODE-$$", "RIG-$$$$", "CORE-%#$"], computer: ["DECK-%#@", "GHOST-%#", "SHARD-$$$"], desktop: ["NODE-$$", "RIG-$$$$", "CORE-%#$"] }
 };
 
 /** Mail domains (invented). */

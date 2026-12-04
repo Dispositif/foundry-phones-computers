@@ -39,8 +39,8 @@
       "jammer": "Jammer",
       "brick": "Brick phone",
       "satphone": "Satellite phone",
-      "tablet": "Tablet",
-      "wrist": "Comm pebble",
+      "pad": "Tablet",
+      "pebble": "Comm pebble",
       "neural": "Neural HUD",
       "shipconsole": "Console"
     },
@@ -471,8 +471,8 @@
     "Universe": {
       "spaceopera": {
         "Model": {
-          "tablet": "Data slate",
-          "wrist": "Comm pebble",
+          "pad": "Pad",
+          "pebble": "Comm pebble",
           "shipconsole": "Ship console"
         },
         "Satellite": {
@@ -540,7 +540,7 @@
         "NewDev": {
           "Caps": {
             "smartphone": "Calls, messages, photos",
-            "wrist": "Calls, messages, holo calls",
+            "pebble": "Calls, messages, holo calls",
             "neural": "Calls, messages, HUD calls"
           }
         },
@@ -603,7 +603,7 @@
         },
         "Model": {
           "computer": "Deck",
-          "tablet": "Slate",
+          "pad": "Pad",
           "smartphone": "Comm",
           "pager": "Beeper",
           "landline": "Vidphone"
@@ -612,7 +612,7 @@
           "landline": "Vidphone",
           "Caps": {
             "smartphone": "Calls, messages, photos",
-            "wrist": "Calls, messages, holo calls",
+            "pebble": "Calls, messages, holo calls",
             "neural": "Calls, messages, HUD calls"
           }
         },
@@ -718,25 +718,25 @@
       "default": "Model default",
       "standard": "Standard",
       "neon": "Neon",
-      "fieldglitch": "Glitch slate",
-      "field": "Field slate",
+      "fieldglitch": "Glitch",
+      "field": "Field",
       "pure": "Pure",
       "holo": "Holo",
       "neural": "Neural HUD",
       "tech": "Tech",
-      "glitch": "Glitch (interference)",
-      "console": "Text console",
+      "glitch": "Glitch",
+      "console": "Phosphor",
       "military": "Military",
       "Restricted": "Restricted use",
       "GmView": "GM view · preparation",
-      "modern": "Modern, keypad (1980-2020)",
+      "modern": "Keypad",
       "federal": "Federal (FBI)",
       "GovSystem": "Government system · authorized use only",
       "IdRequired": "Identification required",
       "AgentId": "Agent ID",
       "Ref": "Ref.",
       "Confidential": "Confidential",
-      "vintage": "Vintage, rotary dial (1920-1980)",
+      "vintage": "Rotary dial",
       "jack": "Neural jack"
     },
     "Sheet": {
@@ -851,8 +851,8 @@
         "jammer": "Cuts the network",
         "brick": "Calls",
         "satphone": "Calls and texts by satellite",
-        "tablet": "Calls, chat, documents",
-        "wrist": "Calls, texts, holo calls",
+        "pad": "Calls, chat, documents",
+        "pebble": "Calls, texts, holo calls",
         "neural": "Calls, messages, images and documents in sight",
         "shipconsole": "Calls, chat, documents"
       },

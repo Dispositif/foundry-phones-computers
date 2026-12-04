@@ -128,7 +128,7 @@ function wornWrist() {
   const app = foundry.applications.instances.get("spt-player-phone");
   if (!app?.rendered || app.minimized) return null;
   const p = app._current?.();
-  return p && frameKind(p.phone) === "wrist" ? p.item.uuid : null;
+  return p && frameKind(p.phone) === "pebble" ? p.item.uuid : null;
 }
 
 /** Device a floating button stands for. */

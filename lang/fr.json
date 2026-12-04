@@ -34,14 +34,14 @@
       "mobile": "Téléphone mobile",
       "pager": "Bipeur",
       "smartphone": "Smartphone",
-      "computer": "Ordinateur",
+      "computer": "Laptop",
       "desktop": "Terminal",
       "jammer": "Brouilleur",
       "brick": "Téléphone brique",
       "satphone": "Téléphone satellite",
-      "tablet": "Tablette",
-      "wrist": "Galet",
-      "neural": "HUD neuronal",
+      "pad": "Tablette",
+      "pebble": "Galet",
+      "neural": "Neuro HUD",
       "shipconsole": "Console"
     },
     "NoPlace": "Sans lieu (accès réseau)",
@@ -471,8 +471,8 @@
     "Universe": {
       "spaceopera": {
         "Model": {
-          "tablet": "Tablette de données",
-          "wrist": "Galet",
+          "pad": "Pad",
+          "pebble": "Galet",
           "shipconsole": "Console de vaisseau"
         },
         "Satellite": {
@@ -604,7 +604,7 @@
         },
         "Model": {
           "computer": "Deck",
-          "tablet": "Ardoise",
+          "pad": "Pad",
           "smartphone": "Comm",
           "pager": "Bip",
           "landline": "Visiophone"
@@ -720,25 +720,25 @@
       "default": "Celui du modèle",
       "standard": "Standard",
       "neon": "Néon",
-      "fieldglitch": "Ardoise glitch",
-      "field": "Ardoise de terrain",
+      "fieldglitch": "Glitch",
+      "field": "Field",
       "pure": "Pure",
       "holo": "Holo",
-      "neural": "HUD neuronal",
+      "neural": "Neuro HUD",
       "tech": "Tech",
-      "glitch": "Glitch (parasité)",
-      "console": "Console texte",
+      "glitch": "Glitch",
+      "console": "Phosphore",
       "military": "Militaire",
       "Restricted": "Usage restreint",
       "GmView": "Vue MJ · préparation",
-      "modern": "Moderne, à touches (1980-2020)",
+      "modern": "À touches",
       "federal": "Fédéral (FBI)",
       "GovSystem": "Système gouvernemental · usage autorisé uniquement",
       "IdRequired": "Identification requise",
       "AgentId": "Identifiant agent",
       "Ref": "Réf.",
       "Confidential": "Confidentiel",
-      "vintage": "Vintage, cadran rotatif (1920-1980)",
+      "vintage": "Cadran rotatif",
       "jack": "Prise neurale"
     },
     "Sheet": {
@@ -853,8 +853,8 @@
         "jammer": "Coupe le réseau",
         "brick": "Appels",
         "satphone": "Appels et SMS par satellite",
-        "tablet": "Appels, messages, documents",
-        "wrist": "Appels, messages, appels holo",
+        "pad": "Appels, messages, documents",
+        "pebble": "Appels, messages, appels holo",
         "neural": "Appels, messages, images et documents sous les yeux",
         "shipconsole": "Appels, messages, documents"
       },

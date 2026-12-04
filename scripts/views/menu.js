@@ -9,12 +9,12 @@ import { esc } from "../util.js";
 export const menuViews = {
   /** Phones only (no computer, no landline): the menu has something to offer. */
   _hasMenu(p) {
-    return !!p && (p.phone.model === "tablet" || (!isComputer(p.phone) && ["smartphone", "mobile", "satphone", "wrist", "neural"].includes(p.phone.model)));
+    return !!p && (p.phone.model === "pad" || (!isComputer(p.phone) && ["smartphone", "mobile", "satphone", "pebble", "neural"].includes(p.phone.model)));
   },
 
   _renderMenu(p) {
     // Tablet (field slate: the middle key): Messages and Files instead of the tabs; PWR and the knob do the rest.
-    const tablet = p.phone.model === "tablet";
+    const tablet = p.phone.model === "pad";
     const items = [
       { action: tablet ? "dtab" : "back", tab: tablet ? "inbox" : null, icon: msgOn(p.phone) ? "fa-comment" : "fa-phone", label: msgOn(p.phone) && callsOn(p.phone) ? t("Menu.MessagesCalls") : msgOn(p.phone) ? t("Menu.Messages") : t("Menu.Calls") },
       tablet ? { action: "dtab", tab: "files", icon: "fa-folder", label: t("Files.Tab") } : null,
@@ -23,7 +23,7 @@ export const menuViews = {
       { action: "info", icon: "fa-circle-info", label: t("Menu.Info") },
       // No window header on the comm pebble and the Neural HUD, slates use their keys: "Give…" lives here.
       this._giveInMenu() && this._canGive() ? { action: this.gm ? "gmGive" : "playerGive", icon: "fa-hand-holding-hand", label: t("Give.Menu") } : null,
-      this.gm || ["neural", "wrist", "tablet"].includes(p.phone.model) ? null : { action: "menuPowerOff", icon: "fa-power-off", label: t("PowerOff") },
+      this.gm || ["neural", "pebble", "pad"].includes(p.phone.model) ? null : { action: "menuPowerOff", icon: "fa-power-off", label: t("PowerOff") },
       this.gm ? null : { action: "playerGuide", icon: "fa-circle-question", label: t("Guide.Title") }
     ].filter(Boolean);
     const rows = items

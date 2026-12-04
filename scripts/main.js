@@ -11,7 +11,7 @@
 import { LEGACY_IDS, MODULE_ID, SHEET_ID, SOCKET } from "./constants.js";
 import { DIRECTORY_SAMPLE } from "./directory-sample.js";
 import { ensureDeviceItems, openSystemSheet, registerPhoneSheet } from "./item-sheet.js";
-import { MODELS, allPhones, createPhone, freeNpcNumber, freezeLooks, migrateNeural, migrateSatphones, getPhoneData, isComputer, isFixed, isJammer, isPager, markPhone, npcDirectory, randomAddress, saveNpc, sharedUsers } from "./devices.js";
+import { MODELS, allPhones, createPhone, freeNpcNumber, freezeLooks, migrateModelKeys, migrateNeural, migrateSatphones, getPhoneData, isComputer, isFixed, isJammer, isPager, markPhone, npcDirectory, randomAddress, saveNpc, sharedUsers } from "./devices.js";
 import { openPager } from "./pager.js";
 import { myJammers, openJammer, registerJammerHooks } from "./jammer.js";
 import { editPhoneDialog, giveDialog, newPhoneDialog, transferPhone } from "./dialogs.js";
@@ -296,6 +296,7 @@ export async function migrateLegacy() {
  */
 async function migrateUniverse() {
   try {
+    await migrateModelKeys();
     await freezeLooks();
     await migrateSatphones();
     await migrateNeural();
