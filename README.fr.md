@@ -49,7 +49,9 @@ Un appareil est un objet porté par un personnage, ou installé dans un lieu (un
 
 <img src="docs/devices.webp" alt="Les six modèles d'appareils : smartphone, mobile, bipeur, fixe, laptop et terminal" width="900">
 
-- **Univers** (réglage du monde) : Vintage, Moderne ou Cyberpunk. 
+- **Univers** (réglage du monde) : Vintage, Moderne, Cyberpunk ou Space opera.
+- **Appareils sci-fi :** Neuro HUD (Cyberpunk), galet de communication (Space opera), pad et console, avec le vocabulaire en jeu assorti.
+- **Catalogue :** tous les appareils de chaque univers sur le [site Soren](https://soren-phones.netlify.app/fr/), et dans votre monde avec le journal MJ *Appareils Soren*.
 - **Fichiers** (laptop, terminal) : glissez des pages de journal ou des images sur l'appareil. Les joueurs les lisent dans l'écran, sans accès à vos journaux Foundry. Chaque fichier peut être verrouillé ou masqué.
 - **Appareils partagés :** donnez un appareil de la barre Objets à plusieurs joueurs. Un terminal sans lieu devient une base de données qu'ils consultent de n'importe où.
 - **Donner à…** passe un appareil à un autre personnage avec son numéro, ses contacts et son historique.
@@ -111,7 +113,7 @@ Chaque appareil est un objet Foundry ordinaire qui porte un seul flag, `flags["s
 }
 ```
 
-- `model` : smartphone, mobile, brick, satphone, pager, computer (laptop), desktop (terminal), landline, jammer (brouilleur). Laptops et terminaux ajoutent `files` et `inbox`.
+- `model` : smartphone, mobile, brick, satphone, pager, computer (laptop), desktop (terminal), landline, jammer (brouilleur), neural (Neuro HUD), pebble (galet), pad, shipconsole (console). Laptops, terminaux, pads et consoles ajoutent `files` et `inbox`.
 - `log` va du plus récent au plus ancien, 200 entrées au plus (celles préparées par le MJ, `prep: true`, sont toujours gardées). `t` sert seulement à l'ordre, il n'est jamais affiché.
 - `with` est le numéro du correspondant : le nom vient des contacts ou de l'annuaire PNJ à l'affichage.
 - Pièces jointes et fichiers gardent une référence (`uuid` d'une page de journal, `src` d'une image), pas le contenu.

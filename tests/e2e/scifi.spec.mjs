@@ -40,13 +40,13 @@ test.describe.serial("Sci-fi devices", () => {
 
   let pebble, pad;
 
-  test("Space opera: a new pebble gets the Holo look, a new pad the Pure look", async () => {
+  test("Space opera: a new pebble gets the Holo look, a new pad the Field look", async () => {
     const { alice, bob } = s;
     await setModuleSetting(s.gm, "universe", "spaceopera", [alice, bob]);
     pebble = await create("Agent Alice", { label: "Pebble", number: PEBBLE, model: "pebble" });
     pad = await create("Agent Bob", { label: "Data pad", number: PAD, model: "pad" });
     await expectPhone(alice, pebble, { model: "pebble", theme: "holo", number: PEBBLE });
-    await expectPhone(bob, pad, { model: "pad", theme: "pure", number: PAD });
+    await expectPhone(bob, pad, { model: "pad", theme: "field", number: PAD });
     // Pads take calls unless the GM unticks the option.
     expect(await bob.evaluate(async (uuid) => { const d = await window.spt("devices.js"); return d.callsOn(d.getPhoneData(fromUuidSync(uuid))); }, pad)).toBe(true);
   });

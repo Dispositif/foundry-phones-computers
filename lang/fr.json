@@ -473,7 +473,7 @@
         "Model": {
           "pad": "Pad",
           "pebble": "Galet",
-          "shipconsole": "Console de vaisseau"
+          "shipconsole": "Console"
         },
         "Satellite": {
           "Device": "Appareil à relais",
@@ -542,7 +542,9 @@
         },
         "NewDev": {
           "Caps": {
-            "smartphone": "Appels, messages, photos"
+            "smartphone": "Appels, messages, photos",
+            "pebble": "Appels, messages, appels holo",
+            "neural": "Appels, messages, appels HUD"
           }
         },
         "Guide": {
@@ -612,7 +614,9 @@
         "NewDev": {
           "landline": "Visiophone",
           "Caps": {
-            "smartphone": "Appels, messages, photos"
+            "smartphone": "Appels, messages, photos",
+            "pebble": "Appels, messages, appels holo",
+            "neural": "Appels, messages, appels HUD"
           }
         },
         "Gm": {
@@ -1074,7 +1078,7 @@
       "Changelog": "Toutes les modifications (en anglais)",
       "Catalog": "Catalogue Soren",
       "Feedback": "Votre avis (court sondage)",
-      "Lines": "## 1.6 — Fluidité et robustesse\n**Donner** : les joueurs peuvent donner leur appareil à un autre joueur (ou l'abandonnent).\n**Menu général** sur les téléphones, **carnet d'adresses** et **appli Images** dans l'appareil.\n**Zones blanches** visibles par le MJ ; PNJ ajoutés à l'annuaire depuis la liste des acteurs ; portraits des PNJ pendant les appels.\nHabillages peaufinés et touches fonctionnelles sur les claviers téléphone ; le bouton flottant du joueur est toujours là.\nRobustesse : tests unitaires et d'intégration sur Foundry v13 et v14, nombreux correctifs."
+      "Lines": "## 1.7 — Appareils sci-fi\nUnivers **Space opera** : galet de communication, pad et console.\nAppareils **Cyberpunk** : Neuro HUD, pads à touches physiques, console en habillage Prise neurale.\nUn PNJ qui appelle montre son portrait, même depuis un numéro inconnu.\nLes smartphones, bipeurs et laptops Cyberpunk créés en 1.6 perdent leur habillage Neon ou Glitch."
     },
     "Satellite": {
       "Device": "Appareil satellite",
@@ -1116,6 +1120,7 @@
     "KeyRingToggle": "Alerte sonore / Discret",
     "Jack": {
       "In": "BRANCHEMENT…",
+      "Busy": "PRISE OCCUPÉE",
       "Ice": "Protégé par ICE",
       "IceHint": "Accès refusé, contre-mesures actives",
       "DataBank": "Banque de données",

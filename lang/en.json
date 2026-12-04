@@ -40,7 +40,7 @@
       "brick": "Brick phone",
       "satphone": "Satellite phone",
       "pad": "Tablet",
-      "pebble": "Comm pebble",
+      "pebble": "Pebble",
       "neural": "Neural HUD",
       "shipconsole": "Console"
     },
@@ -446,7 +446,7 @@
       },
       "universe": {
         "name": "Universe",
-        "hint": "Era or genre of the game: sets the devices offered for new devices, their default looks, the phone created for a character who has none (a mobile in Vintage, a comm pebble in Space opera, a smartphone otherwise) and some words. Existing devices do not change."
+        "hint": "Era or genre of the game: sets the devices offered for new devices, their default looks, the phone created for a character who has none (a mobile in Vintage, a pebble in Space opera, a smartphone otherwise) and some words. Existing devices do not change."
       },
       "gmLook": {
         "name": "GM panel theme",
@@ -470,10 +470,13 @@
     },
     "Universe": {
       "spaceopera": {
+        "Share": {
+          "GiveBack": "Give the device back"
+        },
         "Model": {
           "pad": "Pad",
-          "pebble": "Comm pebble",
-          "shipconsole": "Ship console"
+          "pebble": "Pebble",
+          "shipconsole": "Console"
         },
         "Satellite": {
           "Device": "Relay device",
@@ -589,6 +592,9 @@
         }
       },
       "cyberpunk": {
+        "Share": {
+          "GiveBack": "Give the device back"
+        },
         "Lock": {
           "Session": "Protected by ICE",
           "User": "Handle"
@@ -1072,7 +1078,7 @@
       "Changelog": "Full changelog",
       "Catalog": "Soren catalog",
       "Feedback": "Your feedback (short survey)",
-      "Lines": "## 1.6 — Frictionless and Robustness\n**Give a device**: players give their own device to another PC (or leave it to nobody).\n**General menu** on phones, **address book** and **Images app** inside the device.\n**Dead zones** shown to the GM; NPCs added to the directory from the Actors list; NPC portraits in calls.\nPolished looks and working keys on the older phones; the player floating button is always there.\nRobustness: unit and integration tests on Foundry v13 and v14, many fixes."
+      "Lines": "## 1.7 — Sci-fi devices\n**Space opera** universe: pebble, data pad and console.\n**Cyberpunk** devices: Neural HUD, pads with physical keys, console with the Neural jack look.\nAn NPC who calls shows their portrait, even from an unknown number.\nCyberpunk smartphones, pagers and laptops made with 1.6 lose their Neon or Glitch look."
     },
     "Satellite": {
       "Device": "Satellite device",
@@ -1114,6 +1120,7 @@
     "KeyRingToggle": "Audible alert / Discreet",
     "Jack": {
       "In": "JACKING IN…",
+      "Busy": "JACK IN USE",
       "Ice": "Protected by ICE",
       "IceHint": "Access denied, countermeasures active",
       "DataBank": "Data bank",

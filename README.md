@@ -47,7 +47,9 @@ A device is an item carried by a character, or installed in a place (a scene) an
 
 <img src="docs/devices.webp" alt="The six device models: smartphone, mobile phone, pager, landline, laptop and terminal" width="900">
 
-- **Universe** (world setting): Vintage, Modern or Cyberpunk.
+- **Universe** (world setting): Vintage, Modern, Cyberpunk or Space opera.
+- **Sci-fi devices:** Neural HUD (Cyberpunk), pebble (Space opera), data pad and console, with in-game words to match.
+- **Catalog:** every device of each universe on the [Soren website](https://soren-phones.netlify.app/), and in your world as the GM journal *Soren devices*.
 - **Files** (laptop, terminal): drop journal pages or images on the device. Players read them inside the screen, without access to your Foundry journals. Lock or hide each file.
 - **Shared devices:** give a device from the Items sidebar to several players. A terminal with no location becomes a database they reach from anywhere.
 - **Give to…** passes a device to another character with its number, contacts and history.
@@ -109,7 +111,7 @@ Each device is an ordinary Foundry item carrying one flag, `flags["soren-phones-
 }
 ```
 
-- `model`: smartphone, mobile, brick, satphone, pager, computer (laptop), desktop (terminal), landline, jammer. Laptops and terminals add `files` and `inbox`.
+- `model`: smartphone, mobile, brick, satphone, pager, computer (laptop), desktop (terminal), landline, jammer, neural (Neural HUD), pebble, pad, shipconsole. Laptops, terminals, pads and consoles add `files` and `inbox`.
 - `log` is newest first, 200 entries max (GM-prepared ones, `prep: true`, are always kept). `t` only orders entries; it is never shown.
 - `with` is the other end's number: names come from contacts or the NPC directory when displayed.
 - Attachments and files hold a reference (`uuid` for a journal page, `src` for an image), not the content.
