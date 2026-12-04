@@ -1,14 +1,21 @@
 # Changelog
 
-## next
-- **Space opera** universe: comm pebble, data tablet, ship console.
-- **Cyberpunk** devices: Neural HUD, slates with physical keys, ship console with Neon, Glitch and Neural jack looks.
+## 1.7.0 - Sci-fi devices
+- **Space opera** universe: pebble, pad, console.
+- **Cyberpunk** devices: Neural HUD, pads with physical keys, console with Neon, Glitch and Neural jack looks.
+- Neural jack: one player at a time, calls ring only for them, jacking out (or changing scene) ends the call.
+- Cyberpunk and Space opera: the default device is a Field pad.
+- **Soren devices** journal for the GM: every device of each universe, to show to players.
 - In-game vocabulary follows the universe (no "phone" in sci-fi).
+- Cyberpunk and Space opera call and message sounds.
+- No laptops in the Vintage universe (existing ones keep working).
 - Forward an image or a file to your own devices.
-- Images and documents on the Neural HUD, as an option on the comm pebble.
+- Images and documents on the Neural HUD, as an option on the pebble.
 - Links to the Soren catalog and feedback survey.
 - An NPC who calls shows their portrait, even from an unknown number.
 - QoL: switched-off devices marked in the GM Send tab, GM call window look.
+- Player toolbar button removed (floating button and Ctrl+Shift+P remain).
+- Cyberpunk smartphones, pagers and laptops made with 1.6 lose their Neon or Glitch look (standard look).
 
 ## 1.6.0 - Frictionless and Robustness
 - **Give a device**: players give their own device to another PC, the GM any carried device.

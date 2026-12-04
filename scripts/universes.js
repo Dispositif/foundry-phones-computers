@@ -125,11 +125,6 @@ export function gmIcon() {
   return ["cyberpunk", "spaceopera"].includes(universeKey()) ? "fas fa-satellite-dish" : "fas fa-tower-cell";
 }
 
-/** Player toolbar icon ("My device"): a phone, a satellite in sci-fi universes (no phone there). */
-export function playerIcon() {
-  return ["cyberpunk", "spaceopera"].includes(universeKey()) ? "fas fa-satellite" : "fas fa-phone";
-}
-
 export function universe() {
   return UNIVERSES[universeKey()];
 }
