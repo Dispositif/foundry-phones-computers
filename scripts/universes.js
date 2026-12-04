@@ -60,7 +60,7 @@ export const UNIVERSES = {
     // smartphones by the Neural HUD, pagers are gone (existing devices keep working).
     models: ["neural", "pad", "shipconsole", "jammer"],
     themes: {
-      pad: ["standard", "field", "fieldglitch"],
+      pad: ["pure", "field", "fieldglitch"],
       shipconsole: ["neon", "glitch", "tech", "console", "jack"],
       jammer: ["neon", "standard"]
     },
@@ -74,8 +74,8 @@ export const UNIVERSES = {
   spaceopera: {
     models: ["pebble", "pad", "shipconsole", "jammer"],
     themes: {
-      pebble: ["standard"],
-      pad: ["standard", "field", "fieldglitch"],
+      pebble: ["holo"],
+      pad: ["pure", "field", "fieldglitch"],
       shipconsole: ["tech", "glitch", "console"],
       jammer: ["standard"]
     },

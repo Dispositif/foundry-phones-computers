@@ -108,25 +108,6 @@ const BRANDS = {
     }
   },
   cyberpunk: {
-    smartphone: {
-      Kaido: ["{Wraith|Kitsune|Oni} K%", "K-%#"],
-      Hexatron: ["Pulse %#$", "HX-%#"],
-      Ryūsei: ["{Raijin|Sora|Hikari} %", "RS-%0"],
-      Voltaic: ["Shard %#", "V-{Neo|Max} %"],
-      MiraiTek: ["Echo %#", "MT-%#0"]
-    },
-    computer: {
-      Kaido: ["{Ghost|Wraith} Deck %", "KD-%#"],
-      Hexatron: ["Cortex %#$", "HX-Deck %"],
-      Okabe: ["OL-%#0", "Nomad %"],
-      "Obsidian Labs": ["Monolith %#", "Shade %"],
-      Voltaic: ["Arc %#"]
-    },
-    pebble: {
-      Kaido: ["Kote %#", "KW-%"],
-      Hexatron: ["Cuff %#$"],
-      Voltaic: ["Pulseband %"]
-    },
     shipconsole: {
       Hexatron: ["Mainframe %#", "HX-Rig %0#"],
       Okabe: ["Bastion %#0", "OL-Core %"],
@@ -137,23 +118,6 @@ const BRANDS = {
       Hexatron: ["Datapane %#", "HX-Slate %"],
       Okabe: ["OL-Tab %#0"],
       MiraiTek: ["Lumen %#"]
-    },
-    desktop: {
-      Hexatron: ["Mainframe %#", "HX-Rig %0#"],
-      Okabe: ["Bastion %#0", "OL-Core %"],
-      "Obsidian Labs": ["Basalt %#", "Node %#$"],
-      Ryūsei: ["Tenshu %#"],
-      MiraiTek: ["Hive %#0"]
-    },
-    pager: {
-      Hexatron: ["Blip %#", "HX-P %"],
-      Voltaic: ["Ping %#"],
-      Ryūsei: ["Kotoba %"]
-    },
-    landline: {
-      Okabe: ["Desk Link %#"],
-      MiraiTek: ["Vox %0"],
-      Hexatron: ["Hardline %#"]
     },
     jammer: {
       "Obsidian Labs": ["Hush %"],

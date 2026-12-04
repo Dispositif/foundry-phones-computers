@@ -1,5 +1,5 @@
 import { ApplicationV2, HANGUP_SRC, MODULE_ID, SECURE_SRC, SOCKET } from "./constants.js";
-import { allPhones, callLookClass, directoryActor, findNpc, getLog, getPhoneData, isFixed, isJack, isNpcHeld, isSecure, knownNpcFace, npcCarrier, patchLog, publicNpc } from "./devices.js";
+import { allPhones, callLookClass, directoryActor, modelOf, findNpc, getLog, getPhoneData, isFixed, isJack, isNpcHeld, isSecure, knownNpcFace, npcCarrier, patchLog, publicNpc } from "./devices.js";
 import { esc, isActiveGM, isMasked, playLocal, rerenderAll, shieldIcon } from "./util.js";
 import { t } from "./i18n.js";
 import { PlayerPhone } from "./player-phone.js";
@@ -141,7 +141,7 @@ function openWindow(callId) {
 function onSmartphone(data) {
   const mine = mySide(data);
   const item = mine?.itemUuid ? fromUuidSync(mine.itemUuid) : null;
-  return ["smartphone", "mobile", "brick", "satphone", "pebble", "neural", "pad", "shipconsole"].includes(getPhoneData(item)?.model) ? item : null;
+  return item && getPhoneData(item) && modelOf(getPhoneData(item)).callScreen ? item : null;
 }
 
 /* Dialing: as soon as an agent calls, the rest of the table sees who is calling. */

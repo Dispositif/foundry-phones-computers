@@ -1,5 +1,5 @@
 import { moduleVersion } from "../constants.js";
-import { hasSignal, isComputer, skinOf, unreadCount } from "../devices.js";
+import { hasSignal, isComputer, modelOf, skinOf, unreadCount } from "../devices.js";
 import { keypad, rotaryDial } from "../dialer.js";
 import { t, tn } from "../i18n.js";
 import { otherEnd, statusHtml } from "../live-call.js";
@@ -35,7 +35,7 @@ export const screenViews = {
   /** Call in progress on a smartphone or mobile: the other end (face on a smartphone), the time on the line. */
   _renderLive(p, mine, live) {
     const o = otherEnd(live, p.item.uuid);
-    const face = !["smartphone", "pebble", "neural", "pad", "shipconsole"].includes(p.phone.model) ? `<i class="fas fa-phone"></i>`
+    const face = !modelOf(p.phone).callFace ? `<i class="fas fa-phone"></i>`
       : o.img ? `<div class="spt-live-face" style="background-image:url('${esc(o.img)}')"></div>`
       : `<div class="spt-live-face unknown"><i class="fas fa-user"></i></div>`;
     return `${this._renderHeader(p, mine)}

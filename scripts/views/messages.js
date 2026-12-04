@@ -43,7 +43,7 @@ export function composeLabel(phone, gm) {
   const sms = msgOn(phone);
   const calls = callsOn(phone);
   // Neural HUD, tablets and slates: no handset or SMS icons (too modern), words only.
-  if (["neural", "pad"].includes(phone?.model)) return sms && calls ? t("CallOrMessage") : sms ? t("NewMessage") : t("Dial");
+  if (modelOf(phone).wordsOnly) return sms && calls ? t("CallOrMessage") : sms ? t("NewMessage") : t("Dial");
   if (sms && calls) return `<i class="fas fa-phone"></i><i class="fas fa-comment-sms"></i> ${t("CallOrMessage")}`;
   if (sms) return `<i class="fas fa-comment-sms"></i> ${t("NewMessage")}`;
   return `<i class="fas fa-phone"></i> ${t("Dial")}`;

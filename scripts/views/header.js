@@ -51,9 +51,9 @@ export const headerViews = {
     const phoneSel = this._deviceTitle(p);
     // Smartphone (player, switched on): the Menu button takes the power button's place (power: side button or menu).
     // Neural HUD: an implant, never off and always silent. No mode buttons; the player keeps the Menu button.
-    const implant = p.phone.model === "neural";
+    const implant = !!modelOf(p.phone).implant;
     const menu = !this.gm && mode !== "off" && (p.phone.model === "smartphone" || implant) && this._hasMenu(p);
-    const modeBtns = (isComputer(p.phone) && p.phone.model !== "pad") || (!this.gm && isFixed(p.phone)) || (implant && this.gm)
+    const modeBtns = (isComputer(p.phone) && !modelOf(p.phone).modes) || (!this.gm && isFixed(p.phone)) || (implant && this.gm)
       ? ""
       : implant
       ? this._modeButtons(mode, true, true)
@@ -61,7 +61,7 @@ export const headerViews = {
       ? this._modeButtons(mode, false, menu, false)
       : this._modeButtons(mode, modelOf(p.phone).noSilent, menu);
     // Player, mobile device switched off: only the power button, which switches it on.
-    if (!this.gm && mode === "off" && !isFixed(p.phone) && (!isComputer(p.phone) || p.phone.model === "pad")) {
+    if (!this.gm && mode === "off" && !isFixed(p.phone) && (!isComputer(p.phone) || modelOf(p.phone).modes)) {
       return `<header class="spt-phone-top">${phoneSel}<div class="spt-modes">${modeBtns}</div></header>`;
     }
     const gmOffline = !this.gm && !game.users.activeGM;

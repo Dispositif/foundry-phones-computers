@@ -9,7 +9,7 @@ import { esc } from "../util.js";
 export const menuViews = {
   /** Phones only (no computer, no landline): the menu has something to offer. */
   _hasMenu(p) {
-    return !!p && (p.phone.model === "pad" || (!isComputer(p.phone) && ["smartphone", "mobile", "satphone", "pebble", "neural"].includes(p.phone.model)));
+    return !!p && !!modelOf(p.phone).menu;
   },
 
   _renderMenu(p) {
@@ -23,7 +23,7 @@ export const menuViews = {
       { action: "info", icon: "fa-circle-info", label: t("Menu.Info") },
       // No window header on the comm pebble and the Neural HUD, slates use their keys: "Give…" lives here.
       this._giveInMenu() && this._canGive() ? { action: this.gm ? "gmGive" : "playerGive", icon: "fa-hand-holding-hand", label: t("Give.Menu") } : null,
-      this.gm || ["neural", "pebble", "pad"].includes(p.phone.model) ? null : { action: "menuPowerOff", icon: "fa-power-off", label: t("PowerOff") },
+      this.gm || !modelOf(p.phone).powerMenu ? null : { action: "menuPowerOff", icon: "fa-power-off", label: t("PowerOff") },
       this.gm ? null : { action: "playerGuide", icon: "fa-circle-question", label: t("Guide.Title") }
     ].filter(Boolean);
     const rows = items
