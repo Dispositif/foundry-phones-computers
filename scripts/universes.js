@@ -76,12 +76,12 @@ export const UNIVERSES = {
     // smartphones by the Neural HUD, pagers are gone (existing devices keep working).
     models: ["neural", "pad", "shipconsole", "jammer"],
     themes: {
-      pad: ["pure", "field", "fieldglitch"],
+      pad: ["field", "pure", "fieldglitch"],
       shipconsole: ["neon", "glitch", "tech", "console", "jack"],
       jammer: ["neon", "standard"]
     },
     satellite: { neural: "option", pad: "option" },
-    defaultModel: "neural",
+    defaultModel: "pad",
     numberPrefix: "NC-",
     mailPrefix: "NX-",
     ring: "ring-cyber.ogg",
@@ -92,12 +92,12 @@ export const UNIVERSES = {
     models: ["pebble", "pad", "shipconsole", "jammer"],
     themes: {
       pebble: ["holo"],
-      pad: ["pure", "field", "fieldglitch"],
+      pad: ["field", "pure", "fieldglitch"],
       shipconsole: ["tech", "glitch", "console"],
       jammer: ["standard"]
     },
     satellite: { pebble: "option", pad: "option" },
-    defaultModel: "pebble",
+    defaultModel: "pad",
     numberPrefix: "NC-",
     mailPrefix: "ID-",
     ring: "ring-cyber.ogg",

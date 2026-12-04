@@ -1,5 +1,5 @@
 import { MASKED, MODULE_ID, RESULT_LABELS, SOCKET } from "./constants.js";
-import { addLog, callLookClass, callingNpcFace, callsOn, defaultDeviceFor, displayName, findContact, getPhoneData, hasSignal, holders, isFixed, isLandline, isNpcHeld, isSecure, keyFor, modelOf, modeOf, npcDevices, npcNumber, patchLog, phoneLabel, phonesByNumber, publicNpc, ringOf, secureWith, senderKey, setSecureWith, skinOf } from "./devices.js";
+import { addLog, callLookClass, callingNpcFace, callsOn, defaultDeviceFor, displayName, findContact, getPhoneData, hasSignal, holders, isFixed, isLandline, isNpcHeld, isSecure, keyFor, reachedUsers, modelOf, modeOf, npcDevices, npcNumber, patchLog, phoneLabel, phonesByNumber, publicNpc, ringOf, secureWith, senderKey, setSecureWith, skinOf } from "./devices.js";
 import { maskedLabel, rerenderAll } from "./util.js";
 import { t } from "./i18n.js";
 import { agentSide, closeDial, lineBusy, npcSide, openGmRing, placeSide, startLive } from "./live-call.js";
@@ -67,7 +67,7 @@ export async function ring(target, { caller = MASKED, origin = null, callId = fo
     }
     for (const p of phones) {
       const mode = modeOf(p.phone);
-      const users = holders(p, { activeOnly: true });
+      const users = reachedUsers(p, { activeOnly: true });
       if (!callsOn(p.phone)) {
         // A laptop never takes calls (unassigned); a tablet or console with calls switched off is unreachable.
         call.lastResult = modelOf(p.phone).callOption ? "nocalls" : "unassigned";

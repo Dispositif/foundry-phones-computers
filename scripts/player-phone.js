@@ -1,6 +1,6 @@
 import { openAttachment, pickImage } from "./attachments.js";
 import { ApplicationV2, MODULE_ID, SOCKET } from "./constants.js";
-import { addLog, allPhones, idSuffix, displayName, findContact, getLog, getPhoneData, hasSignal, inboxOf, isComputer, isFixed, isJack, isMailStyle, isLandline, isPager, isSatellite, isUnread, keyFor, markRead, modeOf, mutateLog, phoneLabel, playerUnread, sameConv, skinOf, SKINS } from "./devices.js";
+import { addLog, allPhones, idSuffix, displayName, findContact, getLog, getPhoneData, hasSignal, inboxOf, isComputer, isFixed, isJack, isMailStyle, jackedUsers, isLandline, isPager, isSatellite, isUnread, keyFor, markRead, modeOf, mutateLog, phoneLabel, playerUnread, sameConv, skinOf, SKINS } from "./devices.js";
 import { DIAL_ANGLE, DIAL_DIGITS, DIAL_STOP } from "./dialer.js";
 import { contactsDialog, editPhoneDialog, giveDialog, playerCanGive, playerGiveDialog } from "./dialogs.js";
 import { loadLastDevice, myPhones, saveLastDevice, updateFab } from "./fab.js";
@@ -13,6 +13,33 @@ import { BOOT_MS } from "./names.js";
 
 /** Neural jack: length of the jack-in screen. */
 const JACK_MS = 1500;
+
+/**
+ * Neural jack: the console this player is jacked into, kept on their user so the GM routes calls
+ * to them only (null: jacked out). Cleared when the player logs in again.
+ */
+function setJacked(uuid) {
+  if ((game.user.getFlag(MODULE_ID, "jackedIn") ?? null) === uuid) return;
+  game.user.setFlag(MODULE_ID, "jackedIn", uuid).catch(() => {});
+}
+Hooks.once("ready", () => {
+  if (!game.user.isGM && game.user.getFlag(MODULE_ID, "jackedIn")) setJacked(null);
+});
+// Changing scene jacks out (the console stays in its room), like a jammer switches off.
+Hooks.on("canvasReady", (canvas) => {
+  if (game.user.isGM) return;
+  const uuid = game.user.getFlag(MODULE_ID, "jackedIn");
+  if (!uuid || getPhoneData(fromUuidSync(uuid))?.sceneId === canvas?.scene?.id) return;
+  const app = PlayerPhone.instance;
+  if (app?.rendered && app._jackedIn === uuid) app.close();
+  else setJacked(null);
+});
+// Another player jacks in or out: a console shown as "in use" here frees up (or gets taken).
+Hooks.on("updateUser", (user, changes) => {
+  if (game.user.isGM || user.isSelf || !foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.jackedIn`)) return;
+  const app = PlayerPhone.instance;
+  if (app?.rendered && isJack(app._current()?.phone)) app._rerender();
+});
 import { openPager, PagerWindow } from "./pager.js";
 import { activeCall, endCall, outgoing, playerCall, playerSendSms } from "./player-calls.js";
 import { attShowHtml, findEntry, forwardEntry, openReader, showScreen } from "./share.js";
@@ -407,16 +434,19 @@ export class PlayerPhone extends ApplicationV2 {
     if (!this.gm && modeOf(p.phone) === "off") return this._renderOff(p, mine);
     // Neural jack: opening the console (or coming back to it) jacks in for a moment; closing the window jacks out.
     if (!this.gm && isJack(p.phone)) {
+      // One player at a time: someone else is jacked in, this one only sees "Jack in use".
+      if (this._jackedIn !== p.item.uuid && jackedUsers(p.item.uuid).some((u) => u.id !== game.user.id)) {
+        if (this._jackedIn) this._jackOut();
+        return this._renderJackBusy(p);
+      }
       if (this._jackedIn !== p.item.uuid) {
         this._jackedIn = p.item.uuid;
+        setJacked(p.item.uuid);
         playLocal(callSound("jackIn"));
         this._boot = { uuid: p.item.uuid, until: Date.now() + JACK_MS, jack: true };
         setTimeout(() => this.rendered && this._rerender(), JACK_MS + 50);
       }
-    } else if (!this.gm && this._jackedIn) {
-      this._jackedIn = null;
-      playLocal(callSound("jackOut"));
-    }
+    } else if (!this.gm && this._jackedIn) this._jackOut();
     if (!this.gm && this._boot?.uuid === p.item.uuid && Date.now() < this._boot.until) return this._boot.jack ? this._renderJackIn(p) : this._renderBoot(p, mine);
     if (!this.gm && p.phone.locked) return this._renderLocked(p, mine);
     if (!this.gm) welcomeDevice(p);
@@ -766,12 +796,22 @@ export class PlayerPhone extends ApplicationV2 {
     return this.gm ? !isFixed(p.phone) : playerCanGive(p.item);
   }
 
+  /** Jacks out of the console: a call on it (on the line or being dialed) is cut, the player has left the network. */
+  _jackOut() {
+    const uuid = this._jackedIn;
+    this._jackedIn = null;
+    setJacked(null);
+    playLocal(callSound("jackOut"));
+    const live = liveOn(uuid);
+    if (live && !live.ended) hangUpLive(live.callId);
+    if (outgoing?.screen && !outgoing.done && outgoing.itemUuid === uuid) outgoing.hangup();
+  }
+
   _onClose(options) {
     super._onClose?.(options);
     // Reopened: placed again where its device was left.
     this._posUuid = null;
-    if (this._jackedIn) playLocal(callSound("jackOut"));
-    this._jackedIn = null;
+    if (this._jackedIn) this._jackOut();
     // Closed during a call: the call window takes over. Closed while dialing: the call is dropped (as closing the window did).
     if (!this.gm) phoneClosed();
     if (!this.gm && outgoing?.screen && !outgoing.done) outgoing.hangup();

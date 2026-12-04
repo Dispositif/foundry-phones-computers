@@ -1,6 +1,6 @@
 import { attChatHtml } from "./attachments.js";
 import { MASKED, MODULE_ID, PAGER_MAX, SOCKET } from "./constants.js";
-import { attOn, addLog, isSecure, secureWith, setSecureWith, allPhones, defaultDeviceFor, getLog, getPhoneData, hasSignal, holders, isNpcHeld, keyFor, modelOf, msgOn, npcDevices, npcNumber, senderKey, phoneLabel, phonesByNumber, withItemLock, modeOf } from "./devices.js";
+import { attOn, addLog, isSecure, secureWith, setSecureWith, allPhones, defaultDeviceFor, getLog, getPhoneData, hasSignal, holders, isNpcHeld, reachedUsers, keyFor, modelOf, msgOn, npcDevices, npcNumber, senderKey, phoneLabel, phonesByNumber, withItemLock, modeOf } from "./devices.js";
 import { esc, isMasked, maskedLabel, nl2br } from "./util.js";
 import { t } from "./i18n.js";
 /* -------------------------------------------- */
@@ -45,7 +45,7 @@ export async function deliverToPhone(p, senderKeyOrName, text, att = null, { fwd
   }
   await addLog(p.item, { kind: "sms", dir: "in", with: key, text, read, ...extra });
   // Nothing in the chat: the player reads it on the device (window, floating button badge).
-  const users = holders(p);
+  const users = reachedUsers(p);
   if (!users.length) return false;
   const mode = modeOf(p.phone);
   // A pager also buzzes in silent mode, and opens by itself on the player's screen.

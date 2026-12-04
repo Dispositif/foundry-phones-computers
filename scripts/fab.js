@@ -1,7 +1,7 @@
 import { MODULE_ID } from "./constants.js";
 import { onRerender } from "./util.js";
 import { t, tn } from "./i18n.js";
-import { allPhones, deadZoneScenes, getLog, getPhoneData, holders, isFixed, isJammer, isPager, jammedScenes, landlineUsers, modeOf, modelOf, playerUnread, iconOf } from "./devices.js";
+import { allPhones, deadZoneScenes, getLog, getPhoneData, holders, isFixed, isJammer, isPager, jammedScenes, landlineUsers, isJack, modeOf, modelOf, playerUnread, iconOf } from "./devices.js";
 import { gmIncoming } from "./gm-actions.js";
 import { elapsed, liveCalls, liveOn } from "./live-call.js";
 import { openPanel, openPhone } from "./main.js";
@@ -38,6 +38,11 @@ export function saveLastDevice(uuid) {
   } catch {}
   // The main button follows the chosen device (icon, greyed when off).
   updateFab();
+}
+
+/** Unread count on a floating button: none for a Neural jack (only the player jacked in sees its messages). */
+function fabUnread(phone) {
+  return isJack(phone) ? 0 : playerUnread(phone);
 }
 
 /** Device opened by the main button: the last one chosen, a phone rather than a pager. */
@@ -108,14 +113,14 @@ export function updateFab() {
     main.dataset.liveUuid = livePersonal?.item.uuid ?? "";
     // Switched off: a slash across the icon (a click still opens the dark screen and its power button).
     main.classList.toggle("off", !livePersonal && modeOf(shown.phone) === "off");
-    const n = playerUnread(shown.phone);
+    const n = fabUnread(shown.phone);
     setFabBadge(main, n);
     main.classList.toggle("ringing", !!activeCall && !ringOwned);
     main.title = `${shown.phone.label}${n ? ` (${tn("Unread", n)})` : ""}`;
   }
 
   satelliteButtons(fab, others, { ringing: ringsHere });
-  roomButtons(fab, rooms, { unread: (p) => playerUnread(p.phone), ringing: ringsHere, live: onLine });
+  roomButtons(fab, rooms, { unread: (p) => fabUnread(p.phone), ringing: ringsHere, live: onLine });
   jammerButtons(fab, jammers);
   layoutFab(fab);
   markOpen(fab);
@@ -238,7 +243,7 @@ function satelliteButtons(fab, phones, { ringing }) {
       fab.appendChild(b);
     }
     b.querySelector("i").className = `fas ${iconOf(p.phone)}`;
-    const u = playerUnread(p.phone);
+    const u = fabUnread(p.phone);
     setFabBadge(b, u);
     b.classList.toggle("ringing", ringing(p));
     b.classList.toggle("off", modeOf(p.phone) === "off");

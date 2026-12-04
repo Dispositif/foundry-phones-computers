@@ -267,6 +267,9 @@
   .spt-player-phone.spt-frame-hud.spt-skin-jack:not(.minimized) > .window-content { animation: spt-hud-in 0.45s steps(6, end); }
 }
 @media (prefers-reduced-motion: reduce) { .spt-jack-tunnel > i { opacity: 0.5; transform: translate(-50%, -50%) scale(var(--s, 1)); } .spt-jack-tunnel > i:nth-child(2) { --s: 0.7; } .spt-jack-tunnel > i:nth-child(3) { --s: 0.45; } .spt-jack-tunnel > i:nth-child(4) { --s: 0.25; } }
+/* Jack in use (another player is jacked in): still, a red plug. */
+.spt-player-phone .spt-jack-busy > i { font-size: 2.4rem; color: #ff2b5e; filter: drop-shadow(0 0 8px rgba(255,43,94,0.6)); }
+.spt-player-phone .spt-jack-busy .spt-jack-text { animation: none; }
 @keyframes spt-jack-tunnel { 0% { transform: translate(-50%, -50%) scale(0.1); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } }
 @keyframes spt-jack-glitch { 0% { transform: none; text-shadow: 0 0 8px #7dff4a; } 50% { transform: translateX(2px) skewX(-8deg); text-shadow: -2px 0 rgba(255,43,214,0.6), 2px 0 rgba(125,255,74,0.9); } }
 

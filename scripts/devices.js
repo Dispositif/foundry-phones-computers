@@ -175,6 +175,8 @@ export function modeOf(phone) {
   if (isComputer(phone) && !modelOf(phone).modes) return "on";
   // Neural HUD: an implant, never off, always silent (only its wearer notices a call).
   if (modelOf(phone).implant) return "silent";
+  // Neural jack: always silent, only the player jacked in notices a call.
+  if (isJack(phone)) return "silent";
   // Comm pebble: never switched off (rings or vibrates).
   if (modelOf(phone).neverOff && phone?.mode === "off") return "on";
   // A brick has no silent mode: it rings.
@@ -1004,6 +1006,19 @@ export function iconOf(phone) {
   // Neural jack: a network plug rather than a terminal.
   if (isJack(phone)) return "fa-ethernet";
   return modelOf(phone).icon;
+}
+
+/** Players jacked into this Neural jack console right now (connected, its window open on it). */
+export function jackedUsers(uuid) {
+  return game.users.filter((u) => u.active && !u.isGM && u.getFlag(MODULE_ID, "jackedIn") === uuid);
+}
+
+/**
+ * Players a call or a message reaches on a device: its holders, but only the players jacked in
+ * for a Neural jack console (the other players in the room notice nothing).
+ */
+export function reachedUsers(p, { activeOnly = false } = {}) {
+  return isJack(p.phone) ? jackedUsers(p.item.uuid) : holders(p, { activeOnly });
 }
 
 /** A ship console in the Neural jack look (Cyberpunk): jack-in screen, ICE vocabulary. */

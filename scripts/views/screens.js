@@ -103,6 +103,15 @@ export const screenViews = {
       </div>`;
   },
 
+  /** Neural jack taken by another player: nothing but "Jack in use". */
+  _renderJackBusy(p) {
+    return `<div class="spt-lockscreen spt-jackin spt-jack-busy">
+        <i class="fas fa-plug-circle-xmark"></i>
+        <p class="spt-jack-text">${t("Jack.Busy")}</p>
+        <small class="spt-hostname">${esc(p.phone.label ?? "")}</small>
+      </div>`;
+  },
+
   _renderLocked(p, mine) {
     const phoneSel = this._deviceTitle(p);
     const unread = unreadCount(p.phone);
