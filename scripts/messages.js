@@ -1,6 +1,6 @@
 import { attChatHtml } from "./attachments.js";
 import { MASKED, MODULE_ID, PAGER_MAX, SOCKET } from "./constants.js";
-import { attOn, addLog, isSecure, secureWith, setSecureWith, allPhones, defaultDeviceFor, getLog, getPhoneData, hasSignal, holders, isNpcHeld, reachedUsers, keyFor, modelOf, msgOn, npcDevices, npcNumber, senderKey, phoneLabel, phonesByNumber, withItemLock, modeOf } from "./devices.js";
+import { attOn, addLog, isSecure, secureWith, setSecureWith, allPhones, deviceFor, getLog, getPhoneData, hasSignal, holders, isNpcHeld, reachedUsers, keyFor, modelOf, msgOn, npcDevices, npcNumber, senderKey, phoneLabel, phonesByNumber, withItemLock, modeOf } from "./devices.js";
 import { esc, isMasked, maskedLabel, nl2br } from "./util.js";
 import { t } from "./i18n.js";
 /* -------------------------------------------- */
@@ -99,14 +99,15 @@ export async function sendSms(target, text, { sender = MASKED, att = null, secur
   if (kind === "user") {
     const user = game.users.get(value);
     if (!user) return ui.notifications.warn(t("Warn.PlayerNotFound"));
-    // The player's character phone (created with the default model if needed): the message lands there.
-    const p = await defaultDeviceFor(user);
+    // A device the player's character carries that takes this message (with its image or document, if any).
+    const p = deviceFor(user, att ? "att" : "message");
     if (p) {
       await deliverToPhone(p, npcNumber(sender), text, att, { secure: await npcSecure(p, sender, secure) });
       await logNpcSent(p, sender, text, att);
       return ui.notifications.info(`📱 ${t("Info.SentTo", { name: `${user.name} (${p.phone.label})` })}`);
     }
-    // No assigned character to carry a phone: nothing is sent.
+    // No device for it (already warned), or no assigned character to carry a phone: nothing is sent.
+    if (user.character) return;
     return ui.notifications.warn(t("Warn.NoCharacter", { name: user.name }));
   }
 

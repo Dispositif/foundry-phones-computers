@@ -79,6 +79,9 @@
       "PagerCut": "message de bipeur coupé à {n} caractères.",
       "NoCalls": "cet appareil ne reçoit pas d'appels.",
       "NoCharacter": "{name} n'a pas de personnage assigné : rien n'est envoyé. Assignez-lui un personnage (configuration de l'utilisateur), ou envoyez à un appareil.",
+      "NoMessageDevice": "{name} ne porte aucun appareil qui reçoit des messages : rien n'est envoyé.",
+      "NoCallDevice": "{name} ne porte aucun appareil qui reçoit des appels : rien ne sonne.",
+      "NoAttDevice": "{name} ne porte aucun appareil qui reçoit des images ou des documents : rien n'est envoyé.",
       "NetworkBusy": "Réseau encombré : un appel sonne ou est déjà en cours.",
       "WholeJournal": "Glissez une seule page, pas le journal entier : ouvrez le journal et glissez la page depuis sa table des matières.",
       "PageType": "Cette page ne peut pas s'afficher sur un appareil (PDF, vidéo…) : utilisez une page de texte ou d'image.",
@@ -95,8 +98,7 @@
       "SmsPendingOff": "éteint, message en attente.",
       "SentTo": "Message envoyé à {name}.",
       "Installed": "{model} « {label} » installé.",
-      "Created": "Appareil « {label} » ({number}) créé.",
-      "DefaultCreated": "« {label} » créé pour {name}."
+      "Created": "Appareil « {label} » ({number}) créé."
     },
     "Gm": {
       "WritesTo": "{who} écrit à {name}.",

@@ -14,7 +14,7 @@ import { feature } from "./features.js";
  * satellite:    satellite option per model (advanced feature "satellite"):
  *               "option" = the GM may tick it, "forced" = always satellite (the model is
  *               only offered while the feature is on). A model not listed: never satellite.
- * defaultModel: device created for a character when a player is called or texted.
+ * defaultModel: device suggested first when the GM equips an agent.
  * numberPrefix: start of new numbers ("555-" when not set); the world setting follows the universe
  *               until the GM types their own (see syncNumberPrefix in main.js).
  * mailPrefix:   laptops and terminals get an ID ("NX-4217") instead of a random email address.

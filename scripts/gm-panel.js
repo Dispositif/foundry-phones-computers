@@ -854,7 +854,7 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!canCall && canMessage) this._state.mode = "message";
     const messaging = canMessage && canCall;
     // "Secure line" box: only for a secure recipient (a player: their character's carried phone).
-    const tpUser = kind === "user" ? carriedPhone(game.users.get(id)) : null;
+    const tpUser = kind === "user" ? carriedPhone(game.users.get(id), this._state.mode === "call" ? "call" : "message") : null;
     const canSecure = [...tp, ...(tpUser ? [tpUser] : [])].some((p) => isSecure(p.phone));
     return {
       messaging,

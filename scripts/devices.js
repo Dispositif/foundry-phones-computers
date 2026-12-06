@@ -1196,30 +1196,38 @@ export async function unmarkPhone(item) {
 }
 
 
-/** The phone the player's character carries (smartphone first, then mobile), or null. */
-export function carriedPhone(user) {
+/** Carried devices in the order a call or message "to a player" picks them: worn devices first, the pager last. */
+const CARRIED_ORDER = ["pebble", "neural", "pad", "smartphone", "satphone", "mobile", "computer", "brick", "pager"];
+
+/** What a device must take: "message", "att" (a message with an image or document) or "call". */
+const NEEDS = {
+  message: (phone) => msgOn(phone),
+  att: (phone) => msgOn(phone) && attOn(phone),
+  call: (phone) => callsOn(phone)
+};
+
+/**
+ * The device the player's character carries, or null. need: "message", "att" or "call" (a pad with
+ * calls switched off takes no call); none: any carried device.
+ * Installed devices (landline, terminal, console) and jammers are never picked.
+ */
+export function carriedPhone(user, need = null) {
   const actor = user?.character ?? null;
   if (!actor) return null;
-  const order = ["smartphone", "pebble", "neural", "mobile", "satphone", "brick"];
+  const fits = NEEDS[need] ?? (() => true);
   return allPhones()
-    .filter((p) => p.actor === actor && order.includes(p.phone.model))
-    .sort((a, b) => order.indexOf(a.phone.model) - order.indexOf(b.phone.model))[0] ?? null;
+    .filter((p) => p.actor === actor && CARRIED_ORDER.includes(p.phone.model) && fits(p.phone))
+    .sort((a, b) => CARRIED_ORDER.indexOf(a.phone.model) - CARRIED_ORDER.indexOf(b.phone.model))[0] ?? null;
 }
 
 /**
- * GM: the device a message or call "to a player" lands on. The player's character carried phone
- * (smartphone first, then mobile); if it has none, one of the universe's default model is created.
- * null when the player has no assigned character to carry it.
+ * GM: the device a message or call "to a player" lands on (need "message", "att" or "call"): the first
+ * fitting device the character carries. No device is ever created: none fits, a GM warning and null.
+ * null with no warning when the player has no assigned character.
  */
-export async function defaultDeviceFor(user) {
-  const actor = user?.character ?? null;
-  if (!actor) return null;
-  const carried = carriedPhone(user);
-  if (carried) return carried;
-  const model = universe().defaultModel;
-  const label = deviceName(model) ?? MODELS[model]?.label ?? MODELS.smartphone.label;
-  const item = await createPhone(actor, { label, number: randomAddress(model, { name: actor.name }), model });
-  if (!item) return null;
-  ui.notifications.info(`📱 ${t("Info.DefaultCreated", { label, name: actor.name })}`);
-  return { item, phone: getPhoneData(item), actor };
+export function deviceFor(user, need = "message") {
+  if (!user?.character) return null;
+  const p = carriedPhone(user, need);
+  if (!p) ui.notifications.warn(t({ call: "Warn.NoCallDevice", att: "Warn.NoAttDevice" }[need] ?? "Warn.NoMessageDevice", { name: user.character.name }));
+  return p;
 }

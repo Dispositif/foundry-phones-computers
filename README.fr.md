@@ -9,7 +9,7 @@
 Un module Foundry VTT qui donne aux personnages des téléphones, des ordinateurs portables et des terminaux installés dans les lieux. Chaque appel ou message vers un PNJ arrive chez le MJ, qui répond, laisse sonner ou décide que le numéro n'existe pas. Pensé pour l'enquête et le jeu narratif, pas comme un simulateur de smartphone.
 
 - **Ctrl+Shift+P** ouvre le panneau MJ, ou le téléphone du joueur (appuis multiples). Il y a aussi des boutons flottants.
-- **Rien à configurer :** le MJ peut tout de suite appeler un joueur ou lui écrire ; un téléphone est créé pour son personnage si besoin.
+- **Mise en place rapide :** un clic dans le panneau MJ équipe un agent d'un appareil.
 - **Les agents communiquent entre eux** directement. Rien ne passe jamais par le chat.
 - N'importe quel système de jeu. Français et anglais.
 

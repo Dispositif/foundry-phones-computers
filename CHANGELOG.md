@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.7.1
+- Fix: a message or call to a player goes to a device their agent carries that can take it; no device is created any more.
+
 ## 1.7.0 - Sci-fi devices
 - **Space opera** universe: pebble, pad, console.
 - **Cyberpunk** devices: Neural HUD, pads with physical keys, console with Neon, Glitch and Neural jack looks.

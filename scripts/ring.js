@@ -1,5 +1,5 @@
 import { MASKED, MODULE_ID, RESULT_LABELS, SOCKET } from "./constants.js";
-import { addLog, callLookClass, callingNpcFace, callsOn, defaultDeviceFor, displayName, findContact, getPhoneData, hasSignal, holders, isFixed, isLandline, isNpcHeld, isSecure, keyFor, reachedUsers, modelOf, modeOf, npcDevices, npcNumber, patchLog, phoneLabel, phonesByNumber, publicNpc, ringOf, secureWith, senderKey, setSecureWith, skinOf } from "./devices.js";
+import { addLog, callLookClass, callingNpcFace, callsOn, deviceFor, displayName, findContact, getPhoneData, hasSignal, holders, isFixed, isLandline, isNpcHeld, isSecure, keyFor, reachedUsers, modelOf, modeOf, npcDevices, npcNumber, patchLog, phoneLabel, phonesByNumber, publicNpc, ringOf, secureWith, senderKey, setSecureWith, skinOf } from "./devices.js";
 import { maskedLabel, rerenderAll } from "./util.js";
 import { t } from "./i18n.js";
 import { agentSide, closeDial, lineBusy, npcSide, openGmRing, placeSide, startLive } from "./live-call.js";
@@ -42,10 +42,11 @@ export async function ring(target, { caller = MASKED, origin = null, callId = fo
   if (kind === "user") {
     const user = game.users.get(value);
     if (!user) return ui.notifications.warn(t("Warn.PlayerNotFound"));
-    // The player's character phone (created with the default model if needed) rings like any device.
-    const p = await defaultDeviceFor(user);
+    // A device the player's character carries that takes calls rings like any device.
+    const p = deviceFor(user, "call");
     if (p) return ring(`phone:${p.phone.number}`, { caller, origin, callId, secure });
-    // No assigned character to carry a phone: nothing rings.
+    // No device for it (already warned), or no assigned character to carry a phone: nothing rings.
+    if (user.character) return;
     return ui.notifications.warn(t("Warn.NoCharacter", { name: user.name }));
   } else {
     const phones = phonesByNumber(value).filter((p) => p.item.uuid !== origin?.itemUuid);

@@ -79,6 +79,9 @@
       "PagerCut": "pager message cut to {n} characters.",
       "NoCalls": "this device does not take calls.",
       "NoCharacter": "{name} has no assigned character: nothing sent. Assign them a character (User configuration), or send to a device.",
+      "NoMessageDevice": "{name} carries no device that receives messages: nothing sent.",
+      "NoCallDevice": "{name} carries no device that takes calls: nothing rings.",
+      "NoAttDevice": "{name} carries no device that receives images or documents: nothing sent.",
       "NetworkBusy": "Network busy: a call is already ringing or in progress.",
       "WholeJournal": "Drop a single page, not the whole journal: open the journal and drag the page from its table of contents.",
       "PageType": "This page cannot be shown on a device (PDF, video…): use a text or an image page.",
@@ -95,8 +98,7 @@
       "SmsPendingOff": "switched off, message pending.",
       "SentTo": "Message sent to {name}.",
       "Installed": "{model} \"{label}\" installed.",
-      "Created": "Device \"{label}\" ({number}) created.",
-      "DefaultCreated": "Created \"{label}\" for {name}."
+      "Created": "Device \"{label}\" ({number}) created."
     },
     "Gm": {
       "WritesTo": "{who} writes to {name}.",
