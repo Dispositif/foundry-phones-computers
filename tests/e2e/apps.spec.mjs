@@ -50,6 +50,15 @@ test.describe.serial("Apps: News and Notes", () => {
     const view = s.alice.locator(".spt-news-article");
     await expect(view).toContainText("Two missing.");
     await expect(view).not.toContainText("GM ONLY");
+    // The headline reads on the page (Foundry gives headings a theme colour): contrast ratio of at least 4.5.
+    const ratio = await view.evaluate((el) => {
+      const rgb = (c) => c.match(/[\d.]+/g).slice(0, 3).map(Number);
+      const lum = ([r, g, b]) => [r, g, b].map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const fg = lum(rgb(getComputedStyle(el.querySelector(".spt-news-h")).color));
+      const bg = lum(rgb(getComputedStyle(el).backgroundColor));
+      return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+    });
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
     await expect.poll(() => s.alice.evaluate(async () => (await window.spt("newsfeed.js")).newsUnread())).toBe(0);
   });
 

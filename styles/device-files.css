@@ -71,6 +71,8 @@ body:is([data-spt-universe="cyberpunk"], [data-spt-universe="spaceopera"]) .spt-
 .spt-player-phone .spt-news-item:hover { background: var(--news-hover, var(--skin-hover, rgba(128,128,128,0.08))); }
 .spt-player-phone .spt-news-img { background-color: var(--news-img, rgba(128,128,128,0.2)); }
 .spt-player-phone :is(.spt-news-mast, .spt-news-item.lead .spt-news-title) { color: var(--news-accent, inherit); }
+/* Article: the headline and the page's own headings in the page's colour (Foundry gives headings a theme colour). */
+.spt-player-phone .spt-news-article :is(h1, h2, h3, h4, h5, h6, a:not(.content-link)) { color: var(--news-fg, inherit); }
 .spt-news-article .spt-news-h { font-family: Georgia, "Times New Roman", serif; font-size: 1.35em; line-height: 1.2; margin: 0.2rem 0 0.6rem; border: none; }
 /* GM panel, Apps tab. */
 .spt-app-body { padding: 6px 10px 8px; }
