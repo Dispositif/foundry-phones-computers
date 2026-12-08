@@ -254,5 +254,5 @@
   93% { transform: none; filter: blur(1px); }
 }
 
-/* Field slate: news pictures in the screen's amber, like its text. */
-.spt-player-phone.spt-skin-field :is(.spt-news-img, .spt-news-article img) { filter: grayscale(1) sepia(1) saturate(2.6) brightness(0.95); }
+/* Field slate: every picture lightly tinted in the screen's amber (the module's own icons stay as they are). */
+.spt-player-phone.spt-skin-field :is(img:not([src*="soren-phones-computers/icons/"]), .spt-news-img) { filter: sepia(0.45) saturate(1.2) hue-rotate(-10deg) brightness(0.95); }
