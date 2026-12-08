@@ -1,6 +1,8 @@
 import { filesOf, inboxOf, isComputer, isJack, isMailStyle, playerUnread } from "../devices.js";
 import { findFile, loadEntryDoc, loadFile } from "../files.js";
 import { t } from "../i18n.js";
+import { hasNews } from "../newsfeed.js";
+import { hasNotes } from "../notes.js";
 import { findEntry } from "../share.js";
 import { deviceNotice, esc } from "../util.js";
 /* Player window: Computer files and documents read inside the screen. */
@@ -10,14 +12,21 @@ export const fileViews = {
   /** Computer tab: mailbox or files. Without a mailbox, a player only has the files. */
   _tab(p) {
     const inbox = inboxOf(p.phone);
+    // News tab: only while the app exists (a journal chosen, not Vintage).
+    if (this._state.tab === "news" && hasNews(p.phone)) return "news";
+    if (this._state.tab === "notes" && hasNotes(p.phone)) return "notes";
+    const tab = ["news", "notes"].includes(this._state.tab) ? null : this._state.tab;
     if (!this.gm && inbox === "none") return "files";
-    return this._state.tab ?? (this.gm || inbox === "on" ? "inbox" : "files");
+    return tab ?? (this.gm || inbox === "on" ? "inbox" : "files");
   },
 
   _tabsHtml(p) {
     if (!isComputer(p.phone)) return "";
     const inbox = inboxOf(p.phone);
-    if (!this.gm && inbox === "none") return "";
+    const news = hasNews(p.phone);
+    const notes = hasNotes(p.phone);
+    const noInbox = !this.gm && inbox === "none";
+    if (noInbox && !news && !notes) return "";
     const tab = this._tab(p);
     const unread = this.gm ? 0 : playerUnread(p.phone);
     // Messages tab: emails on a laptop or terminal, a chat on a tablet.
@@ -25,9 +34,13 @@ export const fileViews = {
     const icon = { on: mail ? "fa-envelope" : "fa-comments", locked: "fa-lock", none: "fa-ban" }[inbox] ?? "fa-envelope";
     const hint = inbox === "on" ? "" : ` title="${t(`Form.Inbox_${inbox}`)}"`;
     const n = filesOf(p.phone, { gm: this.gm }).length;
+    const inboxTab = noInbox ? "" : `<a class="${tab === "inbox" ? "active" : ""}" data-action="dtab" data-tab="inbox"${hint}><i class="fas ${icon}"></i> ${t(mail ? "Files.Inbox" : "Files.Chat")}${unread ? ` <span class="spt-badge">${unread}</span>` : ""}</a>`;
+    const newsTab = news ? `<a class="${tab === "news" ? "active" : ""}" data-action="dtab" data-tab="news"><i class="fas fa-newspaper"></i> ${t("NewsApp.App")}${this._newsBadge()}</a>` : "";
     return `<nav class="spt-dtabs">
-        <a class="${tab === "inbox" ? "active" : ""}" data-action="dtab" data-tab="inbox"${hint}><i class="fas ${icon}"></i> ${t(mail ? "Files.Inbox" : "Files.Chat")}${unread ? ` <span class="spt-badge">${unread}</span>` : ""}</a>
+        ${inboxTab}
         <a class="${tab === "files" ? "active" : ""}" data-action="dtab" data-tab="files"><i class="fas fa-folder"></i> ${isJack(p.phone) ? t("Jack.DataBank") : t("Files.Tab")} <small>${n}</small></a>
+        ${newsTab}
+        ${notes ? `<a class="${tab === "notes" ? "active" : ""}" data-action="dtab" data-tab="notes"><i class="fas fa-note-sticky"></i> ${t("Notes.App")}</a>` : ""}
       </nav>`;
   },
 

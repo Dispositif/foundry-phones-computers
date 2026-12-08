@@ -1,6 +1,8 @@
 import { moduleVersion } from "../constants.js";
 import { attOn, callsOn, displayName, hasSignal, inboxOf, isComputer, isSatellite, isSecure, modelOf, msgOn, phoneImages, shownTheme, themeLabel } from "../devices.js";
 import { t } from "../i18n.js";
+import { hasNews } from "../newsfeed.js";
+import { hasNotes } from "../notes.js";
 import { operatorName } from "../names.js";
 import { esc } from "../util.js";
 /* Player window: the device's general menu (smartphone: Menu button in the header; mobile: the keypad's middle key). */
@@ -18,6 +20,8 @@ export const menuViews = {
     const items = [
       { action: tablet ? "dtab" : "back", tab: tablet ? "inbox" : null, icon: msgOn(p.phone) ? "fa-comment" : "fa-phone", label: msgOn(p.phone) && callsOn(p.phone) ? t("Menu.MessagesCalls") : msgOn(p.phone) ? t("Menu.Messages") : t("Menu.Calls") },
       tablet ? { action: "dtab", tab: "files", icon: "fa-folder", label: t("Files.Tab") } : null,
+      hasNews(p.phone) ? { action: tablet ? "dtab" : "newsApp", tab: tablet ? "news" : null, icon: "fa-newspaper", label: t("NewsApp.App"), badge: this._newsBadge() } : null,
+      hasNotes(p.phone) ? { action: tablet ? "dtab" : "notesApp", tab: tablet ? "notes" : null, icon: "fa-note-sticky", label: t("Notes.App") } : null,
       this._canEditContacts(p) ? { action: "contacts", icon: "fa-address-book", label: t("Contacts.Title") } : null,
       p.phone.model === "smartphone" ? { action: "images", icon: "fa-images", label: t("Menu.Images") } : null,
       { action: "info", icon: "fa-circle-info", label: t("Menu.Info") },
@@ -27,7 +31,7 @@ export const menuViews = {
       this.gm ? null : { action: "playerGuide", icon: "fa-circle-question", label: t("Guide.Title") }
     ].filter(Boolean);
     const rows = items
-      .map((i) => `<li data-action="${i.action}"${i.tab ? ` data-tab="${i.tab}"` : ""}><i class="fas ${i.icon}"></i><span>${i.label}</span></li>`)
+      .map((i) => `<li data-action="${i.action}"${i.tab ? ` data-tab="${i.tab}"` : ""}><i class="fas ${i.icon}"></i><span>${i.label}${i.badge ?? ""}</span></li>`)
       .join("");
     return `<header class="spt-phone-top conv">
         <a data-action="back" title="${t("Back")}"><i class="fas fa-chevron-left"></i></a>

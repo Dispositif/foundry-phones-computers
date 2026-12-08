@@ -33,6 +33,8 @@ import { FEATURES, featureAvailable, initFeatures, registerFeatureSettings } fro
 import { resetOpenSky } from "./satellite.js";
 import { t, tn } from "./i18n.js";
 import "./catalog.js";
+import "./newsfeed.js";
+import "./notes.js";
 
 
 /* -------------------------------------------- */

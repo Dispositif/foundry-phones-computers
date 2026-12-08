@@ -86,7 +86,7 @@ async function entryDocHtml(entry) {
   return doc ? await docPagesHtml(doc) : null;
 }
 
-function askGm(payload) {
+export function askGm(payload) {
   if (!game.users.activeGM) return Promise.resolve(null);
   const reqId = foundry.utils.randomID();
   return new Promise((resolve) => {
@@ -105,7 +105,7 @@ export function onFileContent({ reqId, html }) {
 }
 
 /** GM: the content goes to the asking player only (the server sends it to nobody else). */
-function sendContent(userId, reqId, html) {
+export function sendContent(userId, reqId, html) {
   game.socket.emit(SOCKET, { type: "fileContent", targetUserId: userId, reqId, html }, { recipients: [userId] });
 }
 

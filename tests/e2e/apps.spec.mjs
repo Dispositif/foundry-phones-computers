@@ -1,0 +1,101 @@
+import { expect, test } from "@playwright/test";
+import { freshSession } from "./world.mjs";
+import { expectPhone, moduleText, openDevice, patchPhone, setModuleSetting } from "./helpers.mjs";
+
+const MOD = "soren-phones-computers";
+
+/**
+ * Apps: News (a GM journal, one page = one article, published pages only) and Notes (one note per device).
+ */
+test.describe.serial("Apps: News and Notes", () => {
+  let s;
+  let journalId;
+  let pages;
+
+  test.beforeAll(async ({ browser }) => {
+    s = await freshSession(browser);
+    // A GM-only news journal: a published article with a picture and a secret, an unpublished one.
+    ({ journalId, pages } = await s.gm.evaluate(async (MOD) => {
+      for (const j of game.journal.filter((j) => j.name === "E2E Herald")) await j.delete();
+      const j = await JournalEntry.create({ name: "E2E Herald", ownership: { default: 0 } });
+      const created = await j.createEmbeddedDocuments("JournalEntryPage", [
+        { name: "Fire at the mill", type: "text", sort: 100, text: { content: '<section class="secret" id="secret-1"><p>GM ONLY <img src="icons/svg/skull.svg"></p></section><p><img src="icons/svg/fire.svg"></p><p>Two missing.</p>' }, flags: { [MOD]: { news: true } } },
+        { name: "Not yet", type: "text", sort: 200, text: { content: "<p>Draft</p>" } }
+      ]);
+      return { journalId: j.id, pages: created.map((p) => p.id) };
+    }, MOD));
+    await setModuleSetting(s.gm, "newsFeed", { journalId, name: "" }, [s.alice]);
+  });
+
+  test.afterAll(async () => {
+    await s?.gm.evaluate((MOD) => game.settings.set(MOD, "newsFeed", {}), MOD).catch(() => {});
+    await s?.gm.evaluate((MOD) => game.settings.set(MOD, "notesApp", true), MOD).catch(() => {});
+    await s?.close();
+  });
+
+  const index = (page) => page.evaluate(async () => (await window.spt("newsfeed.js")).newsIndex());
+
+  test("players get the published articles only, with the first image outside secrets", async () => {
+    await expect.poll(() => index(s.alice)).toEqual([{ id: pages[0], title: "Fire at the mill", img: "icons/svg/fire.svg" }]);
+    expect(await s.alice.evaluate(async () => (await window.spt("newsfeed.js")).newsUnread())).toBe(1);
+  });
+
+  test("the article opens inside the device, secrets hidden, and is then read", async () => {
+    await openDevice(s.alice, s.aliceDevice.uuid);
+    await s.alice.evaluate(async () => (await window.spt("player-phone.js")).PlayerPhone.instance._go("news"));
+    const item = s.alice.locator(".spt-news-item").first();
+    await expect(item).toContainText("Fire at the mill");
+    await expect(s.alice.locator(".spt-news-dot")).toHaveCount(1);
+    await item.click();
+    const view = s.alice.locator(".spt-news-article");
+    await expect(view).toContainText("Two missing.");
+    await expect(view).not.toContainText("GM ONLY");
+    await expect.poll(() => s.alice.evaluate(async () => (await window.spt("newsfeed.js")).newsUnread())).toBe(0);
+  });
+
+  test("publishing, unpublishing and the page order follow on the player's side", async () => {
+    await s.gm.evaluate(async ({ journalId, id, MOD }) => game.journal.get(journalId).pages.get(id).update({ [`flags.${MOD}.news`]: true, sort: 0 }), { journalId, id: pages[1], MOD });
+    await expect.poll(async () => (await index(s.alice)).map((a) => a.title)).toEqual(["Not yet", "Fire at the mill"]);
+    expect(await s.alice.evaluate(async () => (await window.spt("newsfeed.js")).newsUnread())).toBe(1);
+    await s.gm.evaluate(async ({ journalId, id, MOD }) => game.journal.get(journalId).pages.get(id).setFlag(MOD, "news", false), { journalId, id: pages[1], MOD });
+    await expect.poll(async () => (await index(s.alice)).map((a) => a.title)).toEqual(["Fire at the mill"]);
+  });
+
+  test("a player asking for an unpublished page gets nothing", async () => {
+    const html = await s.alice.evaluate(async (id) => (await window.spt("files.js")).askGm({ type: "newsRequest", pageId: id }), pages[1]);
+    expect(html).toBeNull();
+  });
+
+  test("no network: the app shows no connection", async () => {
+    await patchPhone(s.gm, s.aliceDevice.uuid, { noSignal: true });
+    await expectPhone(s.alice, s.aliceDevice.uuid, { noSignal: true });
+    await s.alice.evaluate(async () => (await window.spt("player-phone.js")).PlayerPhone.instance._go("news"));
+    await expect(s.alice.locator(".spt-news-off")).toContainText(await moduleText(s.alice, "NewsApp.Offline"));
+    await patchPhone(s.gm, s.aliceDevice.uuid, { noSignal: false });
+  });
+
+  test("the GM panel's Apps tab lists the journal's pages", async () => {
+    await s.gm.evaluate(async () => {
+      const { PhonePanel } = await window.spt("gm-panel.js");
+      const panel = PhonePanel.instance ?? new PhonePanel();
+      await panel._setState({ tab: "apps" });
+      if (!panel.rendered) await panel.render(true);
+    });
+    await expect(s.gm.locator(".spt-gm-apps [data-page]")).toHaveCount(2);
+    await expect(s.gm.locator(".spt-gm-apps select[name=newsJournal]")).toHaveValue(journalId);
+  });
+
+  test("Notes: off when unticked; on, the player's note is saved on the device", async () => {
+    await setModuleSetting(s.gm, "notesApp", false, [s.alice]);
+    expect(await s.alice.evaluate(async (uuid) => (await window.spt("notes.js")).hasNotes((await window.spt("devices.js")).getPhoneData(fromUuidSync(uuid))), s.aliceDevice.uuid)).toBe(false);
+    await setModuleSetting(s.gm, "notesApp", true, [s.alice]);
+    await s.alice.evaluate(async () => (await window.spt("player-phone.js")).PlayerPhone.instance._go("notes"));
+    const area = s.alice.locator("textarea.spt-note");
+    await area.fill("Locker 4471");
+    await area.blur();
+    await expectPhone(s.gm, s.aliceDevice.uuid, { note: "Locker 4471" });
+    // Written by the GM: the player sees it.
+    await patchPhone(s.gm, s.aliceDevice.uuid, { note: "Call Dunn" });
+    await expect(area).toHaveValue("Call Dunn");
+  });
+});

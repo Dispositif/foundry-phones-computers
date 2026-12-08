@@ -559,6 +559,15 @@
         },
         "Scene": {
           "DeadZoneHint": "Aucune liaison sur cette scène : ni relais, ni réseau de bord."
+        },
+        "NewsApp": {
+          "App": "Flux",
+          "DefaultName": "NewsFeed",
+          "NoArticle": "Flux vide.",
+          "Unavailable": "Élément indisponible"
+        },
+        "Notes": {
+          "App": "Mémo"
         }
       },
       "retro": {
@@ -719,6 +728,15 @@
         },
         "Scene": {
           "DeadZoneHint": "Aucune liaison sur cette scène : ni Net, ni réseau local."
+        },
+        "NewsApp": {
+          "App": "Flux",
+          "DefaultName": "NewsFeed",
+          "NoArticle": "Flux vide.",
+          "Unavailable": "Élément indisponible"
+        },
+        "Notes": {
+          "App": "Mémo"
         }
       }
     },
@@ -1127,6 +1145,45 @@
       "IceHint": "Accès refusé, contre-mesures actives",
       "DataBank": "Banque de données",
       "Breach": "Brèche"
+    },
+    "Apps": {
+      "Tab": "Apps",
+      "On": "Activée"
+    },
+    "NewsApp": {
+      "App": "Actualités",
+      "DefaultName": "News",
+      "AppHint": "Les articles d'un journal, sur smartphones, Pads, laptops et terminaux",
+      "GmTitle": "Fil d'actualités",
+      "GmHint": "Une app d'actualités en jeu pour les joueurs, comme un journal ou un site de presse sur leurs appareils. Chaque page du journal choisi est un article de presse (titre, texte, image facultative). Écrivez vos articles à l'avance et publiez-les au bon moment du scénario, ou ajoutez-en un en direct pendant la partie. Les joueurs les lisent sur smartphones, Pads, laptops et terminaux, avec une pastille pour les non lus.",
+      "Journal": "Journal des news",
+      "NoJournal": "Aucun (app désactivée)",
+      "OpenJournal": "Ouvrir le journal",
+      "MediaName": "Nom du média",
+      "Articles": "Articles",
+      "OrderHint": "même ordre que les pages du journal",
+      "Published": "Publié",
+      "Unpublished": "Non publié",
+      "Empty": "Aucune page dans ce journal.",
+      "Intro": "Choisissez un journal : chaque page devient un article. Les pages publiées apparaissent dans l'app Actualités des smartphones, Pads, laptops et terminaux, dans l'ordre des pages du journal. Image d'aperçu : la première image de la page.",
+      "NoVintage": "L'app Actualités n'existe pas dans l'univers Vintage.",
+      "New": "Nouvel article",
+      "NewTitle": "Nouvel article — {name}",
+      "Headline": "Titre",
+      "Text": "Texte (facultatif)",
+      "Image": "Image (facultative)",
+      "NoImage": "Aucune image",
+      "PublishNow": "Publier tout de suite",
+      "Create": "Créer",
+      "Offline": "Pas de connexion",
+      "NoArticle": "Aucune actualité.",
+      "Unavailable": "Article indisponible",
+      "Unread": "Non lu"
+    },
+    "Notes": {
+      "App": "Notes",
+      "AppHint": "Une note par appareil, écrite par celui qui le tient. Smartphones, Pads, laptops et terminaux. Vous pouvez la pré-remplir dans l'appareil.",
+      "Placeholder": "Écrire une note…"
     }
   }
 }

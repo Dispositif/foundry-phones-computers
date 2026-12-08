@@ -50,9 +50,13 @@ import { fileViews } from "./views/files.js";
 import { headerViews } from "./views/header.js";
 import { contactViews } from "./views/contacts.js";
 import { menuViews } from "./views/menu.js";
+import { newsActions, newsViews } from "./views/newsfeed.js";
+import { noteActions, noteViews } from "./views/notes.js";
 import { callLabel, GM_ENTRY_TYPES, messageViews } from "./views/messages.js";
 import { screenViews } from "./views/screens.js";
 import { openPlayerGuide, welcomeDevice } from "./welcome.js";
+import { hasNews } from "./newsfeed.js";
+import { hasNotes } from "./notes.js";
 /* -------------------------------------------- */
 /*  Player window: My phone                      */
 /* -------------------------------------------- */
@@ -212,6 +216,8 @@ export class PlayerPhone extends ApplicationV2 {
           .join("");
         showScreen(p, t("Share.ConversationWith", { who: displayName(p.phone, key) }), `<div class="spt-thread ${isMailStyle(p.phone) ? "mail" : ""}">${lines}</div>`);
       },
+      ...newsActions,
+      ...noteActions,
       dtab: function (event, target) {
         this._state.tab = target.dataset.tab;
         this._go("list");
@@ -459,6 +465,19 @@ export class PlayerPhone extends ApplicationV2 {
     if (this._state.view === "doc") return this._renderDoc(p);
     if (this._state.view === "conv") return this._renderConv(p);
     if (this._state.view === "new") return this._renderNew(p);
+    // Notes app: the menu's entry on phones and pads, a tab on computers.
+    if (this._state.view === "notes") {
+      if (hasNotes(p.phone) && !isComputer(p.phone)) return this._renderNotes(p, mine);
+      if (hasNotes(p.phone)) this._state.tab = "notes";
+      this._state.view = "list";
+    }
+    // News app: the article (any device), the list (smartphone and pad menu; a tab on computers).
+    if (this._state.view === "article") return hasNews(p.phone) ? this._renderArticle(p, mine) : ((this._state.view = "list"), this._renderList(p, mine));
+    if (this._state.view === "news") {
+      if (hasNews(p.phone) && !isComputer(p.phone)) return this._renderNews(p, mine);
+      if (hasNews(p.phone)) this._state.tab = "news";
+      this._state.view = "list";
+    }
     if (["menu", "info", "images", "photo"].includes(this._state.view)) {
       const v = this._state.view;
       if (this._hasMenu(p)) return v === "menu" ? this._renderMenu(p) : v === "info" ? this._renderInfo(p) : v === "photo" ? this._renderPhoto(p) : this._renderImages(p);
@@ -469,6 +488,8 @@ export class PlayerPhone extends ApplicationV2 {
       this._state.view = "list";
     }
     if (computer && this._tab(p) === "files") return this._renderFiles(p, mine);
+    if (computer && this._tab(p) === "news") return this._renderNews(p, mine);
+    if (computer && this._tab(p) === "notes") return this._renderNotes(p, mine);
     if (computer && !this.gm && inboxOf(p.phone) === "locked") return this._renderInboxLocked(p, mine);
     return this._renderList(p, mine);
   }
@@ -484,7 +505,7 @@ export class PlayerPhone extends ApplicationV2 {
   }
 
   _replaceHTML(result, content) {
-    content.innerHTML = result;
+    this._keepNoteFocus(content, () => (content.innerHTML = result));
   }
 
   /**
@@ -919,8 +940,9 @@ export class PlayerPhone extends ApplicationV2 {
     if (thread) thread.scrollTop = thread.scrollHeight;
     if (this._state.view === "new" && !this._state.to) el.querySelector("[name=to]")?.focus();
     else if (this._state.view === "contact" && !this._state.contact?.name) el.querySelector("[name=cname]")?.focus();
-    else if (!["list", "contacts", "contact", "menu", "info", "images", "photo"].includes(this._state.view)) el.querySelector("[name=draft]")?.focus();
+    else if (!["list", "contacts", "contact", "menu", "info", "images", "photo", "news", "article", "notes"].includes(this._state.view)) el.querySelector("[name=draft]")?.focus();
     this._bindContactSearch(el);
+    this._bindNote(el, p);
 
     // Opening a conversation marks it as read.
     if (p && !this.gm && this._state.view === "conv") {
@@ -936,7 +958,7 @@ export class PlayerPhone extends ApplicationV2 {
 }
 
 // The window's views live in views/*.js: their methods join the class, `this` stays the window.
-Object.assign(PlayerPhone.prototype, headerViews, messageViews, contactViews, menuViews, fileViews, screenViews);
+Object.assign(PlayerPhone.prototype, headerViews, messageViews, contactViews, menuViews, fileViews, screenViews, newsViews, noteViews);
 
 /* Repeated Ctrl+Shift+P: each device in turn (phones, then pagers in their own window), */
 /* then everything closes once all were shown; the next press starts again.              */

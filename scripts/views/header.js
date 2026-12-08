@@ -95,7 +95,7 @@ export const headerViews = {
       : `<button type="button" class="spt-mode ${off ? "" : "active"}" data-mode="${mode === "on" ? "silent" : "on"}" title="${ring.label}" aria-label="${ring.label}"><i class="fas ${ring.icon}"></i></button>`;
     const powerTitle = t(off ? "PowerOn" : "PowerOff");
     const powerBtn = menu
-      ? `<button type="button" class="spt-mode spt-menu-btn" data-action="menu" title="${t("Menu.Title")}" aria-label="${t("Menu.Title")}"><i class="fas fa-bars"></i></button>`
+      ? `<button type="button" class="spt-mode spt-menu-btn" data-action="menu" title="${t("Menu.Title")}" aria-label="${t("Menu.Title")}"><i class="fas fa-bars"></i>${this._newsBadge?.() ?? ""}</button>`
       : `<button type="button" class="spt-mode ${off ? "active" : ""}" data-mode="${off ? "on" : "off"}" title="${powerTitle}" aria-label="${powerTitle}"><i class="fas ${MODES.off.icon}"></i></button>`;
     // Brick: rings or is off, no silent mode. Comm pebble: never off, only the ring toggle.
     if (!showPower) return toggle;

@@ -13,6 +13,8 @@ import { currentLang, t, tn } from "./i18n.js";
 import { OPERATORS, SAT_OPERATORS, deviceName } from "./names.js";
 import { gmIcon, modelAllowed, satellitePolicy, universe, universeKey } from "./universes.js";
 import { openWelcome } from "./welcome.js";
+import { notesEnabled, setNotesEnabled } from "./notes.js";
+import { isPublished, newArticleDialog, newsConfig, newsJournal, newsPages, setNewsConfig, setPublished } from "./newsfeed.js";
 import { FEATURES, feature, featureAvailable, setFeature } from "./features.js";
 /* -------------------------------------------- */
 /*  GM panel                                    */
@@ -589,6 +591,17 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
         const next = { on: "locked", locked: "none", none: "on" }[target.dataset.inbox] ?? "on";
         await item.update({ [`flags.${MODULE_ID}.phone.inbox`]: next });
       },
+      // Apps tab: news.
+      newsPublish: async function (event, target) {
+        const page = newsJournal()?.pages.get(target.closest("[data-page]")?.dataset.page);
+        if (page) await setPublished(page, target.dataset.state === "on");
+      },
+      newsNew: function () { newArticleDialog(); },
+      newsOpenJournal: function () { newsJournal()?.sheet?.render(true); },
+      newsOpenPage: function (event, target) {
+        const id = target.closest("[data-page]")?.dataset.page;
+        newsJournal()?.sheet?.render(true, { pageId: id });
+      },
       markAllSeen: async function () {
         for (const p of allPhones()) await patchLog(p.item, (e) => e.dir === "out" && e.seen === false, { seen: true });
       }
@@ -700,6 +713,7 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
       directory: tab === "directory" ? this._directoryContext(phones) : null,
       unknownCount: unknownNumbers(phones).length,
       files: tab === "files" ? this._filesContext(phones) : null,
+      apps: tab === "apps" ? this._appsContext() : null,
       fileCount: phones.reduce((n, p) => n + (isComputer(p.phone) ? (p.phone.files ?? []).length + getLog(p.phone, { includePending: true }).filter((e) => e.att?.type === "doc").length : 0), 0)
     };
   }
@@ -1120,6 +1134,10 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
       search.addEventListener("input", () => filterFiles(this.element, search.value));
       filterFiles(this.element, search.value);
     }
+    // Apps tab: the news journal and the media name save on change.
+    this.element.querySelector("select[name=newsJournal]")?.addEventListener("change", (ev) => setNewsConfig({ journalId: ev.target.value }));
+    this.element.querySelector("input[name=newsName]")?.addEventListener("change", (ev) => setNewsConfig({ name: ev.target.value.trim() }));
+    this.element.querySelector("input[name=notesApp]")?.addEventListener("change", (ev) => setNotesEnabled(ev.target.checked));
     this.element.querySelector("select[name=target]")?.addEventListener("change", (ev) => {
       this._focusSend = true;
       this._setState({ target: ev.target.value });
@@ -1377,6 +1395,24 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
     this._rememberSender();
     await this._senderToDirectory();
     ring(this._state.target, { caller: this._normSender(), secure });
+  }
+
+  /** Apps tab: the news app (its journal, the media name, the articles published or not). */
+  _appsContext() {
+    const cfg = newsConfig();
+    const journal = newsJournal();
+    const journals = [...game.journal.contents].sort((a, b) => a.name.localeCompare(b.name)).map((j) => ({ id: j.id, name: j.name, selected: j.id === journal?.id }));
+    const pages = newsPages(journal).map((pg) => ({ id: pg.id, name: pg.name, published: isPublished(pg) }));
+    return {
+      journals,
+      hasJournal: !!journal,
+      name: cfg.name ?? "",
+      defaultName: t("NewsApp.DefaultName"),
+      pages,
+      published: pages.filter((p) => p.published).length,
+      vintage: universeKey() === "retro",
+      notesOn: notesEnabled()
+    };
   }
 
   /** Files tab: every computer file, by device or by source journal. */
