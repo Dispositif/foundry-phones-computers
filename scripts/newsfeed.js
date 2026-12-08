@@ -39,9 +39,9 @@ export function newsEnabled() {
   return !!newsConfig().journalId && universeKey() !== "retro";
 }
 
-/** The device has the news app. */
+/** The device has the news app: on, a journal chosen and at least one article published (else nothing to read). */
 export function hasNews(phone) {
-  return newsEnabled() && NEWS_MODELS.includes(phone?.model);
+  return newsEnabled() && NEWS_MODELS.includes(phone?.model) && newsIndex().length > 0;
 }
 
 /** Media name shown in the app: the GM's, else "News" ("NewsFeed" in sci-fi). */

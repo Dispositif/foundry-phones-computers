@@ -75,6 +75,22 @@ test.describe.serial("Apps: News and Notes", () => {
     expect(html).toBeNull();
   });
 
+  test("nothing published: no News entry in the menu; back with the first published article", async () => {
+    const setNews = (on) => s.gm.evaluate(async ({ journalId, id, MOD, on }) => game.journal.get(journalId).pages.get(id).setFlag(MOD, "news", on), { journalId, id: pages[0], MOD, on });
+    const entry = s.alice.locator('.spt-menu [data-action="newsApp"]');
+    await s.alice.evaluate(async () => (await window.spt("player-phone.js")).PlayerPhone.instance._go("menu"));
+    await expect(entry).toHaveCount(1);
+    await setNews(false);
+    try {
+      await expect.poll(() => index(s.alice)).toEqual([]);
+      await expect(entry).toHaveCount(0);
+    } finally {
+      await setNews(true);
+    }
+    await expect.poll(async () => (await index(s.alice)).length).toBe(1);
+    await expect(entry).toHaveCount(1);
+  });
+
   test("no network: the app shows no connection", async () => {
     await patchPhone(s.gm, s.aliceDevice.uuid, { noSignal: true });
     await expectPhone(s.alice, s.aliceDevice.uuid, { noSignal: true });

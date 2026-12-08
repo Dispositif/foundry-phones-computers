@@ -24,15 +24,19 @@ test("buildIndex: published pages only, in the given order", () => {
   assert.deepEqual(buildIndex(pages), [{ id: "p1", title: "Fire", img: null }, { id: "p3", title: "Flood", img: "f.jpg" }]);
 });
 
-test("hasNews: a journal chosen, not Vintage, phones, pads, computers and the Neural HUD only", () => {
+test("hasNews: a journal chosen, an article published, not Vintage, phones, pads, computers and the Neural HUD only", () => {
+  const index = { journalId: "J1", items: [{ id: "a" }] };
   setWorld({ settings: { newsFeed: {} } });
   assert.equal(hasNews({ model: "smartphone" }), false);
-  setWorld({ settings: { newsFeed: { journalId: "J1" } } });
+  // Nothing published: no app.
+  setWorld({ settings: { newsFeed: { journalId: "J1" }, newsIndex: { journalId: "J1", items: [] } } });
+  assert.equal(hasNews({ model: "smartphone" }), false);
+  setWorld({ settings: { newsFeed: { journalId: "J1" }, newsIndex: index } });
   for (const m of ["smartphone", "pad", "computer", "desktop", "neural"]) assert.equal(hasNews({ model: m }), true, m);
   for (const m of ["mobile", "pager", "landline", "pebble", "shipconsole", "brick", "satphone"]) assert.equal(hasNews({ model: m }), false, m);
-  setWorld({ settings: { newsFeed: { journalId: "J1" }, universe: "retro" } });
+  setWorld({ settings: { newsFeed: { journalId: "J1" }, newsIndex: index, universe: "retro" } });
   assert.equal(hasNews({ model: "computer" }), false);
-  setWorld({ settings: { newsFeed: { journalId: "J1" }, universe: "cyberpunk" } });
+  setWorld({ settings: { newsFeed: { journalId: "J1" }, newsIndex: index, universe: "cyberpunk" } });
   assert.equal(hasNews({ model: "pad" }), true);
 });
 
