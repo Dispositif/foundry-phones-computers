@@ -56,6 +56,21 @@
 .spt-news.site .spt-news-item.lead { grid-column: 1 / -1; }
 .spt-news.site .spt-news-item.lead .spt-news-img { aspect-ratio: auto; height: 140px; }
 .spt-news.site .spt-news-item.lead .spt-news-title { font-size: 1.45em; }
+/*
+ * News look by universe: a light newspaper in Modern, a dark feed in Cyberpunk and Space opera.
+ * Screens with a look of their own (phosphor, khaki, federal, amber slates, HUDs, LCD) keep it, pictures included.
+ */
+body:not([data-spt-universe="cyberpunk"]):not([data-spt-universe="spaceopera"]) .spt-player-phone:not(:is(.spt-skin-console, .spt-skin-military, .spt-skin-federal, .spt-skin-mobile, .spt-skin-neural, .spt-skin-jack, .spt-skin-field, .spt-skin-fieldglitch)) {
+  --news-bg: #fbfaf6; --news-fg: #1b1b1b; --news-line: rgba(0,0,0,0.12); --news-hover: rgba(0,0,0,0.04); --news-img: rgba(0,0,0,0.08); --news-accent: #1b1b1b;
+}
+body:is([data-spt-universe="cyberpunk"], [data-spt-universe="spaceopera"]) .spt-player-phone:not(:is(.spt-skin-console, .spt-skin-military, .spt-skin-federal, .spt-skin-mobile, .spt-skin-neural, .spt-skin-jack, .spt-skin-field, .spt-skin-fieldglitch)) {
+  --news-bg: #0b0e12; --news-fg: #e4e9ee; --news-line: rgba(255,255,255,0.1); --news-hover: rgba(255,255,255,0.05); --news-img: rgba(255,255,255,0.06); --news-accent: var(--spt-uni, #7fd4ff);
+}
+.spt-player-phone :is(.spt-news, .spt-news-article) { background: var(--news-bg, transparent); color: var(--news-fg, inherit); }
+.spt-player-phone .spt-news-item { border-bottom-color: var(--news-line, var(--skin-line-soft, rgba(128,128,128,0.2))); }
+.spt-player-phone .spt-news-item:hover { background: var(--news-hover, var(--skin-hover, rgba(128,128,128,0.08))); }
+.spt-player-phone .spt-news-img { background-color: var(--news-img, rgba(128,128,128,0.2)); }
+.spt-player-phone :is(.spt-news-mast, .spt-news-item.lead .spt-news-title) { color: var(--news-accent, inherit); }
 .spt-news-article .spt-news-h { font-family: Georgia, "Times New Roman", serif; font-size: 1.35em; line-height: 1.2; margin: 0.2rem 0 0.6rem; border: none; }
 /* GM panel, Apps tab. */
 .spt-app-body { padding: 6px 10px 8px; }

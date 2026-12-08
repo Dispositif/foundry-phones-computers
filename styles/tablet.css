@@ -253,3 +253,6 @@
   92% { transform: translateX(3px); clip-path: inset(60% 0 10% 0); filter: hue-rotate(80deg); }
   93% { transform: none; filter: blur(1px); }
 }
+
+/* Field slate: news pictures in the screen's amber, like its text. */
+.spt-player-phone.spt-skin-field :is(.spt-news-img, .spt-news-article img) { filter: grayscale(1) sepia(1) saturate(2.6) brightness(0.95); }

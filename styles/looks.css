@@ -185,7 +185,7 @@
 .spt-player-phone.spt-skin-console .spt-phone-top strong::after,
 .spt-player-phone.spt-skin-console .spt-phone-empty::after { content: "█"; margin-left: 4px; animation: spt-blink 1s steps(1) infinite; }
 .spt-player-phone.spt-skin-console .window-content button:hover { background: rgba(57,255,106,0.15); }
-.spt-player-phone.spt-skin-console img { filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(3); }
+.spt-player-phone.spt-skin-console :is(img, .spt-news-img) { filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(3); }
 @keyframes spt-blink { 50% { opacity: 0; } }
 
 /* Secure (military) look: khaki and black, upper case, banner */
