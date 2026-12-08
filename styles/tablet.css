@@ -256,3 +256,5 @@
 
 /* Field slate: every picture lightly tinted in the screen's amber (the module's own icons stay as they are). */
 .spt-player-phone.spt-skin-field :is(img:not([src*="soren-phones-computers/icons/"]), .spt-news-img) { filter: sepia(0.45) saturate(1.2) hue-rotate(-10deg) brightness(0.95); }
+/* Pad Pure: the same light amber on the news pictures only. */
+.spt-player-phone.spt-skin-pad :is(.spt-news-img, .spt-news-article img) { filter: sepia(0.45) saturate(1.2) hue-rotate(-10deg) brightness(0.95); }
