@@ -18,3 +18,16 @@ Lafitte Motel | 555-0200 | public
 
 # Others
 `;
+
+/**
+ * Sci-fi sample (Cyberpunk, Space opera): shown instead of the one above while the GM hasn't edited
+ * the directory. security: the localized name of the security line.
+ */
+export function scifiDirectorySample(security = "Security") {
+  return `T. Anderson | NC-1999 | pin
+Doc Nakamura | NC-4410 | public
+Mama Lin | NC-0808 | pin
+${security} | NC-0911 | public
+Taxi | NC-2200 | public
+`;
+}

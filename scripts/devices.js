@@ -4,6 +4,7 @@ import { esc, maskedLabel, norm, randomNumber, isMasked } from "./util.js";
 import { t } from "./i18n.js";
 import { UNIVERSES, satellitePolicy, storedUniverseKey, universe, universeKey } from "./universes.js";
 import { deviceName, randomEmail } from "./names.js";
+import { DIRECTORY_SAMPLE, scifiDirectorySample } from "./directory-sample.js";
 /* -------------------------------------------- */
 /*  Model: phones, contacts, history            */
 /* -------------------------------------------- */
@@ -599,9 +600,14 @@ export function findContact(phone, str) {
   return contactsOf(phone).find((c) => norm(c.name) === s || (c.number && norm(c.number) === s)) ?? null;
 }
 
-/** Directory text, as edited by the GM (a New Orleans sample by default). */
+/**
+ * Directory text, as edited by the GM. Untouched (still the default New Orleans sample), a sci-fi
+ * universe shows its own short sample instead; the GM's first edit stores it like any other text.
+ */
 export function directoryText() {
-  return game.settings.get(MODULE_ID, "directory") ?? "";
+  const text = game.settings.get(MODULE_ID, "directory") ?? "";
+  if (text === DIRECTORY_SAMPLE && ["cyberpunk", "spaceopera"].includes(universeKey())) return scifiDirectorySample(t("Directory.SampleSecurity"));
+  return text;
 }
 
 /*

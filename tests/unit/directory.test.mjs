@@ -2,7 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FakeActor, load, setWorld } from "./shim.mjs";
 
-const { npcDirectory, findNpc, directoryActor } = await load("devices.js");
+const { npcDirectory, findNpc, directoryActor, saveNpc, directoryText } = await load("devices.js");
+const { DIRECTORY_SAMPLE } = await load("directory-sample.js");
 
 const DIR = `# Section title
 Paul Martin | 555-0101 | public
@@ -46,4 +47,30 @@ test("directoryActor: nothing when ambiguous, player-owned or unnamed", () => {
   assert.equal(directoryActor("555-0102"), null);
   assert.equal(directoryActor("555-9999"), null);
   assert.equal(directoryActor("Numéro masqué"), null);
+});
+
+test("sci-fi universes: the untouched sample becomes the short sci-fi list", () => {
+  for (const universe of ["cyberpunk", "spaceopera"]) {
+    setWorld({ directory: DIRECTORY_SAMPLE, settings: { universe } });
+    assert.deepEqual(npcDirectory().map((e) => [e.name, e.number, e.pub, e.pin]), [
+      ["T. Anderson", "NC-1999", false, true],
+      ["Doc Nakamura", "NC-4410", true, false],
+      ["Mama Lin", "NC-0808", false, true],
+      ["SPT.Directory.SampleSecurity", "NC-0911", true, false],
+      ["Taxi", "NC-2200", true, false]
+    ]);
+  }
+  setWorld({ directory: DIRECTORY_SAMPLE, settings: { universe: "modern" } });
+  assert.equal(findNpc("555-0202")?.name, "Gino's Pizza");
+});
+
+test("sci-fi universes: a directory the GM edited is kept", async () => {
+  setWorld({ directory: DIR, settings: { universe: "cyberpunk" } });
+  assert.equal(findNpc("555-0101")?.name, "Paul Martin");
+  // The GM's first edit of the sci-fi sample stores it, with the change.
+  setWorld({ directory: DIRECTORY_SAMPLE, settings: { universe: "spaceopera" } });
+  assert.equal(await saveNpc({ name: "Dock master", number: "NC-3030", pub: true }), true);
+  setWorld({ directory: directoryText(), settings: { universe: "modern" } });
+  assert.equal(findNpc("NC-4410")?.name, "Doc Nakamura");
+  assert.equal(findNpc("NC-3030")?.name, "Dock master");
 });

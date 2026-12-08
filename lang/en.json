@@ -789,6 +789,7 @@
       "Title": "Directory",
       "Hint": "One NPC per line: <code>Name | number</code>, then any of: <code>| public</code> (anyone can look it up), <code>| pin</code> (pinned NPC), <code>| off</code> (unassigned number). Lines starting with <code>#</code> are section titles.",
       "Placeholder": "# Scenario&#10;Marlin Hunt | 555-0242&#10;# Public&#10;Pizza Delta | 555-0202 | public",
+      "SampleSecurity": "Security",
       "Unknown": "unknown number",
       "Taken": "{number} is already in the directory ({name}).",
       "IsDevice": "{number} is already a device number.",

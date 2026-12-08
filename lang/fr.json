@@ -789,6 +789,7 @@
       "Title": "Annuaire",
       "Hint": "Un PNJ par ligne : <code>Nom | numéro</code>, puis au choix : <code>| public</code> (tout le monde peut le trouver), <code>| pin</code> (PNJ épinglé), <code>| off</code> (numéro non attribué). Les lignes commençant par <code>#</code> sont des titres.",
       "Placeholder": "# Scénario&#10;Marlin Hunt | 555-0242&#10;# Public&#10;Pizza Delta | 555-0202 | public",
+      "SampleSecurity": "Sécurité",
       "Unknown": "numéro inconnu",
       "Taken": "{number} est déjà dans l'annuaire ({name}).",
       "IsDevice": "{number} est déjà le numéro d'un appareil.",
