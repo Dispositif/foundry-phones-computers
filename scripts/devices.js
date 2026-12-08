@@ -37,7 +37,7 @@ export const MODELS = {
   computer: { get label() { return t("Model.computer"); }, icon: "fa-laptop", sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg", satellite: true },
   desktop: { get label() { return t("Model.desktop"); }, icon: "fa-desktop", fixed: true, sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg" },
   // Sci-fi wrist comm: calls and short texts, holographic calls.
-  pebble: { get label() { return t("Model.pebble"); }, callScreen: true, callFace: true, menu: true, idAddress: true, neverOff: true, icon: "fa-circle-dot", sms: true, callerId: true, attachments: false, attOption: true, ring: "ring-cyber.ogg", notif: "notif-scifi.ogg", satellite: true },
+  pebble: { get label() { return t("Model.pebble"); }, callScreen: true, callFace: true, menu: true, idAddress: true, neverOff: true, wordsOnly: true, icon: "fa-circle-dot", sms: true, callerId: true, attachments: false, attOption: true, ring: "ring-cyber.ogg", notif: "notif-scifi.ogg", satellite: true },
   // Neural HUD (Cyberpunk): an implant, no body. Its overlay opens from the floating button. Own look: "neural".
   neural: { get label() { return t("Model.neural"); }, callScreen: true, callFace: true, menu: true, idAddress: true, implant: true, wordsOnly: true, icon: "fa-eye", sms: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "notif-scifi.ogg", satellite: true },
   // Sci-fi ship (or station) console: an installed computer whose messages read as a chat. Own look: "tech".
