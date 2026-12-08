@@ -42,7 +42,8 @@
       "pad": "Tablette",
       "pebble": "Galet",
       "neural": "Neuro HUD",
-      "shipconsole": "Console"
+      "shipconsole": "Console",
+      "walkie": "Talkie-walkie"
     },
     "NoPlace": "Sans lieu (accès réseau)",
     "NoHolder": "Sans possesseur",
@@ -883,7 +884,8 @@
         "pad": "Appels, messages, documents",
         "pebble": "Appels, messages, appels holo",
         "neural": "Appels, messages, images et documents sous les yeux",
-        "shipconsole": "Appels, messages, documents"
+        "shipconsole": "Appels, messages, documents",
+        "walkie": "Canal, appuyer pour parler"
       },
       "Npc": "PNJ…",
       "NpcName": "Nom du PNJ",
@@ -1187,6 +1189,30 @@
       "Logbook": "Journal de bord",
       "AppHint": "Une note par appareil, écrite par celui qui le tient. Smartphones, mobiles, Pads, laptops, terminaux, consoles (journal de bord), galets et Neuro HUD. Vous pouvez la pré-remplir dans l'appareil.",
       "Placeholder": "Écrire une note…"
+    },
+    "Walkie": {
+      "Channel": "CH",
+      "Tx": "TX",
+      "Rx": "RX",
+      "Jammed": "BROUILLÉ",
+      "Monitor": "MON",
+      "ChDown": "Canal précédent",
+      "ChUp": "Canal suivant",
+      "MonitorHint": "Écoute : ouvre le squelch, on entend le souffle du canal vide",
+      "Talk": "Appuyer pour parler",
+      "TalkHint": "Maintenir pour parler (ou maintenir la barre d'espace quand cette fenêtre est devant)",
+      "GmHint": "Radio du MJ : atteint et entend toutes les scènes. Maintenir pour parler en PNJ.",
+      "Keybinding": "Talkie-walkie : appuyer pour parler",
+      "KeybindingHint": "Maintenir pour parler sur la fenêtre de talkie-walkie au premier plan.",
+      "NewHint": "Pas de numéro : un canal (1 à 16). Tous les talkies allumés sur le même canal et dans la même scène entendent celui qui appuie. Un brouilleur en fait du bruit. Le talkie d'un PNJ (ou de personne) est la radio du MJ : il atteint toutes les scènes.",
+      "OnAir": "{name} émet",
+      "Open": "Ouvrir le talkie-walkie",
+      "Speaks": "{name} parle dans son talkie (canal {channel})",
+      "GmVoice": "Une voix (MJ)",
+      "GmSpeaks": "Une voix (MJ) parle dans le talkie (canal {channel})",
+      "GmRadio": "Talkies-walkies",
+      "GmTalk": "Parler · canal {channel}",
+      "GmTalkHint": "Maintenir pour parler sur ce canal, voix anonyme"
     }
   }
 }

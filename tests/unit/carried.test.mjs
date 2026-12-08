@@ -26,10 +26,10 @@ async function warnings(fn) {
   }
 }
 
-test("carriedPhone: every carried model can be picked; installed devices and jammers never", () => {
+test("carriedPhone: every carried model can be picked; installed devices, jammers and walkies never", () => {
   for (const [key, m] of Object.entries(MODELS)) {
     const user = agent([key]);
-    const expected = m.fixed || m.jammer ? null : key;
+    const expected = m.fixed || m.noNumber ? null : key;
     assert.equal(model(carriedPhone(user)), expected, key);
   }
 });

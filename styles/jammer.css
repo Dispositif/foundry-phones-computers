@@ -226,3 +226,105 @@
 .spt-tab-body > section > * { flex-shrink: 0; }
 .spt-gm .spt-tile { min-height: 64px; justify-content: center; }
 .spt-gthread-head .spt-addr { font-size: 0.8em; opacity: 0.55; font-family: monospace; }
+
+/* ---------- Walkie-talkie: speaker grille, channel screen, push-to-talk ---------- */
+.application.spt-walkie-window.spt-framed:not(.minimized) {
+  --wk-body: linear-gradient(160deg, #3a3c40, #232428 55%, #141517);
+  --wk-edge: #000; --wk-ink: #b9bdc4; --wk-accent: #f39a1e;
+  --wk-lcd: #9fb39a; --wk-lcd-ink: #1c2a1a; --wk-talk: linear-gradient(#4a4d52, #2a2c30);
+  padding: 30px 18px 16px; border-radius: 22px 22px 26px 26px; overflow: visible;
+  background: var(--wk-body);
+  box-shadow: 0 0 0 1px var(--wk-edge), 0 22px 40px rgba(0,0,0,0.6), inset 0 2px 2px rgba(255,255,255,0.1), inset 0 -3px 6px rgba(0,0,0,0.5);
+}
+.spt-walkie-window.spt-framed:not(.minimized) > .window-header { height: 26px; padding: 0 12px; color: var(--wk-ink); }
+.spt-walkie-window.spt-framed:not(.minimized) > .window-header .window-title { font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+.spt-walkie-window.spt-framed:not(.minimized) > .window-header .header-control { width: 15px; height: 15px; font-size: 9px; }
+.spt-walkie-window:not(.minimized) > .window-content { padding: 0; background: transparent; overflow: visible; }
+/* Rubber antenna, power knob, light, side talk key */
+.spt-walkie-antenna { left: 26px; top: -62px; width: 13px; height: 66px; border-radius: 7px 7px 3px 3px; background: linear-gradient(90deg, #2b2b2b, #0c0c0c 70%); box-shadow: inset 0 -10px 0 -6px #444; }
+.spt-walkie-window .spt-walkie-knob {
+  pointer-events: auto; cursor: pointer; right: 30px; top: -16px; width: 26px; height: 20px; min-height: 0; margin: 0; padding: 0;
+  border: 1px solid #000; border-radius: 5px 5px 2px 2px; background: repeating-linear-gradient(90deg, #2a2b2d 0 2px, #4b4d50 2px 4px);
+}
+.spt-walkie-window .spt-walkie-knob::after { content: ""; position: absolute; left: 50%; top: 2px; width: 2px; height: 7px; margin-left: -1px; background: #ccc; transform: rotate(-35deg); transform-origin: 50% 100%; transition: transform 0.15s; }
+.spt-walkie-window.spt-walkie-on .spt-walkie-knob::after { transform: rotate(35deg); background: var(--wk-accent); }
+.spt-walkie-window .window-header .spt-walkie-led { flex: 0 0 auto; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #2a0a08; box-shadow: inset 0 1px 2px #000; }
+.spt-walkie-window.spt-walkie-on .spt-walkie-led { background: #3a2a0a; }
+.spt-walkie-window.spt-walkie-tx .spt-walkie-led { background: #ff3b30; box-shadow: 0 0 8px #ff3b30; }
+.spt-walkie-window.spt-walkie-rx .spt-walkie-led { background: #4cd964; box-shadow: 0 0 8px #4cd964; }
+.spt-walkie-window.spt-walkie-jam .spt-walkie-led { background: #ffcc00; box-shadow: 0 0 8px #ffcc00; animation: spt-pager-blink 0.4s steps(2, start) infinite; }
+.spt-walkie-window .spt-walkie-side {
+  pointer-events: auto; cursor: pointer; left: -8px; top: 130px; width: 10px; height: 76px; min-height: 0; margin: 0; padding: 0;
+  border: 1px solid #000; border-radius: 5px 0 0 5px; background: linear-gradient(90deg, #f0802a, #b8501a);
+}
+.spt-walkie-military .spt-walkie-side { background: linear-gradient(90deg, #5a5f3c, #2f331f); }
+.spt-walkie-window.spt-walkie-tx .spt-walkie-side { left: -5px; }
+/* Face */
+.spt-walkie { display: flex; flex-direction: column; gap: 10px; color: var(--wk-ink); user-select: none; }
+.spt-walkie-grille { height: 84px; border-radius: 10px; background: radial-gradient(circle, #050505 1.6px, transparent 2px) 0 0 / 7px 7px, #1e1f22; box-shadow: inset 0 2px 4px #000; }
+.spt-walkie-lcd {
+  position: relative; display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; align-items: end; column-gap: 6px;
+  min-height: 52px; padding: 6px 9px; border-radius: 5px; background: #2b2d2a; color: var(--wk-lcd-ink);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.6), 0 0 0 2px #111;
+  font-family: "Courier New", monospace;
+}
+.spt-walkie.on .spt-walkie-lcd { background: var(--wk-lcd); }
+.spt-walkie-lcd small { font-size: 10px; font-weight: bold; align-self: start; }
+.spt-walkie-lcd b { font-size: 30px; line-height: 1; letter-spacing: 1px; }
+.spt-walkie-lcd em { grid-column: 3; grid-row: 1; justify-self: end; align-self: start; font: bold 11px/1 "Courier New", monospace; }
+.spt-walkie-who { grid-column: 1 / -1; grid-row: 2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; }
+.spt-walkie-bars { grid-column: 3; grid-row: 1 / 3; align-self: end; display: flex; align-items: flex-end; gap: 2px; height: 16px; }
+.spt-walkie-bars i { width: 3px; background: currentColor; opacity: 0.18; }
+.spt-walkie-bars i:nth-child(1) { height: 25%; } .spt-walkie-bars i:nth-child(2) { height: 50%; }
+.spt-walkie-bars i:nth-child(3) { height: 75%; } .spt-walkie-bars i:nth-child(4) { height: 100%; }
+.spt-walkie.rx .spt-walkie-bars i, .spt-walkie.tx .spt-walkie-bars i { opacity: 1; }
+.spt-walkie.jam .spt-walkie-bars i { opacity: 1; animation: spt-pager-blink 0.3s steps(2, start) infinite; }
+.spt-walkie.jam .spt-walkie-bars i:nth-child(odd) { animation-delay: 0.15s; }
+.spt-walkie-keys { display: flex; gap: 6px; }
+.spt-walkie .spt-walkie-keys button {
+  flex: 1; min-height: 0; height: 26px; margin: 0; padding: 0; border: 1px solid #000; border-radius: 5px;
+  background: linear-gradient(#3b3d41, #222326); color: var(--wk-ink); font: bold 11px/1 sans-serif; letter-spacing: 0.05em;
+  box-shadow: 0 2px 2px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.spt-walkie .spt-walkie-keys button:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.spt-walkie .spt-walkie-keys button.active { color: var(--wk-accent); }
+.spt-walkie .spt-walkie-talk {
+  min-height: 0; height: 40px; margin: 0; border: 1px solid #000; border-radius: 8px; background: var(--wk-talk);
+  color: var(--wk-ink); font: 10px/1 sans-serif; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; touch-action: none;
+  box-shadow: 0 3px 3px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.spt-walkie .spt-walkie-talk { color: color-mix(in srgb, var(--wk-ink) 50%, transparent); }
+.spt-walkie.tx .spt-walkie-talk { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(0,0,0,0.6); color: #ff6b61; }
+.spt-walkie button:disabled { opacity: 0.45; cursor: default; }
+/* Tall lower body, as on the real thing: grip ridges */
+.spt-walkie-base { height: 64px; margin: 2px 6px 0; border-radius: 6px 6px 14px 14px; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 2px, transparent 2px 9px); opacity: 0.8; }
+.spt-walkie-gm { margin: 0; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.15); font-size: 10px; line-height: 1.3; color: #e6b450; }
+/* Military look: olive drab, stencil-white keys */
+.application.spt-walkie-window.spt-walkie-military.spt-framed:not(.minimized) {
+  --wk-body: linear-gradient(160deg, #5d6342, #464b30 55%, #2f3320); --wk-ink: #e4e2cf; --wk-accent: #ffd34d;
+  --wk-lcd: #b9c27a; --wk-lcd-ink: #1f2410; --wk-talk: linear-gradient(#3e4229, #2a2d1b);
+}
+.spt-walkie-military .spt-walkie-grille { background: repeating-linear-gradient(0deg, #1d2012 0 4px, #3d4228 4px 8px); }
+.spt-walkie-military .spt-walkie .spt-walkie-keys button { background: linear-gradient(#4a4f33, #31351f); font-family: "Courier New", monospace; }
+.spt-walkie-military .spt-walkie-antenna { width: 9px; height: 90px; top: -86px; background: linear-gradient(90deg, #3a3d28, #15160d 70%); }
+/* Floating button: lit while the walkie talks or hears */
+#spt-phone-fab .spt-fab-walkie.tx { background: #8e1b14; color: #fff; }
+#spt-phone-fab .spt-fab-walkie.rx { background: #1f7a35; color: #fff; animation: spt-fab-jam 1.2s ease-out infinite; }
+#spt-phone-fab .spt-fab-walkie.jam { background: #7a6a10; color: #fff; }
+.spt-gm .spt-jam-state.spt-walkie-state { background: rgba(76,217,100,0.18); color: #8fe3a0; }
+/* Table notice: who talks on which channel, a few seconds */
+#spt-walkie-toasts { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 1000; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.spt-walkie-toast { display: flex; align-items: center; gap: 10px; padding: 10px 22px; border-radius: 22px; background: rgba(20,22,20,0.9); color: #eef3e8; font-size: 17px; font-weight: 600; box-shadow: 0 3px 12px rgba(0,0,0,0.55), 0 0 0 1px rgba(143,227,160,0.35); animation: spt-walkie-toast-in 0.2s ease; transition: opacity 0.4s; }
+.spt-walkie-toast.leaving { opacity: 0; }
+.spt-walkie-toast i { color: #8fe3a0; font-size: 20px; animation: spt-pager-blink 1s steps(2, start) infinite; }
+@keyframes spt-walkie-toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+/* GM panel, Send tab: talk on a channel the players' walkies are on */
+.spt-gm-radio { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk { flex: 1 1 200px; display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 0; height: auto; margin: 0; padding: 12px 16px; border: 1px solid rgba(143,227,160,0.5); border-radius: 10px; background: rgba(76,217,100,0.14); color: inherit; text-align: left; cursor: pointer; user-select: none; touch-action: none; }
+body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk:hover { background: rgba(76,217,100,0.22); }
+body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk > i { font-size: 26px; color: #8fe3a0; }
+body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk span { display: flex; flex-direction: column; line-height: 1.25; }
+body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk b { font-size: 15px; }
+body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk small { opacity: 0.7; }
+body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk.tx { background: rgba(192,57,43,0.4); border-color: #ff5a4f; }
+body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk.tx > i { color: #ff8a7a; }

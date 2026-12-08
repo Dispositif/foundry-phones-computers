@@ -48,6 +48,12 @@ const BRANDS = {
       Digital: ["VT%##", "VAXstation %0"],
       Bull: ["Questar %##"],
       Tandy: ["%000 {SX|TX|HX}"]
+    },
+    walkie: {
+      Motorola: ["MT-%#00", "Spirit %#"],
+      Kenwood: ["TK-%#0", "TH-%#"],
+      Uniden: ["Bearcat %#0"],
+      Realistic: ["TRC-%#"]
     }
   },
   modern: {
@@ -97,6 +103,12 @@ const BRANDS = {
       Lenovo: ["ThinkCentre M%0", "IdeaCentre %"],
       Asus: ["ExpertCenter D%"],
       Fujitsu: ["Esprimo P%#"]
+    },
+    walkie: {
+      Motorola: ["Talkabout T%#0", "XT%#0"],
+      Midland: ["G%#", "XT%0"],
+      Cobra: ["ACX%#0"],
+      Kenwood: ["PKT-%#"]
     }
   },
   cyberpunk: {

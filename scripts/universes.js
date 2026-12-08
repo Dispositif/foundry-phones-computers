@@ -44,8 +44,9 @@ const SCIFI_SOUNDS = {
 };
 export const UNIVERSES = {
   retro: {
-    models: ["landline", "pager", "mobile", "brick", "desktop", "jammer"],
+    models: ["landline", "pager", "mobile", "brick", "desktop", "walkie", "jammer"],
     themes: {
+      walkie: ["standard", "military"],
       landline: ["modern", "vintage"],
       mobile: ["standard", "flip"],
       brick: ["standard"],
@@ -55,8 +56,9 @@ export const UNIVERSES = {
     defaultModel: "mobile"
   },
   modern: {
-    models: ["smartphone", "mobile", "satphone", "pager", "computer", "desktop", "landline", "jammer"],
+    models: ["smartphone", "mobile", "satphone", "pager", "computer", "desktop", "landline", "walkie", "jammer"],
     themes: {
+      walkie: ["standard", "military"],
       smartphone: ["standard", "military", "clamsilver", "clamblack", "clamburgundy"],
       mobile: ["standard", "flip"],
       satphone: ["standard"],

@@ -42,7 +42,8 @@
       "pad": "Tablet",
       "pebble": "Pebble",
       "neural": "Neural HUD",
-      "shipconsole": "Console"
+      "shipconsole": "Console",
+      "walkie": "Walkie-talkie"
     },
     "NoPlace": "No location (network access)",
     "NoHolder": "No holder",
@@ -883,7 +884,8 @@
         "pad": "Calls, chat, documents",
         "pebble": "Calls, texts, holo calls",
         "neural": "Calls, messages, images and documents in sight",
-        "shipconsole": "Calls, chat, documents"
+        "shipconsole": "Calls, chat, documents",
+        "walkie": "Channel, push to talk"
       },
       "Npc": "NPC…",
       "NpcName": "NPC name",
@@ -1187,6 +1189,30 @@
       "Logbook": "Logbook",
       "AppHint": "One note per device, written by whoever holds it. Smartphones, mobiles, pads, laptops, terminals, consoles (logbook), pebbles and Neural HUD. You can write it beforehand in the device.",
       "Placeholder": "Write a note…"
+    },
+    "Walkie": {
+      "Channel": "CH",
+      "Tx": "TX",
+      "Rx": "RX",
+      "Jammed": "JAM",
+      "Monitor": "MON",
+      "ChDown": "Channel down",
+      "ChUp": "Channel up",
+      "MonitorHint": "Monitor: open the squelch and hear the empty channel hiss",
+      "Talk": "Push to talk",
+      "TalkHint": "Hold to talk (or hold the Space bar while this window is in front)",
+      "GmHint": "GM radio: reaches and hears every scene. Hold to talk as the NPC.",
+      "Keybinding": "Walkie-talkie: push to talk",
+      "KeybindingHint": "Hold to talk on the walkie-talkie window in front.",
+      "NewHint": "No number: a channel (1 to 16). Every walkie switched on, on the same channel and in the same scene, hears who holds the talk button. A jammer turns it into noise. An NPC's walkie (or one held by nobody) is the GM's radio: it reaches every scene.",
+      "OnAir": "{name} on the air",
+      "Open": "Open the walkie-talkie",
+      "Speaks": "{name} talks on the walkie-talkie (channel {channel})",
+      "GmVoice": "A voice (GM)",
+      "GmSpeaks": "A voice (GM) talks on the walkie-talkie (channel {channel})",
+      "GmRadio": "Walkie-talkies",
+      "GmTalk": "Talk · channel {channel}",
+      "GmTalkHint": "Hold to talk on this channel, as an unnamed voice"
     }
   }
 }

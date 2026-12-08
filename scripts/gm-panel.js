@@ -1,7 +1,8 @@
 import { attChipHtml, attFromDrop, pickImage } from "./attachments.js";
 import { ApplicationV2, DialogV2, HandlebarsApplicationMixin, MASKED, MODES, MODULE_ID, moduleVersion } from "./constants.js";
 import { filesOverview, previewDoc, previewEntry, previewFile, setFileStates } from "./files.js";
-import { allJammers, allPhones, callsOn, carriedPhone, createPhone, deadZoneScenes, deleteNpc, directoryRows, displayName, findNpc, freeNpcNumber, getLog, getPhoneData, gmName, hasSignal, holderName, holders, iconOf, inDeadZone, isComputer, isFixed, isJammer, isMailStyle, isNpcHeld, isOffNumber, isSatellite, isSecure, isUnknownNumber, jammedScenes, keyFor, landlineUsers, modelLabel, modelOf, modeOf, msgOn, nameUnknown, newTheme, npcDirectory, npcId, npcLabel, patchLog, patchNpc, phoneLabel, phonesByNumber, publicName, randomAddress, sameConv, saveNpc, secureWith, setSecureWith, sharedUsers, unmarkPhone, unreadCount, userDeadZone, viaSatellite } from "./devices.js";
+import { allJammers, allPhones, allWalkies, isWalkie, callsOn, carriedPhone, createPhone, deadZoneScenes, deleteNpc, directoryRows, displayName, findNpc, freeNpcNumber, getLog, getPhoneData, gmName, hasSignal, holderName, holders, iconOf, inDeadZone, isComputer, isFixed, isJammer, isMailStyle, isNpcHeld, isOffNumber, isSatellite, isSecure, isUnknownNumber, jammedScenes, keyFor, landlineUsers, modelLabel, modelOf, modeOf, msgOn, nameUnknown, newTheme, npcDirectory, npcId, npcLabel, patchLog, patchNpc, phoneLabel, phonesByNumber, publicName, randomAddress, sameConv, saveNpc, secureWith, setSecureWith, sharedUsers, unmarkPhone, unreadCount, userDeadZone, viaSatellite } from "./devices.js";
+import { channelOf, gmRadioChannels, startGmTalk, stopGmTalk } from "./walkie.js";
 import { directoryDialog, editPhoneDialog, giveDialog, newPhoneDialog, quickKinds } from "./dialogs.js";
 import { copyJournalLink } from "./journal-links.js";
 import { openPhone } from "./main.js";
@@ -684,7 +685,8 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
     const threads = { npc: allThreads.filter((th) => !th.agents), agents: allThreads.filter((th) => th.agents), actors: agentActors(phones) };
     // Only the tab shown is computed (its own part of the state is settled when it shows: recipient, mode…).
     // The tab bar's badges and counts are computed every time.
-    const send = tab === "send" ? this._sendContext(phones) : {};
+    // Radio: a talk button per channel a connected PC's walkie is on.
+    const send = tab === "send" ? { ...this._sendContext(phones), radio: gmRadioChannels() } : {};
     return {
       ...this._statusContext(phones),
       tab,
@@ -1043,9 +1045,11 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
       if (shared.length) return { key: "shared", cat: "none", order: 4, name: t("Gm.Shared"), img: null, icon: "fa-users" };
       return { key: "none", cat: "none", order: 5, name: t("Gm.Nobody"), img: null, icon: "fa-ghost" };
     };
-    // Jammers are listed with their carrier, never as recipients.
-    const jammers = allJammers().sort((a, b) => phoneLabel(a).localeCompare(phoneLabel(b)));
-    for (const p of [...phones, ...jammers]) {
+    // Jammers and walkie-talkies are listed with their carrier, never as recipients.
+    const byLabel = (a, b) => phoneLabel(a).localeCompare(phoneLabel(b));
+    const jammers = allJammers().sort(byLabel);
+    const walkies = allWalkies().sort(byLabel);
+    for (const p of [...phones, ...walkies, ...jammers]) {
       const g = groupOf(p);
       if (!groups.has(g.key)) groups.set(g.key, { ...g, devices: [] });
       const model = modelOf(p.phone);
@@ -1075,6 +1079,9 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
         pub: !!p.phone.pub,
         filter: messagesFilter(p, npcThreadsAll),
         jammer: isJammer(p.phone),
+        noNumber: !!model.noNumber,
+        channel: isWalkie(p.phone) ? String(channelOf(p.phone)).padStart(2, "0") : null,
+        channelOn: isWalkie(p.phone) && modeOf(p.phone) !== "off",
         jamOn: isJammer(p.phone) && !!p.phone.jamming && !p.phone.jamFailed,
         jamFailed: isJammer(p.phone) && !!p.phone.jamming && !!p.phone.jamFailed
       });
@@ -1095,6 +1102,24 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
   _onRender(context, options) {
     super._onRender?.(context, options);
     PhonePanel.instance = this;
+    // Radio buttons: held down to talk on the channel, released to stop.
+    for (const b of this.element.querySelectorAll("[data-spt-gm-talk]")) {
+      b.addEventListener("pointerdown", (ev) => {
+        if (ev.button !== 0) return;
+        ev.preventDefault();
+        const ch = Number(b.dataset.sptGmTalk);
+        startGmTalk(ch);
+        b.classList.add("tx");
+        const up = () => {
+          b.classList.remove("tx");
+          document.removeEventListener("pointerup", up);
+          document.removeEventListener("pointercancel", up);
+          stopGmTalk(ch);
+        };
+        document.addEventListener("pointerup", up);
+        document.addEventListener("pointercancel", up);
+      });
+    }
     // Settings view: each field saves on change.
     for (const el of this.element.querySelectorAll("[data-setting]")) {
       el.addEventListener("change", async () => {

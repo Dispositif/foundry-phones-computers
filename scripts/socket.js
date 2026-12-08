@@ -10,6 +10,7 @@ import { closeDial, endLive, openDial, openLive, openRinging } from "./live-call
 import { receiveShow } from "./share.js";
 import { onDocRequest, onFileContent, onFileRequest } from "./files.js";
 import { onJamSound, onJammerRequest } from "./jammer.js";
+import { onWalkie, onWalkieSet } from "./walkie.js";
 import { onNewsRequest } from "./newsfeed.js";
 import { onPlayerNote } from "./notes.js";
 import { deviceNotice, isActiveGM, playLocal, rerenderAll } from "./util.js";
@@ -140,6 +141,12 @@ export function onSocket(data, senderId) {
       break;
     case "jammer":
       if (isActiveGM()) onJammerRequest(data);
+      break;
+    case "walkie":
+      onWalkie(data);
+      break;
+    case "walkieSet":
+      if (isActiveGM()) onWalkieSet(data);
       break;
     case "playerHangup":
       if (isActiveGM()) onPlayerHangup(data);

@@ -11,9 +11,10 @@
 import { LEGACY_IDS, MODULE_ID, SHEET_ID, SOCKET } from "./constants.js";
 import { DIRECTORY_SAMPLE } from "./directory-sample.js";
 import { ensureDeviceItems, openSystemSheet, registerPhoneSheet } from "./item-sheet.js";
-import { MODELS, allPhones, createPhone, freeNpcNumber, freezeLooks, migrateModelKeys, migrateNeural, migrateSatphones, getPhoneData, isComputer, isFixed, isJammer, isPager, markPhone, npcDirectory, randomAddress, saveNpc, sharedUsers } from "./devices.js";
+import { MODELS, allPhones, createPhone, freeNpcNumber, freezeLooks, migrateModelKeys, migrateNeural, migrateSatphones, getPhoneData, isComputer, isFixed, isJammer, isPager, isWalkie, modelOf, markPhone, npcDirectory, randomAddress, saveNpc, sharedUsers } from "./devices.js";
 import { openPager } from "./pager.js";
 import { myJammers, openJammer, registerJammerHooks } from "./jammer.js";
+import { myWalkies, openWalkie, registerWalkie } from "./walkie.js";
 import { editPhoneDialog, giveDialog, newPhoneDialog, transferPhone } from "./dialogs.js";
 import { myPhones, updateFab } from "./fab.js";
 import { PhonePanel } from "./gm-panel.js";
@@ -74,12 +75,16 @@ function cyclePanelTabs() {
 export function openPhone(phoneUuid = null) {
   // A jammer has no screen: its own small window, for the GM too.
   if (phoneUuid && isJammer(getPhoneData(fromUuidSync(phoneUuid)))) return openJammer(phoneUuid);
+  // A walkie-talkie neither: its radio window.
+  if (phoneUuid && isWalkie(getPhoneData(fromUuidSync(phoneUuid)))) return openWalkie(phoneUuid);
   if (!game.user.isGM) {
     // A pager has its own window, next to the phone.
     if (phoneUuid && isPager(getPhoneData(fromUuidSync(phoneUuid)))) return openPager(phoneUuid, { latest: true });
     const mine = myPhones();
     if (!phoneUuid && mine.length && mine.every((p) => isPager(p.phone))) return mine.map((p) => openPager(p.item.uuid));
-    if (!phoneUuid && !mine.length && myJammers().length) return myJammers().map((p) => openJammer(p.item.uuid));
+    if (!phoneUuid && !mine.length && (myJammers().length || myWalkies().length)) {
+      return [...myWalkies().map((p) => openWalkie(p.item.uuid)), ...myJammers().map((p) => openJammer(p.item.uuid))];
+    }
   }
   const app = PlayerPhone.instance ?? new PlayerPhone();
   // Reopened with no device named (shortcut, main button): back to the carried device, not a landline left open.
@@ -106,6 +111,7 @@ export function openPhone(phoneUuid = null) {
 Hooks.once("init", () => {
   registerEnrichers();
   registerJammerHooks();
+  registerWalkie();
   registerPhoneSheet();
   // Templates: {{spt "Key" var=value}} and {{sptn "Key" n}} use the module's texts (Foundry's language).
   Handlebars.registerHelper("spt", (key, options) => t(key, options?.hash ?? {}));
@@ -494,7 +500,7 @@ function captionDevices(root) {
     const where = isFixed(phone)
       ? esc(game.scenes.get(phone.sceneId)?.name ?? t("NoPlace"))
       : esc(sharedUsers(item).length ? t("Gm.Shared") : t("Gm.Nobody"));
-    const address = isJammer(phone) ? "" : String(phone.number ?? "");
+    const address = modelOf(phone).noNumber ? "" : String(phone.number ?? "");
     const lock = phone.locked ? ` <i class="fas fa-lock spt-item-lock" title="${esc(t("Lock.Locked"))}"></i>` : "";
     const warn = phone.compromised ? ` <i class="fas fa-triangle-exclamation spt-compromised" title="${esc(t("Gm.Compromised"))}"></i>` : "";
     li.classList.add("spt-device-entry");

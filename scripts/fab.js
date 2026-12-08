@@ -1,13 +1,14 @@
 import { MODULE_ID } from "./constants.js";
 import { onRerender } from "./util.js";
 import { t, tn } from "./i18n.js";
-import { allPhones, deadZoneScenes, getLog, getPhoneData, holders, isFixed, isJammer, isPager, jammedScenes, landlineUsers, isJack, modeOf, modelOf, playerUnread, iconOf } from "./devices.js";
+import { allPhones, deadZoneScenes, getLog, getPhoneData, holders, isFixed, isJammer, isPager, isWalkie, jammedScenes, landlineUsers, isJack, modeOf, modelOf, playerUnread, iconOf } from "./devices.js";
 import { gmIncoming } from "./gm-actions.js";
 import { elapsed, liveCalls, liveOn } from "./live-call.js";
 import { openPanel, openPhone } from "./main.js";
 import { activeCall } from "./player-calls.js";
 import { hideDevice, shownDevice } from "./player-phone.js";
 import { myActiveJammers } from "./jammer.js";
+import { airOf, myWalkies, WalkieWindow } from "./walkie.js";
 import { frameKind } from "./frames.js";
 import { gmIcon } from "./universes.js";
 /* -------------------------------------------- */
@@ -82,8 +83,10 @@ export function updateFab() {
   const rooms = mine.filter((p) => isFixed(p.phone) && (!game.scenes.get(p.phone.sceneId) || landlineUsers(p.phone).some((u) => u.id === game.user.id)));
   // A jammer switched on gets its own red satellite (click = its window, to switch it off).
   const jammers = myActiveJammers();
+  // Walkie-talkies: a satellite each (click = the radio window), lit while receiving.
+  const walkies = myWalkies();
   // Always shown to a player who has a device to use (no setting), hidden otherwise.
-  const wanted = personal.length + rooms.length + jammers.length > 0;
+  const wanted = personal.length + rooms.length + jammers.length + walkies.length > 0;
   if (!wanted) return fab?.remove();
   if (!fab) fab = createFab();
   const before = fabPositions(fab);
@@ -122,6 +125,7 @@ export function updateFab() {
   satelliteButtons(fab, others, { ringing: ringsHere });
   roomButtons(fab, rooms, { unread: (p) => fabUnread(p.phone), ringing: ringsHere, live: onLine });
   jammerButtons(fab, jammers);
+  walkieButtons(fab, walkies);
   layoutFab(fab);
   markOpen(fab);
   markNew(fab, mine);
@@ -234,9 +238,9 @@ for (const hook of ["renderApplicationV2", "closeApplicationV2"]) {
 /** Small round button per other carried device (click = it becomes the main one). */
 function satelliteButtons(fab, phones, { ringing }) {
   const keep = new Set(phones.map((p) => p.item.uuid));
-  for (const b of fab.querySelectorAll(".spt-fab-sat:not(.spt-fab-jammer)")) if (!keep.has(b.dataset.uuid)) b.remove();
+  for (const b of fab.querySelectorAll(".spt-fab-sat:not(.spt-fab-extra)")) if (!keep.has(b.dataset.uuid)) b.remove();
   for (const p of phones) {
-    let b = [...fab.querySelectorAll(".spt-fab-sat:not(.spt-fab-jammer)")].find((x) => x.dataset.uuid === p.item.uuid);
+    let b = [...fab.querySelectorAll(".spt-fab-sat:not(.spt-fab-extra)")].find((x) => x.dataset.uuid === p.item.uuid);
     if (!b) {
       b = fabButton("spt-fab-sat");
       b.dataset.uuid = p.item.uuid;
@@ -258,7 +262,7 @@ function jammerButtons(fab, jammers) {
   for (const p of jammers) {
     let b = [...fab.querySelectorAll(".spt-fab-jammer")].find((x) => x.dataset.uuid === p.item.uuid);
     if (!b) {
-      b = fabButton("spt-fab-sat spt-fab-jammer");
+      b = fabButton("spt-fab-sat spt-fab-extra spt-fab-jammer");
       b.dataset.uuid = p.item.uuid;
       b.querySelector("i").className = `fas ${iconOf(p.phone)}`;
       fab.appendChild(b);
@@ -266,6 +270,27 @@ function jammerButtons(fab, jammers) {
     b.title = `${p.phone.label} — ${t("Jammer.FabHint")}`;
   }
 }
+
+/** Small round button per walkie-talkie: off = slashed, lit while it transmits or receives. */
+function walkieButtons(fab, walkies) {
+  const keep = new Set(walkies.map((p) => p.item.uuid));
+  for (const b of fab.querySelectorAll(".spt-fab-walkie")) if (!keep.has(b.dataset.uuid)) b.remove();
+  for (const p of walkies) {
+    let b = [...fab.querySelectorAll(".spt-fab-walkie")].find((x) => x.dataset.uuid === p.item.uuid);
+    if (!b) {
+      b = fabButton("spt-fab-sat spt-fab-extra spt-fab-walkie");
+      b.dataset.uuid = p.item.uuid;
+      b.querySelector("i").className = `fas ${iconOf(p.phone)}`;
+      fab.appendChild(b);
+    }
+    const air = modeOf(p.phone) === "off" ? "" : airOf(p.item.uuid).state;
+    b.classList.toggle("off", modeOf(p.phone) === "off");
+    for (const k of ["tx", "rx", "jam"]) b.classList.toggle(k, air === k);
+    b.title = p.phone.label;
+  }
+}
+// A transmission starts or stops: the walkie buttons light up or go dark.
+Hooks.on("sptWalkieAir", () => updateFab());
 
 /** Green button and running timer while on the line. */
 function setOnLine(btn, data) {
@@ -462,6 +487,12 @@ export function createFab() {
         const personal = myPhones().filter((p) => !isFixed(p.phone));
         uuid = mainDevice(personal)?.item.uuid;
       }
+      // A walkie-talkie's window: a second click closes it.
+      const walkie = uuid ? WalkieWindow.windows.get(uuid) : null;
+      if (walkie?.rendered && !walkie.minimized) {
+        walkie.close();
+        uuid = null;
+      }
       // Player: a click on the button of the device on screen hides it (not while it rings, the call screen stays).
       if (uuid && !game.user.isGM && shownDevice(uuid) && activeCall?.itemUuid !== uuid) {
         hideDevice(uuid);
@@ -469,7 +500,7 @@ export function createFab() {
       }
       if (uuid) {
         const ph = getPhoneData(fromUuidSync(uuid));
-        if (!game.user.isGM && !isPager(ph) && !isJammer(ph) && !isFixed(ph)) saveLastDevice(uuid);
+        if (!game.user.isGM && !isPager(ph) && !isJammer(ph) && !isWalkie(ph) && !isFixed(ph)) saveLastDevice(uuid);
         openPhone(uuid);
       }
     }

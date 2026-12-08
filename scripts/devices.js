@@ -46,12 +46,19 @@ export const MODELS = {
   // Sci-fi data pad: a computer (address, files) whose messages read as a chat.
   pad: { get label() { return t("Model.pad"); }, callScreen: true, callFace: true, menu: true, modes: true, wordsOnly: true, icon: "fa-tablet-screen-button", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "notif-scifi.ogg", satellite: true },
   // No screen, no number: an on/off switch that cuts the network on the carrier's scene.
-  jammer: { get label() { return t("Model.jammer"); }, icon: "fa-tower-broadcast", jammer: true, sms: false, noCalls: true, callerId: false, attachments: false }
+  jammer: { get label() { return t("Model.jammer"); }, icon: "fa-tower-broadcast", jammer: true, noNumber: true, sms: false, noCalls: true, callerId: false, attachments: false },
+  // Walkie-talkie: a channel instead of a number, push to talk, range of one scene.
+  walkie: { get label() { return t("Model.walkie"); }, icon: "fa-walkie-talkie", radio: true, noNumber: true, sms: false, noCalls: true, callerId: false, attachments: false }
 };
 
 /** Jammer: not a phone, never listed as a recipient or in the directory. */
 export function isJammer(phone) {
   return !!modelOf(phone).jammer;
+}
+
+/** Walkie-talkie: not a phone either (no number, no messages), it has its own window. */
+export function isWalkie(phone) {
+  return !!modelOf(phone).radio;
 }
 
 /** Is this jammer actually cutting the network (switched on, and not made to fail by the GM)? */
@@ -199,7 +206,7 @@ export const THEMES = {
   vintage: { models: ["landline"], skin: "landline" },
   federal: { models: ["computer", "desktop"] },
   console: { models: [...SCREENS, "shipconsole"] },
-  military: { models: SCREENS },
+  military: { models: [...SCREENS, "walkie"] },
   // Cyberpunk / neon noir looks
   neon: { models: ["jammer", "shipconsole"] },
   glitch: { models: ["shipconsole"] },
@@ -496,7 +503,7 @@ export function hasSignal(phone) {
 
 /**
  * All devices: items carried by actors + world items (held by nobody).
- * Jammers are left out unless asked for: they are not phones (no number, no messages).
+ * Jammers and walkie-talkies are left out unless asked for: they are not phones (no number, no messages).
  */
 /* -------------------------------------------- */
 /*  Team: player characters know each other     */
@@ -542,7 +549,7 @@ export function contactsOf(phone) {
  * kept until a document changes. Built only once the world is ready (before, the collections are not filled).
  * The device caches below (jammed scenes, team) are forgotten at the same time.
  */
-let deviceIndex = null; // { all, phones, jammers, byNumber: Map<norm number, entries> }
+let deviceIndex = null; // { all, phones, jammers, walkies, byNumber: Map<norm number, entries> }
 export function forgetDevices() {
   deviceIndex = null;
   jamCache = null;
@@ -560,7 +567,7 @@ function devices() {
   };
   for (const actor of game.actors) for (const item of actor.items) push(item);
   for (const item of game.items) push(item);
-  const phones = all.filter((p) => !isJammer(p.phone));
+  const phones = all.filter((p) => !isJammer(p.phone) && !isWalkie(p.phone));
   const byNumber = new Map();
   for (const p of phones) {
     const n = norm(p.phone.number);
@@ -568,18 +575,22 @@ function devices() {
     if (!byNumber.has(n)) byNumber.set(n, []);
     byNumber.get(n).push(p);
   }
-  const index = { all, phones, jammers: all.filter((p) => isJammer(p.phone)), byNumber };
+  const index = { all, phones, jammers: all.filter((p) => isJammer(p.phone)), walkies: all.filter((p) => isWalkie(p.phone)), byNumber };
   if (game.ready) deviceIndex = index;
   return index;
 }
 
-/** All devices (a new array each time, the caller may sort it): jammers only if asked for. */
+/** All devices (a new array each time, the caller may sort it): jammers and walkies only if asked for. */
 export function allPhones({ jammers = false } = {}) {
   return [...(jammers ? devices().all : devices().phones)];
 }
 
 export function allJammers() {
   return [...devices().jammers];
+}
+
+export function allWalkies() {
+  return [...devices().walkies];
 }
 
 export function phonesByNumber(number) {
@@ -1071,7 +1082,7 @@ function descriptionPath(item) {
 
 /** Short device description: "Smartphone · 555-0142". */
 export function deviceDescription(phone) {
-  if (isJammer(phone)) return `<p>${esc(modelLabel(phone))}</p>`;
+  if (modelOf(phone).noNumber) return `<p>${esc(modelLabel(phone))}</p>`;
   return `<p>${esc(modelLabel(phone))} · ${esc(phone.number ?? "")}</p>`;
 }
 
@@ -1102,6 +1113,7 @@ export function deviceItemPatch(item, phone) {
 export function randomAddress(model, { name } = {}) {
   // A jammer has no number: a hidden id keeps it unique (an item dragged to another character moves).
   if (MODELS[model]?.jammer) return `jam-${foundry.utils.randomID(8)}`;
+  if (MODELS[model]?.radio) return `radio-${foundry.utils.randomID(8)}`;
   const used = usedAddresses();
   const mail = MODELS[model]?.mail;
   let address;

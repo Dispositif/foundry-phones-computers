@@ -60,6 +60,11 @@
   <div class="spt-tab-body">
   {{#if (eq tab "send")}}
     <section class="spt-gm-send">
+      {{#if radio.length}}
+      <div class="spt-gm-radio" aria-label="{{spt "Walkie.GmRadio"}}">
+        {{#each radio}}<button type="button" class="spt-gm-talk {{#if tx}}tx{{/if}}" data-spt-gm-talk="{{channel}}" title="{{spt "Walkie.GmTalkHint"}}"><i class="fas fa-walkie-talkie"></i><span><b>{{spt "Walkie.GmTalk" channel=label}}</b><small>{{names}}</small></span></button>{{/each}}
+      </div>
+      {{/if}}
       <div class="spt-send-to">
         {{#if noAgents}}<p class="spt-no-agents"><i class="fas fa-triangle-exclamation"></i> {{noAgents}}</p>{{/if}}
         {{#if (or sendAgents.length sendPlaces.length)}}
@@ -391,12 +396,13 @@
         <ul class="spt-dev-list">
           {{#each devices}}
           <li class="spt-dev">
-            {{#if jammer}}
-            <a class="spt-dev-main" data-action="openPhone" data-uuid="{{uuid}}" title="{{spt "Jammer.Open"}}">
+            {{#if noNumber}}
+            <a class="spt-dev-main" data-action="openPhone" data-uuid="{{uuid}}" title="{{#if jammer}}{{spt "Jammer.Open"}}{{else}}{{spt "Walkie.Open"}}{{/if}}">
               <i class="fas {{icon}} {{#if jamOn}}spt-jamming{{/if}}" title="{{modelLabel}}"></i>
               <span class="spt-dev-label">{{label}}</span>
               {{#if jamOn}}<span class="spt-jam-state on">{{spt "Jammer.StateOn"}}</span>{{/if}}
               {{#if jamFailed}}<span class="spt-jam-state">{{spt "Jammer.StateFailed"}}</span>{{/if}}
+              {{#if channel}}<span class="spt-jam-state {{#if channelOn}}on spt-walkie-state{{/if}}">{{spt "Walkie.Channel"}} {{channel}}</span>{{/if}}
             </a>
             {{else}}
             <a class="spt-dev-main" data-action="openPhone" data-uuid="{{uuid}}" title="{{spt "Gm.OpenPrepare"}}">
@@ -417,7 +423,7 @@
             {{/if}}
             <span class="spt-dev-actions" aria-label="{{spt "Gm.Actions"}}">
               <a data-action="openPhone" data-uuid="{{uuid}}" title="{{spt "Gm.OpenPrepare"}}" aria-label="{{spt "Gm.OpenPrepare"}}"><i class="fas fa-pen-to-square"></i></a>
-              {{#unless jammer}}
+              {{#unless noNumber}}
               <a data-action="toggleLock" data-uuid="{{uuid}}" class="{{#if locked}}spt-locked{{/if}}" title="{{#if locked}}{{spt "Gm.Locked"}}{{else}}{{spt "Gm.Unlocked"}}{{/if}}" aria-label="{{#if locked}}{{spt "Gm.Locked"}}{{else}}{{spt "Gm.Unlocked"}}{{/if}}"><i class="fas {{#if locked}}fa-lock{{else}}fa-lock-open{{/if}}"></i></a>
               <a data-action="toggleCompromised" data-uuid="{{uuid}}" class="{{#if compromised}}spt-compromised{{/if}}" title="{{#if compromised}}{{spt "Gm.Compromised"}}{{else}}{{spt "Gm.NotCompromised"}}{{/if}}" aria-label="{{#if compromised}}{{spt "Gm.Compromised"}}{{else}}{{spt "Gm.NotCompromised"}}{{/if}}"><i class="fas fa-triangle-exclamation"></i></a>
               {{#if canPin}}<a data-action="devPin" data-uuid="{{uuid}}" class="{{#if pin}}spt-pinned{{/if}}" title="{{spt "Directory.DevicePinHint"}}" aria-label="{{spt "Directory.DevicePinHint"}}"><i class="fa{{#if pin}}s{{else}}r{{/if}} fa-star"></i></a>{{/if}}

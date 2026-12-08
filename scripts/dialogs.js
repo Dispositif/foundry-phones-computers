@@ -5,6 +5,10 @@ import { modelAllowed, satellitePolicy } from "./universes.js";
 import { deviceName } from "./names.js";
 import { esc, isMailAddress, norm, shieldIcon } from "./util.js";
 import { t } from "./i18n.js";
+
+// Jammers and walkie-talkies have no number: a hidden id keeps them unique.
+const hiddenPrefix = (model) => (MODELS[model]?.jammer ? "jam-" : MODELS[model]?.radio ? "radio-" : null);
+const isHiddenId = (number) => /^(jam|radio)-/.test(String(number ?? ""));
 /* -------------------------------------------- */
 /*  Dialogs (GM, and contacts for the player)    */
 /* -------------------------------------------- */
@@ -109,15 +113,15 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         root.querySelector(".spt-if-landline")?.classList.toggle("hidden", !landline);
         root.querySelector(".spt-if-mobile")?.classList.toggle("hidden", landline);
         root.querySelector(".spt-if-computer")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.mail);
-        // A jammer has no number.
-        root.querySelector(".spt-if-number")?.classList.toggle("hidden", !!MODELS[select?.value ?? model]?.jammer);
-        root.querySelector(".spt-secure-row")?.classList.toggle("hidden", !!MODELS[select?.value ?? model]?.jammer);
+        // A jammer or a walkie-talkie has no number.
+        root.querySelector(".spt-if-number")?.classList.toggle("hidden", !!MODELS[select?.value ?? model]?.noNumber);
+        root.querySelector(".spt-secure-row")?.classList.toggle("hidden", !!MODELS[select?.value ?? model]?.noNumber);
         // Calls: an option of the tablet and the ship console only.
         root.querySelector(".spt-calls-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.callOption);
         // Images and documents: an option of the comm pebble only.
         root.querySelector(".spt-att-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.attOption);
-        // Tags: none for a jammer; an installed device always has a line (no "network cut").
-        root.querySelector(".spt-tags-row")?.classList.toggle("hidden", !!MODELS[select?.value ?? model]?.jammer);
+        // Tags: none for a jammer or a walkie; an installed device always has a line (no "network cut").
+        root.querySelector(".spt-tags-row")?.classList.toggle("hidden", !!MODELS[select?.value ?? model]?.noNumber);
         root.querySelector(".spt-tag-signal")?.classList.toggle("hidden", landline);
         // Satellite: smartphone, pager and laptop (option), satellite phone (always); nothing to tick when the model is satellite-only.
         root.querySelector(".spt-satellite-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.satellite || forcedSat(select?.value ?? model));
@@ -151,9 +155,10 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
           const f = button.form.elements;
           const model = f.model?.value;
           const sceneName = f.scene?.value?.trim();
-          // Becoming a jammer, or no longer one: the hidden id and a real number do not mix.
+          // Becoming a jammer or a walkie, or no longer one: the hidden id and a real number do not mix.
           let number = f.number.value.trim();
-          if (!!MODELS[model]?.jammer !== number.startsWith("jam-")) number = "";
+          const prefix = hiddenPrefix(model);
+          if (prefix ? !number.startsWith(prefix) : isHiddenId(number)) number = "";
           const scene = sceneName ? game.scenes.find((sc) => norm(sc.name) === norm(sceneName)) : null;
           return {
             target: f.target?.value,
@@ -163,7 +168,7 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
             sceneName,
             theme: f.theme?.value ?? DEFAULT_THEME,
             inbox: MODELS[model ?? "smartphone"]?.mail ? f.inbox?.value ?? "on" : undefined,
-            pub: f.pub && !MODELS[model]?.jammer ? f.pub.checked : undefined,
+            pub: f.pub && !MODELS[model]?.noNumber ? f.pub.checked : undefined,
             locked: f.locked ? f.locked.checked : undefined,
             compromised: f.compromised ? f.compromised.checked : undefined,
             noSignal: f.noSignal && !MODELS[model]?.fixed ? f.noSignal.checked : undefined,
@@ -259,6 +264,7 @@ const NEW_KINDS = [
   { key: "pad", model: "pad", carried: true },
   { key: "pebble", model: "pebble", carried: true },
   { key: "neural", model: "neural", carried: true },
+  { key: "walkie", model: "walkie", carried: true },
   { key: "jammer", model: "jammer", carried: true },
   { key: "landline", model: "landline", theme: "modern" },
   { key: "rotary", model: "landline", theme: "vintage", icon: "rotary" },
@@ -338,7 +344,7 @@ function kindForm(kind, { actor = null } = {}) {
       </div>
       <div class="spt-npc hidden"><input type="text" name="npc" list="spt-npcs" placeholder="${t("NewDev.NpcName")}"><datalist id="spt-npcs">${npcs
         .map((a) => `<option value="${esc(a.name)}">`)
-        .join("")}</datalist>${model.jammer ? "" : `<p class="hint">${t("NewDev.NpcHint")}</p>
+        .join("")}</datalist>${model.noNumber ? "" : `<p class="hint">${t("NewDev.NpcHint")}</p>
         <button type="button" class="spt-to-directory"><i class="fas fa-address-book"></i> ${t("NewDev.ToDirectory")}</button>`}</div></div>`;
   // Looks: only when the model has a choice (a landline's look is its tile). The first one is the default.
   const looks = kind.theme ? [] : themeChoices(kind.model);
@@ -358,7 +364,7 @@ function kindForm(kind, { actor = null } = {}) {
       actor,
       npcName: f.npc?.value ?? "",
       label: f.label.value.trim() || randomName(),
-      number: model.jammer ? randomAddress(kind.model) : f.number.value.trim() || randomAddress(kind.model, { name: actor?.name }),
+      number: model.noNumber ? randomAddress(kind.model) : f.number.value.trim() || randomAddress(kind.model, { name: actor?.name }),
       model: kind.model,
       theme: kind.theme ?? f.theme?.value ?? DEFAULT_THEME,
       sceneId: fixed ? f.scene?.value || null : undefined,
@@ -381,16 +387,17 @@ function kindForm(kind, { actor = null } = {}) {
         <div class="form-group"><label>${t("Form.DeviceName")}</label><div class="form-fields">
           <input type="text" name="label" value="${esc(randomName())}">
           <button type="button" class="spt-dice" data-dice="label" title="${t("NewDev.OtherName")}"><i class="fas fa-dice"></i></button></div></div>
-        <div class="form-group ${model.jammer ? "hidden" : ""}"><label>${t("Form.Number")}</label><div class="form-fields">
+        <div class="form-group ${model.noNumber ? "hidden" : ""}"><label>${t("Form.Number")}</label><div class="form-fields">
           <input type="text" name="number" value="${esc(randomAddress(kind.model, { name: fixed ? null : first?.name }))}">
           <button type="button" class="spt-dice" data-dice="number" title="${t("NewDev.OtherNumber")}"><i class="fas fa-dice"></i></button></div><p class="hint">${t("Form.NumberHint")}</p></div>
         ${model.jammer ? `<p class="hint">${t("Jammer.NewHint")}</p>` : ""}
+        ${model.radio ? `<p class="hint">${t("Walkie.NewHint")}</p>` : ""}
         ${lookRow}
         ${model.callOption ? callsRow(true) : ""}
         ${model.attOption ? attRow(false) : ""}
-        ${model.jammer ? "" : secureRow(false)}
+        ${model.noNumber ? "" : secureRow(false)}
         ${satPolicy === "option" ? satelliteRow(false) : ""}
-        ${model.jammer ? "" : tagsRow(false, null)}
+        ${model.noNumber ? "" : tagsRow(false, null)}
       </div>`,
     render: (event, x) => {
       const root = x?.element ?? x;
@@ -450,7 +457,7 @@ function kindForm(kind, { actor = null } = {}) {
  * Directory) and nothing is saved. The device's own number, and a jammer's hidden id, are fine.
  */
 function numberTaken(number, item = null) {
-  if (!number || String(number).startsWith("jam-")) return false;
+  if (!number || isHiddenId(number)) return false;
   const n = norm(number);
   const line = npcDirectory().find((e) => e.number && norm(e.number) === n);
   if (line) return ui.notifications.warn(t("Directory.Taken", { number, name: npcLabel(line) })), true;
@@ -477,7 +484,7 @@ export async function newPhoneDialog({ actor = null, kind: preset = null } = {})
       return { item, open: res.open };
     }
     const item = await createPhone(res.actor, res);
-    ui.notifications.info(`📱 ${t("Info.Created", { label: res.label, number: MODELS[res.model]?.jammer ? "—" : res.number })}`);
+    ui.notifications.info(`📱 ${t("Info.Created", { label: res.label, number: MODELS[res.model]?.noNumber ? "—" : res.number })}`);
     return { item, open: res.open };
   }
 }
@@ -499,7 +506,7 @@ export async function giveDialog(item) {
   const phone = getPhoneData(item);
   const res = await DialogV2.wait({
     classes: ["spt-dialog", "spt-okcancel"],
-    window: { title: t("Give.Title", { label: phone.label, number: MODELS[phone.model]?.jammer ? "—" : phone.number }), icon: "fas fa-hand-holding-hand" },
+    window: { title: t("Give.Title", { label: phone.label, number: MODELS[phone.model]?.noNumber ? "—" : phone.number }), icon: "fas fa-hand-holding-hand" },
     position: { width: 380 },
     content: `<div class="spt-phone-form">${holderField()}</div>`,
     buttons: [
@@ -542,7 +549,7 @@ export async function playerGiveDialog(item) {
   const options = pcs.map((a) => `<option value="${a.id}">${esc(a.name)}</option>`).join("")
     + `<option value="">${t("Give.Nobody")}</option>`;
   // Locked or switched off, the device does not show its number to the player: the Give window neither.
-  const hidden = MODELS[phone.model]?.jammer || phone.locked || modeOf(phone) === "off";
+  const hidden = MODELS[phone.model]?.noNumber || phone.locked || modeOf(phone) === "off";
   const res = await DialogV2.wait({
     classes: ["spt-dialog", "spt-okcancel"],
     window: { title: t("Give.Title", { label: phone.label, number: hidden ? "—" : phone.number }), icon: "fas fa-hand-holding-hand" },
