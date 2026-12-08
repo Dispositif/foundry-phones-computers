@@ -1204,15 +1204,18 @@
       "GmHint": "Radio du MJ : atteint et entend toutes les scènes. Maintenir pour parler en PNJ.",
       "Keybinding": "Talkie-walkie : appuyer pour parler",
       "KeybindingHint": "Maintenir pour parler sur la fenêtre de talkie-walkie au premier plan.",
-      "NewHint": "Pas de numéro : un canal (1 à 16). Tous les talkies allumés sur le même canal et dans la même scène entendent celui qui appuie. Un brouilleur en fait du bruit. Le talkie d'un PNJ (ou de personne) est la radio du MJ : il atteint toutes les scènes.",
+      "NewHint": "Pas de numéro. Tous les talkies allumés dans la même scène entendent celui qui appuie. Un brouilleur en fait du bruit. Le talkie d'un PNJ (ou de personne) est la radio du MJ : il atteint toutes les scènes.",
       "OnAir": "{name} émet",
       "Open": "Ouvrir le talkie-walkie",
-      "Speaks": "{name} parle dans son talkie (canal {channel})",
+      "Speaks": "{name} parle dans son talkie",
       "GmVoice": "Une voix (MJ)",
-      "GmSpeaks": "Une voix (MJ) parle dans le talkie (canal {channel})",
+      "GmSpeaks": "Une voix (MJ) parle dans le talkie",
       "GmRadio": "Talkies-walkies",
-      "GmTalk": "Parler · canal {channel}",
-      "GmTalkHint": "Maintenir pour parler sur ce canal, voix anonyme"
+      "GmTalk": "Parler dans les talkies",
+      "GmTalkHint": "Maintenir pour parler dans les talkies des joueurs, voix anonyme",
+      "SpeaksChannel": "{name} parle dans son talkie (canal {channel})",
+      "GmSpeaksChannel": "Une voix (MJ) parle dans le talkie (canal {channel})",
+      "GmTalkChannel": "Parler · canal {channel}"
     }
   }
 }

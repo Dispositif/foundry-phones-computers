@@ -8,7 +8,7 @@ import { openPanel, openPhone } from "./main.js";
 import { activeCall } from "./player-calls.js";
 import { hideDevice, shownDevice } from "./player-phone.js";
 import { myActiveJammers } from "./jammer.js";
-import { airOf, myWalkies, WalkieWindow } from "./walkie.js";
+import { airOf, gmRadioChannels, myWalkies, playersOnAir, startGmTalk, stopGmTalk, WalkieWindow } from "./walkie.js";
 import { frameKind } from "./frames.js";
 import { gmIcon } from "./universes.js";
 /* -------------------------------------------- */
@@ -434,8 +434,27 @@ function updateGmFab() {
   const sceneId = canvas?.scene?.id ?? game.user.viewedScene;
   const rooms = sceneId ? allPhones().filter((p) => isFixed(p.phone) && p.phone.sceneId === sceneId) : [];
   roomButtons(fab, rooms, { unread: (p) => gmUnread([p]) });
+  gmRadioButton(fab);
   layoutFab(fab);
   markOpen(fab);
+}
+
+/**
+ * GM: small walkie-talkie satellite while connected PCs carry walkies switched on. Held down, the GM
+ * talks in them as an unnamed voice; it lights up while a player talks.
+ */
+function gmRadioButton(fab) {
+  const radio = gmRadioChannels()[0];
+  let b = fab.querySelector(".spt-fab-gmradio");
+  if (!radio) return b?.remove();
+  if (!b) {
+    b = fabButton("spt-fab-sat spt-fab-extra spt-fab-gmradio");
+    b.querySelector("i").className = "fas fa-walkie-talkie";
+    fab.appendChild(b);
+  }
+  b.classList.toggle("rx", playersOnAir());
+  b.title = `${t("Walkie.GmTalkHint")}
+${radio.names}`;
 }
 
 /** GM: the incoming call window comes forward (closing it would mean "no answer"). */
@@ -460,17 +479,31 @@ export function createFab() {
     const r = fab.getBoundingClientRect();
     drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, moved: false, btn: ev.target.closest(".spt-fab") };
     fab.setPointerCapture(ev.pointerId);
+    // GM radio: held down to talk in the players' walkies (no drag from it).
+    if (drag.btn?.classList.contains("spt-fab-gmradio")) {
+      drag.talk = true;
+      drag.btn.classList.add("tx");
+      startGmTalk(1);
+    }
   });
   fab.addEventListener("pointermove", (ev) => {
-    if (!drag) return;
+    if (!drag || drag.talk) return;
     const left = Math.max(0, Math.min(window.innerWidth - fab.offsetWidth, ev.clientX - drag.dx));
     const top = Math.max(0, Math.min(window.innerHeight - fab.offsetHeight, ev.clientY - drag.dy));
     if (!drag.moved && Math.hypot(left - fab.offsetLeft, top - fab.offsetTop) < 4) return;
     drag.moved = true;
     Object.assign(fab.style, { left: `${left}px`, top: `${top}px`, bottom: "auto" });
   });
+  const release = () => {
+    if (!drag?.talk) return false;
+    drag.btn.classList.remove("tx");
+    stopGmTalk(1);
+    drag = null;
+    return true;
+  };
+  fab.addEventListener("pointercancel", release);
   fab.addEventListener("pointerup", () => {
-    if (!drag) return;
+    if (!drag || release()) return;
     if (drag.moved) {
       try {
         localStorage.setItem(FAB_POS_KEY, JSON.stringify({ left: fab.offsetLeft, top: fab.offsetTop }));

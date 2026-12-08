@@ -22,6 +22,9 @@ import { placeOnce, rememberPlace } from "./window-pos.js";
  * and hears every scene. A scene cut by a jammer turns the transmission into noise.
  */
 export const CHANNELS = 16;
+// Channels are set aside for now: every walkie hears the others whatever its channel. The channel keys
+// and screen stay, for play (the players pick a frequency); reception, GM button and notices ignore it.
+export const USE_CHANNELS = false;
 const SND = (k) => `modules/${MODULE_ID}/sounds/radio-${k}.ogg`;
 // A key held longer than this is released by itself (a lost pointer, a closed tab).
 const MAX_TX_MS = 60_000;
@@ -44,8 +47,8 @@ export function stepChannel(channel, step) {
  * Does a receiver hear a transmission? Both described as { on, channel, scene }; scene null = the
  * GM's radio (everywhere). Returns "clear", "jammed" or null (nothing).
  */
-export function reception(tx, rx, jammed = () => false) {
-  if (!tx || !rx || !rx.on || tx.channel !== rx.channel) return null;
+export function reception(tx, rx, jammed = () => false, { channels = USE_CHANNELS } = {}) {
+  if (!tx || !rx || !rx.on || (channels && tx.channel !== rx.channel)) return null;
   if (tx.scene && rx.scene && tx.scene !== rx.scene) return null;
   return jammed(tx.scene) || jammed(rx.scene) ? "jammed" : "clear";
 }
@@ -98,6 +101,7 @@ function airStart(uuid, sceneId, userId = game.user.id) {
   const jam = jammedScene(sceneId);
   const entry = { start: Date.now(), sound: null, timer: null, userId };
   onAir.set(uuid, entry);
+  Hooks.callAll("sptWalkieAir");
   playLocal(SND("beep"), { gain: 0.6 });
   entry.timer = setTimeout(() => {
     if (onAir.get(uuid) === entry) entry.sound = Promise.resolve(playLocal(SND(jam ? "jam" : "crackle"), { loop: true, gain: 0.5 })).catch(() => null);
@@ -112,6 +116,7 @@ function airStop(uuid, { now = false } = {}) {
     onAir.delete(uuid);
     clearTimeout(entry.timer);
     hush(entry.sound);
+    Hooks.callAll("sptWalkieAir");
   };
   const left = BEEP_MS + MIN_AIR_MS - (Date.now() - entry.start);
   if (now || left <= 0) stop();
@@ -122,7 +127,7 @@ function airStop(uuid, { now = false } = {}) {
 /*  GM voice: talks on a channel from the panel */
 /* -------------------------------------------- */
 
-const gmKey = (channel) => `gm-voice-${channel}`;
+const gmKey = (channel) => (USE_CHANNELS ? `gm-voice-${channel}` : "gm-voice");
 
 /**
  * Channels the GM can talk on: those of walkies switched on, carried by connected player characters.
@@ -133,11 +138,16 @@ export function gmRadioChannels() {
   for (const p of allWalkies()) {
     if (!p.actor?.hasPlayerOwner || modeOf(p.phone) === "off") continue;
     if (!holders(p).some((u) => u.active)) continue;
-    const ch = channelOf(p.phone);
+    const ch = USE_CHANNELS ? channelOf(p.phone) : 1;
     if (!out.has(ch)) out.set(ch, { channel: ch, label: String(ch).padStart(2, "0"), names: [] });
     out.get(ch).names.push(p.actor.name);
   }
   return [...out.values()].sort((a, b) => a.channel - b.channel).map((c) => ({ ...c, names: c.names.join(", ") }));
+}
+
+/** GM: is a player talking on a walkie right now? (the GM's radio button lights up) */
+export function playersOnAir() {
+  return [...onAir.values()].some((a) => a.userId !== game.user.id && !game.users.get(a.userId)?.isGM);
 }
 
 /** GM: talk on a channel as an unnamed voice, from every scene. */
@@ -238,7 +248,8 @@ function talkToast(data) {
   div.className = "spt-walkie-toast";
   div.dataset.uuid = data.uuid;
   const channel = String(data.channel).padStart(2, "0");
-  div.innerHTML = `<i class="fas fa-walkie-talkie"></i> ${data.gm ? t("Walkie.GmSpeaks", { channel }) : t("Walkie.Speaks", { name: esc(data.name ?? ""), channel })}`;
+  const key = (data.gm ? "Walkie.GmSpeaks" : "Walkie.Speaks") + (USE_CHANNELS ? "Channel" : "");
+  div.innerHTML = `<i class="fas fa-walkie-talkie"></i> ${t(key, { name: esc(data.name ?? ""), channel })}`;
   div.dataset.start = String(Date.now());
   host.append(div);
   // A lost release: gone with the sender's own time limit.
@@ -407,12 +418,14 @@ export class WalkieWindow extends ApplicationV2 {
     const ch = String(channelOf(phone)).padStart(2, "0");
     const status = { tx: t("Walkie.Tx"), rx: t("Walkie.Rx"), jam: t("Walkie.Jammed") }[air.state] ?? (mon ? t("Walkie.Monitor") : "");
     const who = air.state === "rx" && air.name ? `<span class="spt-walkie-who">${esc(air.name)}</span>` : "";
+    const bars = `<span class="spt-walkie-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
+    const lcd = `<small>${t("Walkie.Channel")}</small><b>${ch}</b>${bars}<em>${status}</em>${who}`;
     // A walkie nobody plays (an NPC's, a world item) is the GM's radio: every scene.
     const gm = game.user.isGM && this.entry && !sceneOf(this.entry) ? `<p class="spt-walkie-gm">${t("Walkie.GmHint")}</p>` : "";
     return `<div class="spt-walkie ${on ? "on" : "off"} ${air.state}">
         <div class="spt-walkie-grille" aria-hidden="true"></div>
         <div class="spt-walkie-lcd" aria-live="polite">
-          ${on ? `<small>${t("Walkie.Channel")}</small><b>${ch}</b><span class="spt-walkie-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><em>${status}</em>${who}` : ""}
+          ${on ? lcd : ""}
         </div>
         <div class="spt-walkie-keys">
           <button type="button" data-action="chDown" ${on ? "" : "disabled"} title="${t("Walkie.ChDown")}">CH−</button>

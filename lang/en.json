@@ -1204,15 +1204,18 @@
       "GmHint": "GM radio: reaches and hears every scene. Hold to talk as the NPC.",
       "Keybinding": "Walkie-talkie: push to talk",
       "KeybindingHint": "Hold to talk on the walkie-talkie window in front.",
-      "NewHint": "No number: a channel (1 to 16). Every walkie switched on, on the same channel and in the same scene, hears who holds the talk button. A jammer turns it into noise. An NPC's walkie (or one held by nobody) is the GM's radio: it reaches every scene.",
+      "NewHint": "No number. Every walkie switched on in the same scene hears who holds the talk button. A jammer turns it into noise. An NPC's walkie (or one held by nobody) is the GM's radio: it reaches every scene.",
       "OnAir": "{name} on the air",
       "Open": "Open the walkie-talkie",
-      "Speaks": "{name} talks on the walkie-talkie (channel {channel})",
+      "Speaks": "{name} talks on the walkie-talkie",
       "GmVoice": "A voice (GM)",
-      "GmSpeaks": "A voice (GM) talks on the walkie-talkie (channel {channel})",
+      "GmSpeaks": "A voice (GM) talks on the walkie-talkie",
       "GmRadio": "Walkie-talkies",
-      "GmTalk": "Talk · channel {channel}",
-      "GmTalkHint": "Hold to talk on this channel, as an unnamed voice"
+      "GmTalk": "Talk on the walkie-talkies",
+      "GmTalkHint": "Hold to talk on the players' walkie-talkies, as an unnamed voice",
+      "SpeaksChannel": "{name} talks on the walkie-talkie (channel {channel})",
+      "GmSpeaksChannel": "A voice (GM) talks on the walkie-talkie (channel {channel})",
+      "GmTalkChannel": "Talk · channel {channel}"
     }
   }
 }

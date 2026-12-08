@@ -2,7 +2,7 @@ import { attChipHtml, attFromDrop, pickImage } from "./attachments.js";
 import { ApplicationV2, DialogV2, HandlebarsApplicationMixin, MASKED, MODES, MODULE_ID, moduleVersion } from "./constants.js";
 import { filesOverview, previewDoc, previewEntry, previewFile, setFileStates } from "./files.js";
 import { allJammers, allPhones, allWalkies, isWalkie, callsOn, carriedPhone, createPhone, deadZoneScenes, deleteNpc, directoryRows, displayName, findNpc, freeNpcNumber, getLog, getPhoneData, gmName, hasSignal, holderName, holders, iconOf, inDeadZone, isComputer, isFixed, isJammer, isMailStyle, isNpcHeld, isOffNumber, isSatellite, isSecure, isUnknownNumber, jammedScenes, keyFor, landlineUsers, modelLabel, modelOf, modeOf, msgOn, nameUnknown, newTheme, npcDirectory, npcId, npcLabel, patchLog, patchNpc, phoneLabel, phonesByNumber, publicName, randomAddress, sameConv, saveNpc, secureWith, setSecureWith, sharedUsers, unmarkPhone, unreadCount, userDeadZone, viaSatellite } from "./devices.js";
-import { channelOf, gmRadioChannels, startGmTalk, stopGmTalk } from "./walkie.js";
+import { USE_CHANNELS, channelOf, gmRadioChannels, startGmTalk, stopGmTalk } from "./walkie.js";
 import { directoryDialog, editPhoneDialog, giveDialog, newPhoneDialog, quickKinds } from "./dialogs.js";
 import { copyJournalLink } from "./journal-links.js";
 import { openPhone } from "./main.js";
@@ -686,7 +686,7 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
     // Only the tab shown is computed (its own part of the state is settled when it shows: recipient, mode…).
     // The tab bar's badges and counts are computed every time.
     // Radio: a talk button per channel a connected PC's walkie is on.
-    const send = tab === "send" ? { ...this._sendContext(phones), radio: gmRadioChannels() } : {};
+    const send = tab === "send" ? { ...this._sendContext(phones), radio: gmRadioChannels(), radioChannels: USE_CHANNELS } : {};
     return {
       ...this._statusContext(phones),
       tab,

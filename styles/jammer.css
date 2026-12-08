@@ -319,12 +319,13 @@
 .spt-walkie-toast i { color: #8fe3a0; font-size: 20px; animation: spt-pager-blink 1s steps(2, start) infinite; }
 @keyframes spt-walkie-toast-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 /* GM panel, Send tab: talk on a channel the players' walkies are on */
-.spt-gm-radio { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk { flex: 1 1 200px; display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 0; height: auto; margin: 0; padding: 12px 16px; border: 1px solid rgba(143,227,160,0.5); border-radius: 10px; background: rgba(76,217,100,0.14); color: inherit; text-align: left; cursor: pointer; user-select: none; touch-action: none; }
-body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk:hover { background: rgba(76,217,100,0.22); }
-body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk > i { font-size: 26px; color: #8fe3a0; }
-body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk span { display: flex; flex-direction: column; line-height: 1.25; }
-body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk b { font-size: 15px; }
-body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk small { opacity: 0.7; }
-body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk.tx { background: rgba(192,57,43,0.4); border-color: #ff5a4f; }
-body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk.tx > i { color: #ff8a7a; }
+.spt-gm-radio { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.spt-gm-radio-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 2px 10px; border-radius: 8px; background: rgba(255,255,255,0.03); font-size: 12px; }
+.spt-gm-radio-row small { opacity: 0.65; }
+body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk { flex: 0 0 auto; width: 38px; height: 34px; min-height: 0; margin: 0; padding: 0; border: 1px solid rgba(143,227,160,0.5); border-radius: 8px; background: rgba(76,217,100,0.14); color: #8fe3a0; font-size: 17px; cursor: pointer; user-select: none; touch-action: none; }
+body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk:hover { background: rgba(76,217,100,0.24); }
+body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk.tx { background: rgba(192,57,43,0.45); border-color: #ff5a4f; color: #ffb0a8; }
+/* GM floating button: radio satellite, lit while a player talks, red while the GM talks */
+#spt-phone-fab .spt-fab-gmradio { touch-action: none; }
+#spt-phone-fab .spt-fab-gmradio.rx { background: #1f7a35; color: #fff; animation: spt-fab-jam 1.2s ease-out infinite; }
+#spt-phone-fab .spt-fab-gmradio.tx { background: #8e1b14; color: #fff; border-color: #ff5a4f; }

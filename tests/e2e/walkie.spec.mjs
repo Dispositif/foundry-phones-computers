@@ -18,8 +18,6 @@ test.describe("Walkie-talkie", () => {
     }, { actor, channel });
   const air = (page, uuid) => page.evaluate(async (uuid) => (await window.spt("walkie.js")).airOf(uuid), uuid);
   const talk = (page, uuid, on) => page.evaluate(async ({ uuid, on }) => (await window.spt("walkie.js"))[on ? "startTalk" : "stopTalk"](uuid), { uuid, on });
-  const setCh = (page, uuid, channel) => page.evaluate(async ({ uuid, channel }) => (await window.spt("walkie.js")).setWalkie(fromUuidSync(uuid), { channel }), { uuid, channel });
-  const channelOn = (page, uuid) => page.evaluate(async (uuid) => { const w = await window.spt("walkie.js"); return w.channelOf((await window.spt("devices.js")).getPhoneData(fromUuidSync(uuid))); }, uuid);
 
   test.beforeAll(async ({ browser }) => {
     s = await freshSession(browser);
@@ -51,7 +49,7 @@ test.describe("Walkie-talkie", () => {
       // Bob's floating button lights up.
       await expect(bob.locator(`#spt-phone-fab .spt-fab-walkie.rx`)).toHaveCount(1);
       // The whole table sees who talks, on which channel; not the one talking.
-      for (const page of [bob, s.gm]) await expect(page.locator(".spt-walkie-toast")).toContainText(/Agent Alice.*03/);
+      for (const page of [bob, s.gm]) await expect(page.locator(".spt-walkie-toast")).toHaveText(/Agent Alice/);
       await expect(alice.locator(".spt-walkie-toast")).toHaveCount(0);
       // Still there while the key is held, past its minimum time.
       await bob.waitForTimeout(3500);
@@ -65,16 +63,8 @@ test.describe("Walkie-talkie", () => {
     await expect(bob.locator(".spt-walkie-toast")).toHaveCount(0, { timeout: 8000 });
   });
 
-  test("Another channel, or another scene: nothing heard", async () => {
+  test("Another scene: nothing heard", async () => {
     const { gm, alice, bob } = s;
-    await setCh(bob, bw, 4);
-    await expect.poll(() => channelOn(alice, bw)).toBe(4);
-    await talk(alice, aw, true);
-    await alice.waitForTimeout(400);
-    expect(await air(bob, bw)).toEqual({ state: "" });
-    await talk(alice, aw, false);
-    await setCh(bob, bw, 3);
-    await expect.poll(() => channelOn(alice, bw)).toBe(3);
     await viewScene(gm, bob, scenes.Warehouse);
     try {
       await talk(alice, aw, true);
@@ -142,22 +132,58 @@ test.describe("Walkie-talkie", () => {
     }
   });
 
-  test("GM panel, Send tab: a talk button per channel of the PCs' walkies; players hear an unnamed voice", async () => {
+  test("GM panel, Send tab: one talk button while PCs carry walkies switched on; players hear an unnamed voice", async () => {
     const { gm, alice, bob } = s;
     await gm.evaluate(async () => (await window.spt("main.js")).openPanel({ tab: "send" }));
-    const button = gm.locator('.spt-gm-talk[data-spt-gm-talk="3"]');
-    await expect(button).toContainText("Agent Alice");
-    await expect(button).toContainText("Agent Bob");
+    const button = gm.locator(".spt-gm-talk");
+    await expect(button).toHaveCount(1);
+    await expect(gm.locator(".spt-gm-radio")).toContainText("Agent Alice");
+    await expect(gm.locator(".spt-gm-radio")).toContainText("Agent Bob");
     const box = await button.boundingBox();
     await gm.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await gm.mouse.down();
     try {
       for (const [page, uuid] of [[alice, aw], [bob, bw]]) await expect.poll(() => air(page, uuid)).toEqual({ state: "rx", name: await page.evaluate(async () => (await window.spt("i18n.js")).t("Walkie.GmVoice")) });
-      const notice = await bob.evaluate(async () => (await window.spt("i18n.js")).t("Walkie.GmSpeaks", { channel: "03" }));
+      const notice = await bob.evaluate(async () => (await window.spt("i18n.js")).t("Walkie.GmSpeaks"));
       await expect(bob.locator(".spt-walkie-toast", { hasText: notice })).toHaveCount(1);
+      await expect(bob.locator(".spt-walkie-toast", { hasText: notice })).not.toContainText("03");
     } finally {
       await gm.mouse.up();
     }
     await expect.poll(() => air(bob, bw)).toEqual({ state: "" });
+  });
+
+  test("GM floating button: a walkie satellite, held down to talk; it lights up while a player talks", async () => {
+    const { gm, alice, bob } = s;
+    const radio = gm.locator("#spt-phone-fab .spt-fab-gmradio");
+    await expect(radio).toBeVisible();
+    const box = await radio.boundingBox();
+    await gm.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await gm.mouse.down();
+    try {
+      await expect(radio).toHaveClass(/\btx\b/);
+      await expect.poll(() => air(bob, bw)).toEqual({ state: "rx", name: await bob.evaluate(async () => (await window.spt("i18n.js")).t("Walkie.GmVoice")) });
+    } finally {
+      await gm.mouse.up();
+    }
+    await expect(radio).not.toHaveClass(/\btx\b/);
+    await expect.poll(() => air(bob, bw)).toEqual({ state: "" });
+    // The floating group did not move.
+    expect(await radio.boundingBox()).toEqual(box);
+    await talk(alice, aw, true);
+    try {
+      await expect(radio).toHaveClass(/\brx\b/);
+    } finally {
+      await talk(alice, aw, false);
+    }
+    await expect(radio).not.toHaveClass(/\brx\b/, { timeout: 5000 });
+    // No PC walkie switched on: no satellite.
+    for (const [page, uuid] of [[alice, aw], [bob, bw]]) await page.evaluate(async (uuid) => (await window.spt("walkie.js")).setWalkie(fromUuidSync(uuid), { mode: "off" }), uuid);
+    try {
+      await expect(radio).toHaveCount(0);
+    } finally {
+      for (const [page, uuid] of [[alice, aw], [bob, bw]]) await page.evaluate(async (uuid) => (await window.spt("walkie.js")).setWalkie(fromUuidSync(uuid), { mode: "on" }), uuid);
+    }
+    await expect(radio).toBeVisible();
   });
 });

@@ -18,12 +18,21 @@ test("stepChannel: up and down, wrapping around", () => {
   assert.equal(stepChannel(1, -1), CHANNELS);
 });
 
-test("reception: same channel and scene heard; another channel, another scene or switched off, nothing", () => {
+test("reception (channels on): same channel and scene heard; another channel, another scene or switched off, nothing", () => {
   const tx = { on: true, channel: 3, scene: "s1" };
-  assert.equal(reception(tx, { on: true, channel: 3, scene: "s1" }), "clear");
-  assert.equal(reception(tx, { on: true, channel: 4, scene: "s1" }), null);
-  assert.equal(reception(tx, { on: true, channel: 3, scene: "s2" }), null);
-  assert.equal(reception(tx, { on: false, channel: 3, scene: "s1" }), null);
+  const opt = { channels: true };
+  assert.equal(reception(tx, { on: true, channel: 3, scene: "s1" }, undefined, opt), "clear");
+  assert.equal(reception(tx, { on: true, channel: 4, scene: "s1" }, undefined, opt), null);
+  assert.equal(reception(tx, { on: true, channel: 3, scene: "s2" }, undefined, opt), null);
+  assert.equal(reception(tx, { on: false, channel: 3, scene: "s1" }, undefined, opt), null);
+});
+
+test("reception (channels set aside): every walkie switched on in the scene hears, whatever its channel", () => {
+  const tx = { on: true, channel: 3, scene: "s1" };
+  const opt = { channels: false };
+  assert.equal(reception(tx, { on: true, channel: 4, scene: "s1" }, undefined, opt), "clear");
+  assert.equal(reception(tx, { on: true, channel: 4, scene: "s2" }, undefined, opt), null);
+  assert.equal(reception(tx, { on: false, channel: 3, scene: "s1" }, undefined, opt), null);
 });
 
 test("reception: the GM's radio (no scene) reaches and hears every scene", () => {

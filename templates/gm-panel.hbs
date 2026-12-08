@@ -62,7 +62,7 @@
     <section class="spt-gm-send">
       {{#if radio.length}}
       <div class="spt-gm-radio" aria-label="{{spt "Walkie.GmRadio"}}">
-        {{#each radio}}<button type="button" class="spt-gm-talk {{#if tx}}tx{{/if}}" data-spt-gm-talk="{{channel}}" title="{{spt "Walkie.GmTalkHint"}}"><i class="fas fa-walkie-talkie"></i><span><b>{{spt "Walkie.GmTalk" channel=label}}</b><small>{{names}}</small></span></button>{{/each}}
+        {{#each radio}}<div class="spt-gm-radio-row"><span><b>{{#if ../radioChannels}}{{spt "Walkie.GmTalkChannel" channel=label}}{{else}}{{spt "Walkie.GmTalk"}}{{/if}}</b> <small>{{names}}</small></span><button type="button" class="spt-gm-talk" data-spt-gm-talk="{{channel}}" title="{{spt "Walkie.GmTalkHint"}}" aria-label="{{spt "Walkie.GmTalkHint"}}"><i class="fas fa-walkie-talkie"></i></button></div>{{/each}}
       </div>
       {{/if}}
       <div class="spt-send-to">
