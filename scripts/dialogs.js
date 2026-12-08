@@ -183,7 +183,7 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
 
 /**
  * Tags at the bottom of New device / Edit device, as toggle pills: Public (other PCs find the device by name);
- * when editing (state given), also Locked, Compromised and Network cut, as in the GM panel's Devices tab.
+ * when editing (state given), also Locked, Compromised and Line cut off, as in the GM panel's Devices tab.
  */
 function tagsRow(pub, state) {
   const tag = (name, on, icon, label, title, cls = "") =>
@@ -193,7 +193,7 @@ function tagsRow(pub, state) {
     tags.push(
       tag("locked", state.locked, "fa-lock", t("Lock.Locked"), t("Gm.LegendLock"), "spt-tag-lock"),
       tag("compromised", state.compromised, "fa-triangle-exclamation", t("Form.TagCompromised"), t("Gm.Compromised"), "spt-tag-comp"),
-      tag("noSignal", state.noSignal, "fa-signal", t("Form.TagNoSignal"), t("Gm.NoSignal"), "spt-tag-signal")
+      tag("noSignal", state.noSignal, "fa-signal", t("Form.TagNoSignal"), t("Form.TagNoSignalHint"), "spt-tag-signal")
     );
   }
   return `<div class="spt-tags-row">${tags.join("")}</div>`;

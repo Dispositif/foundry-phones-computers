@@ -565,10 +565,6 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
         const item = await fromUuid(target.dataset.uuid);
         await item.update({ [`flags.${MODULE_ID}.phone.compromised`]: !getPhoneData(item)?.compromised });
       },
-      toggleSignal: async function (event, target) {
-        const item = await fromUuid(target.dataset.uuid);
-        await item.update({ [`flags.${MODULE_ID}.phone.noSignal`]: !getPhoneData(item)?.noSignal });
-      },
       filesView: function (event, target) { this._setState({ filesView: target.dataset.view }); },
       devFilter: function (event, target) { this._setState({ devFilter: target.dataset.filter }); },
       filesFilter: function (event, target) { this._setState({ filesFilter: target.dataset.filter }); },
