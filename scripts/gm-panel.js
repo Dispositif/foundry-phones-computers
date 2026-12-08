@@ -689,6 +689,9 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
     const st = this._state;
     // Intel is an advanced feature: switched off, its tab is gone.
     if (st.tab === "watch" && !feature("intel")) st.tab = "send";
+    // No apps tab in the Vintage universe (no news there; the Notes app keeps its setting).
+    const appsTab = universeKey() !== "retro";
+    if (st.tab === "apps" && !appsTab) st.tab = "send";
     const tab = st.tab;
     // Conversations: agents with NPCs (the GM answers), and listening to agents between themselves.
     const allThreads = collectThreads(phones);
@@ -699,6 +702,7 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       ...this._statusContext(phones),
       tab,
+      appsTab,
       mode: st.mode,
       ...send,
       ...(tab === "inbox" ? this._inboxContext(phones, threads) : {}),
@@ -1406,7 +1410,6 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
       defaultName: t("NewsApp.DefaultName"),
       pages,
       published: pages.filter((p) => p.published).length,
-      vintage: universeKey() === "retro",
       notesOn: notesEnabled()
     };
   }

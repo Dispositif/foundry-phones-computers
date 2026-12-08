@@ -85,6 +85,22 @@ test.describe.serial("Apps: News and Notes", () => {
     await expect(s.gm.locator(".spt-gm-apps select[name=newsJournal]")).toHaveValue(journalId);
   });
 
+  test("Vintage: no Apps tab in the GM panel, the panel falls back to Send", async () => {
+    // The universe asks for a reload: the panel is drawn again by hand here.
+    const redraw = () => s.gm.evaluate(async () => (await window.spt("gm-panel.js")).PhonePanel.instance.render());
+    await setModuleSetting(s.gm, "universe", "retro");
+    try {
+      await redraw();
+      await expect(s.gm.locator('#spt-phone-panel [data-action="switchTab"][data-tab="apps"]')).toHaveCount(0);
+      await expect(s.gm.locator(".spt-gm-apps")).toHaveCount(0);
+      expect(await s.gm.evaluate(async () => (await window.spt("gm-panel.js")).PhonePanel.instance._state.tab)).toBe("send");
+    } finally {
+      await setModuleSetting(s.gm, "universe", "modern");
+      await redraw();
+    }
+    await expect(s.gm.locator('#spt-phone-panel [data-action="switchTab"][data-tab="apps"]')).toHaveCount(1);
+  });
+
   test("Notes: off when unticked; on, the player's note is saved on the device", async () => {
     await setModuleSetting(s.gm, "notesApp", false, [s.alice]);
     expect(await s.alice.evaluate(async (uuid) => (await window.spt("notes.js")).hasNotes((await window.spt("devices.js")).getPhoneData(fromUuidSync(uuid))), s.aliceDevice.uuid)).toBe(false);

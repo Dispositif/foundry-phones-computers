@@ -53,7 +53,7 @@
     <a class="spt-tab {{#if (eq tab "directory")}}active{{/if}}" data-action="switchTab" data-tab="directory" role="tab"><i class="fas fa-address-book"></i> {{spt "Directory.Title"}}{{#if unknownCount}} <span class="spt-badge" title="{{spt "Directory.ToIdentify"}}">{{unknownCount}}</span>{{/if}}</a>
     <a class="spt-tab {{#if (eq tab "devices")}}active{{/if}}" data-action="switchTab" data-tab="devices" role="tab"><i class="fas fa-mobile-screen"></i> {{spt "Gm.TabDevices"}} <span class="spt-count">{{deviceCount}}</span></a>
     <a class="spt-tab {{#if (eq tab "files")}}active{{/if}}" data-action="switchTab" data-tab="files" role="tab"><i class="fas fa-folder-tree"></i> {{spt "Files.Tab"}}{{#if fileCount}} <span class="spt-count">{{fileCount}}</span>{{/if}}</a>
-    <a class="spt-tab {{#if (eq tab "apps")}}active{{/if}}" data-action="switchTab" data-tab="apps" role="tab"><i class="fas fa-table-cells-large"></i> {{spt "Apps.Tab"}}</a>
+    {{#if appsTab}}<a class="spt-tab {{#if (eq tab "apps")}}active{{/if}}" data-action="switchTab" data-tab="apps" role="tab"><i class="fas fa-table-cells-large"></i> {{spt "Apps.Tab"}}</a>{{/if}}
     {{#if feat.intel}}<a class="spt-tab {{#if (eq tab "watch")}}active{{/if}}" data-action="switchTab" data-tab="watch" role="tab" title="{{spt "Gm.WatchHint"}}"><i class="fas fa-eye"></i> {{spt "Gm.TabWatch"}}{{#if listenNew}} <span class="spt-count" title="{{spt "Gm.ListenNew"}}">{{listenNew}}</span>{{/if}}</a>{{/if}}
   </nav>
 
@@ -503,7 +503,6 @@
         </header>
         <div class="spt-app-body">
           <p class="spt-app-hint spt-app-role">{{spt "NewsApp.GmHint"}}</p>
-          {{#if apps.vintage}}<p class="spt-fx-intro"><i class="fas fa-circle-info"></i> {{spt "NewsApp.NoVintage"}}</p>{{/if}}
           <label class="spt-app-field"><span>{{spt "NewsApp.Journal"}}</span>
             <select name="newsJournal">
               <option value="">{{spt "NewsApp.NoJournal"}}</option>
