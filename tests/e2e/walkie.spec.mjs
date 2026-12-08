@@ -186,4 +186,25 @@ test.describe("Walkie-talkie", () => {
     }
     await expect(radio).toBeVisible();
   });
+
+  test("Intel > Tracking: a walkie switched on is found by radio, low precision; not on a jammed scene", async () => {
+    const { gm } = s;
+    await setModuleSetting(gm, "feature-intel", true, [s.alice, s.bob]);
+    await gm.evaluate(async () => (await window.spt("main.js")).openPanel({ tab: "watch" }));
+    const panel = gm.locator("#spt-phone-panel");
+    await panel.locator('[data-action="watchView"][data-view="tracking"]').first().click();
+    const radio = await gm.evaluate(async () => {
+      const { t } = await window.spt("i18n.js");
+      return `${t("Track.low")} (${t("Track.Via.radio")})`;
+    });
+    const row = panel.locator(".spt-track-group", { hasText: "Agent Alice" }).locator(".spt-track");
+    await expect(row.filter({ hasText: radio })).toHaveCount(1);
+    await gm.evaluate((id) => game.scenes.get(id).setFlag("soren-phones-computers", "jammed", true), scenes.Town);
+    try {
+      await gm.evaluate(async () => (await window.spt("main.js")).openPanel({ tab: "watch" }));
+      await expect(row.filter({ hasText: radio })).toHaveCount(0);
+    } finally {
+      await gm.evaluate((id) => game.scenes.get(id).unsetFlag("soren-phones-computers", "jammed"), scenes.Town);
+    }
+  });
 });

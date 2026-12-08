@@ -2,7 +2,7 @@ import { attChipHtml, attFromDrop, pickImage } from "./attachments.js";
 import { ApplicationV2, DialogV2, HandlebarsApplicationMixin, MASKED, MODES, MODULE_ID, moduleVersion } from "./constants.js";
 import { filesOverview, previewDoc, previewEntry, previewFile, setFileStates } from "./files.js";
 import { allJammers, allPhones, allWalkies, isWalkie, callsOn, carriedPhone, createPhone, deadZoneScenes, deleteNpc, directoryRows, displayName, findNpc, freeNpcNumber, getLog, getPhoneData, gmName, hasSignal, holderName, holders, iconOf, inDeadZone, isComputer, isFixed, isJammer, isMailStyle, isNpcHeld, isOffNumber, isSatellite, isSecure, isUnknownNumber, jammedScenes, keyFor, landlineUsers, modelLabel, modelOf, modeOf, msgOn, nameUnknown, newTheme, npcDirectory, npcId, npcLabel, patchLog, patchNpc, phoneLabel, phonesByNumber, publicName, randomAddress, sameConv, saveNpc, secureWith, setSecureWith, sharedUsers, unmarkPhone, unreadCount, userDeadZone, viaSatellite } from "./devices.js";
-import { USE_CHANNELS, channelOf, gmRadioChannels, startGmTalk, stopGmTalk } from "./walkie.js";
+import { USE_CHANNELS, channelOf, gmRadioChannels, radioJammed, startGmTalk, stopGmTalk } from "./walkie.js";
 import { directoryDialog, editPhoneDialog, giveDialog, newPhoneDialog, quickKinds } from "./dialogs.js";
 import { copyJournalLink } from "./journal-links.js";
 import { openPhone } from "./main.js";
@@ -289,7 +289,7 @@ export function bindIconSelects(root) {
 
 /** How precisely the network can place a device: carried, switched on, with signal. */
 /** model -> [precision, how the network places it] */
-const TRACK_LEVEL = { smartphone: ["high", "gps"], computer: ["high", "wifi"], pad: ["high", "wifi"], mobile: ["medium", "gsm"], brick: ["medium", "gsm"], satphone: ["medium", "gsm"], pager: ["low", "gsm"] };
+const TRACK_LEVEL = { smartphone: ["high", "gps"], computer: ["high", "wifi"], pad: ["high", "wifi"], mobile: ["medium", "gsm"], brick: ["medium", "gsm"], satphone: ["medium", "gsm"], pager: ["low", "gsm"], neural: ["low", "implant"], pebble: ["low", "gps"], walkie: ["low", "radio"] };
 /** Precision for this device: a satellite device reports its GPS position to the satellite network. */
 const trackLevel = (phone) => (isSatellite(phone) ? ["high", "sat"] : TRACK_LEVEL[phone.model]);
 const TRACK_ORDER = { high: 0, medium: 1, low: 2, none: 3 };
@@ -332,7 +332,8 @@ function trackingRows(phones) {
   return agentActors(phones)
     .map((actor) => {
       const devices = phones
-        .filter((p) => p.actor?.id === actor.id && trackLevel(p.phone) && modeOf(p.phone) !== "off" && hasSignal(p.phone))
+        // A walkie is found by radio direction finding: no network needed, a jammed scene hides it.
+        .filter((p) => p.actor?.id === actor.id && trackLevel(p.phone) && modeOf(p.phone) !== "off" && (isWalkie(p.phone) ? !radioJammed(p) : hasSignal(p.phone)))
         .map((p) => {
           const [level, via] = trackLevel(p.phone);
           return { icon: iconOf(p.phone), modelLabel: modelLabel(p.phone), label: p.phone.label, level, via, compromised: !!p.phone.compromised, secure: isSecure(p.phone) };
@@ -1016,7 +1017,7 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
       } else if (view === "calls") {
         watch.calls = callGroups(callRows(phones).filter((r) => agentOk(new Set(r.actorIds)) && (!st.watchLeak || r.compromised)));
       } else {
-        watch.tracking = trackingRows(phones)
+        watch.tracking = trackingRows([...phones, ...allWalkies()])
           .filter((r) => !st.watchAgent || r.id === st.watchAgent)
           .map((r) => (st.watchLeak ? { ...r, devices: r.devices.filter((d) => d.compromised) } : r))
           .filter((r) => !st.watchLeak || r.devices.length);

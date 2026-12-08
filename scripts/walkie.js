@@ -71,6 +71,11 @@ function sceneOf(p) {
   return users.find((u) => u.active)?.viewedScene ?? users[0]?.viewedScene ?? null;
 }
 
+/** Is this walkie's scene jammed? (radio direction finding gets nothing from it) */
+export function radioJammed(p) {
+  return jammedScene(sceneOf(p));
+}
+
 function radioState(p) {
   return { on: modeOf(p.phone) !== "off", channel: channelOf(p.phone), scene: sceneOf(p) };
 }

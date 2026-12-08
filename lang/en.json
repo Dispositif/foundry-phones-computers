@@ -509,6 +509,9 @@
         },
         "Track": {
           "Via": {
+            "gps": "Transponder",
+            "wifi": "Onboard network",
+            "gsm": "System relay",
             "sat": "long-range relay"
           }
         },
@@ -614,7 +617,8 @@
             "gps": "Satellite",
             "gsm": "Cell grid",
             "wifi": "Net node",
-            "sat": "orbital uplink"
+            "sat": "orbital uplink",
+            "implant": "Implant biomonitor"
           }
         },
         "Model": {
@@ -634,6 +638,7 @@
         },
         "Gm": {
           "PanelTitle": "The Net",
+          "TabTracking": "Trace",
           "CompromisedDevice": "Hacked device: {label}",
           "Compromised": "Compromised (hacked, tapped…)",
           "LegendPublic": "public: PCs can find it by name on their devices",
@@ -854,7 +859,9 @@
         "gps": "GPS",
         "wifi": "Wi-Fi",
         "gsm": "GSM",
-        "sat": "satellite"
+        "sat": "satellite",
+        "radio": "radio",
+        "implant": "Implant"
       },
       "DeadZone": "Dead zone",
       "LastCall": "Last call (past 30 minutes)",

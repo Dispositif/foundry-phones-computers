@@ -506,6 +506,9 @@
         },
         "Track": {
           "Via": {
+            "gps": "Transpondeur",
+            "wifi": "Réseau de bord",
+            "gsm": "Relais du système",
             "sat": "relais longue portée"
           }
         },
@@ -611,7 +614,8 @@
             "gps": "Satellite",
             "gsm": "Réseau cellulaire",
             "wifi": "Nœud du Net",
-            "sat": "uplink orbital"
+            "sat": "uplink orbital",
+            "implant": "Biomoniteur d'implant"
           }
         },
         "Model": {
@@ -631,6 +635,7 @@
         },
         "Gm": {
           "PanelTitle": "Le Net",
+          "TabTracking": "Trace",
           "CompromisedDevice": "Appareil piraté : {label}",
           "Compromised": "Compromis (piraté, sur écoute…)",
           "LegendPublic": "public : les PJ le trouvent par son nom sur leurs appareils",
@@ -854,7 +859,9 @@
         "gps": "GPS",
         "wifi": "Wi-Fi",
         "gsm": "GSM",
-        "sat": "satellite"
+        "sat": "satellite",
+        "radio": "radio",
+        "implant": "Implant"
       },
       "DeadZone": "Zone blanche",
       "LastCall": "Dernier appel (30 dernières minutes)",
