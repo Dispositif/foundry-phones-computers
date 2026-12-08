@@ -247,3 +247,5 @@
 .application.spt-player-phone.spt-frame-smartphone .spt-phone-top .spt-modes .spt-mode:not(.spt-menu-btn):hover { opacity: 0.8; }
 .application.spt-player-phone.spt-frame-smartphone .spt-phone-top .spt-modes .spt-menu-btn { opacity: 1; font-size: 1.2em; }
 .spt-player-phone.spt-frame-smartphone .spt-menu li[data-action="images"] i { background: #d6457a; }
+.spt-player-phone.spt-frame-smartphone .spt-menu li[data-action="newsApp"] i { background: #1f9d8f; }
+.spt-player-phone.spt-frame-smartphone .spt-menu li[data-action="notesApp"] i { background: #d9a300; }
