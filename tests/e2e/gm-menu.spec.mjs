@@ -4,7 +4,7 @@ import { freshSession } from "./world.mjs";
 
 /**
  * GM view of a device: every device with a menu shows the ☰ button, and it opens the menu;
- * smartphones and pads list Notes there.
+ * Notes is listed there on every one of them but the satellite phone.
  */
 const DEVICES = [
   { model: "smartphone" },
@@ -37,7 +37,7 @@ test.describe.serial("GM view: device menu", () => {
   });
 
   for (const [i, d] of DEVICES.entries()) {
-    const notes = d.model === "smartphone" || d.model === "pad";
+    const notes = d.model !== "satphone";
     test(`${d.model}${d.theme ? ` (${d.theme})` : ""}: ☰ opens the menu${notes ? " with Notes" : ""}`, async () => {
       const uuid = await s.gm.evaluate(async ({ d, i }) => (await (await window.spt("devices.js")).createPhone(game.actors.getName("Agent Alice"), { label: `Menu ${i}`, number: `555-07${i}0`, ...d })).uuid, { d, i });
       made.push(uuid);

@@ -1,6 +1,6 @@
 import { isComputer } from "../devices.js";
 import { t } from "../i18n.js";
-import { NOTE_MAX, noteOf, saveNote } from "../notes.js";
+import { NOTE_MAX, noteOf, notesLabel, saveNote } from "../notes.js";
 import { showScreen } from "../share.js";
 import { esc, nl2br } from "../util.js";
 /* Player window: the Notes app (one note per device, saved as it is typed). */
@@ -26,7 +26,7 @@ export const noteViews = {
       ? `${this._renderHeader(p, mine)}${this._tabsHtml(p)}`
       : `<header class="spt-phone-top conv">
           <a data-action="openMenu" title="${t("Back")}"><i class="fas fa-chevron-left"></i></a>
-          <strong>${t("Notes.App")}</strong>
+          <strong>${esc(notesLabel(p.phone))}</strong>
           <span class="spt-top-actions">${this.gm ? "" : `<a data-action="noteShow" title="${t("Share.ShowScreen")}"><i class="fas fa-eye"></i></a>`}</span>
         </header>`;
     const show = isComputer(p.phone) && !this.gm ? `<a class="spt-note-show" data-action="noteShow" title="${t("Share.ShowScreen")}"><i class="fas fa-eye"></i></a>` : "";
@@ -76,6 +76,6 @@ export const noteActions = {
   noteShow: function () {
     const p = this._current();
     const text = p ? this._noteText(p).trim() : "";
-    if (text) showScreen(p, t("Notes.App"), `<div class="spt-note-shown">${nl2br(text)}</div>`);
+    if (text) showScreen(p, notesLabel(p.phone), `<div class="spt-note-shown">${nl2br(text)}</div>`);
   }
 };

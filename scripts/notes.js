@@ -1,6 +1,7 @@
 import { MODULE_ID, SOCKET } from "./constants.js";
 import { getPhoneData } from "./devices.js";
 import { senderHolds } from "./gm-actions.js";
+import { t } from "./i18n.js";
 import { isActiveGM, rerenderAll } from "./util.js";
 /* -------------------------------------------- */
 /*  Notes app: one note per device              */
@@ -8,7 +9,8 @@ import { isActiveGM, rerenderAll } from "./util.js";
 // The note belongs to the device, not to the player: whoever holds the device next reads it.
 // The GM can write one beforehand (an NPC's phone found with a locker code in it).
 
-const NOTES_MODELS = ["smartphone", "pad", "computer", "desktop"];
+// Consoles call it the logbook; the Neural HUD, the pebble and the mobile have it in their menu.
+const NOTES_MODELS = ["smartphone", "mobile", "pad", "computer", "desktop", "shipconsole", "neural", "pebble"];
 export const NOTE_MAX = 2000;
 
 export function registerNotesSettings() {
@@ -26,6 +28,11 @@ export function setNotesEnabled(on) {
 /** The device has the Notes app. */
 export function hasNotes(phone) {
   return notesEnabled() && NOTES_MODELS.includes(phone?.model);
+}
+
+/** Name of the app on this device: "Logbook" on a ship console, else "Notes" (or the universe's word). */
+export function notesLabel(phone) {
+  return t(phone?.model === "shipconsole" ? "Notes.Logbook" : "Notes.App");
 }
 
 export function noteOf(phone) {

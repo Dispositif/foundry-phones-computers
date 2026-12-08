@@ -5,13 +5,13 @@ import { docPagesHtml } from "./share.js";
 import { universeKey } from "./universes.js";
 import { esc, isActiveGM, rerenderAll } from "./util.js";
 /* -------------------------------------------- */
-/*  News app (smartphone, pad, laptop, terminal) */
+/*  News app (smartphone, pad, laptop, terminal, Neural HUD) */
 /* -------------------------------------------- */
 // One GM journal holds the news: one page = one article, in the order of the journal's pages.
 // A page is published by a module flag. Players never open the journal: the GM keeps an index
 // (title + preview image of the published pages) in a world setting, and renders an article on request.
 
-const NEWS_MODELS = ["smartphone", "pad", "computer", "desktop"];
+const NEWS_MODELS = ["smartphone", "pad", "computer", "desktop", "neural"];
 
 export function registerNewsSettings() {
   // { journalId, name }: the news journal and the media name shown in the app.

@@ -49,10 +49,10 @@ export const headerViews = {
     const mode = modeOf(p.phone);
     // GM and player: the same title (the GM changes device from the panel).
     const phoneSel = this._deviceTitle(p);
-    // Smartphone (player, switched on): the Menu button takes the power button's place (power: side button or menu).
+    // Smartphone and Pad Pure (player, switched on): the Menu button takes the power button's place (power: side button or menu).
     // Neural HUD: an implant, never off and always silent. No mode buttons; the player keeps the Menu button.
     const implant = !!modelOf(p.phone).implant;
-    const menu = !this.gm && mode !== "off" && (p.phone.model === "smartphone" || implant) && this._hasMenu(p);
+    const menu = !this.gm && mode !== "off" && (p.phone.model === "smartphone" || implant || this._padMenu(p)) && this._hasMenu(p);
     const modeBtns = (isComputer(p.phone) && !modelOf(p.phone).modes) || (!this.gm && isFixed(p.phone)) || (implant && this.gm)
       ? ""
       : implant

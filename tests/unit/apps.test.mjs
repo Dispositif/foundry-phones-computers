@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { load, setWorld } from "./shim.mjs";
 
 const { buildIndex, firstImage, hasNews, newsUnread } = await load("newsfeed.js");
-const { hasNotes, noteOf } = await load("notes.js");
+const { hasNotes, noteOf, notesLabel } = await load("notes.js");
 
 const MOD = "soren-phones-computers";
 const page = (id, { type = "text", content = "", src = null, news = false, name = id } = {}) => ({
@@ -24,12 +24,12 @@ test("buildIndex: published pages only, in the given order", () => {
   assert.deepEqual(buildIndex(pages), [{ id: "p1", title: "Fire", img: null }, { id: "p3", title: "Flood", img: "f.jpg" }]);
 });
 
-test("hasNews: a journal chosen, not Vintage, phones, pads and computers only", () => {
+test("hasNews: a journal chosen, not Vintage, phones, pads, computers and the Neural HUD only", () => {
   setWorld({ settings: { newsFeed: {} } });
   assert.equal(hasNews({ model: "smartphone" }), false);
   setWorld({ settings: { newsFeed: { journalId: "J1" } } });
-  for (const m of ["smartphone", "pad", "computer", "desktop"]) assert.equal(hasNews({ model: m }), true, m);
-  for (const m of ["mobile", "pager", "landline", "pebble", "neural", "shipconsole", "brick", "satphone"]) assert.equal(hasNews({ model: m }), false, m);
+  for (const m of ["smartphone", "pad", "computer", "desktop", "neural"]) assert.equal(hasNews({ model: m }), true, m);
+  for (const m of ["mobile", "pager", "landline", "pebble", "shipconsole", "brick", "satphone"]) assert.equal(hasNews({ model: m }), false, m);
   setWorld({ settings: { newsFeed: { journalId: "J1" }, universe: "retro" } });
   assert.equal(hasNews({ model: "computer" }), false);
   setWorld({ settings: { newsFeed: { journalId: "J1" }, universe: "cyberpunk" } });
@@ -56,12 +56,18 @@ test("newsIndex: an index written for another journal is ignored", async () => {
   assert.deepEqual(newsIndex(), [{ id: "a" }]);
 });
 
-test("hasNotes: phones, pads and computers when on, nothing when off", () => {
+test("hasNotes: phones, mobiles, pebbles, the Neural HUD, pads, computers and consoles when on, nothing when off", () => {
   setWorld({ settings: { notesApp: false } });
   assert.equal(hasNotes({ model: "smartphone" }), false);
   setWorld({ settings: { notesApp: true } });
-  for (const m of ["smartphone", "pad", "computer", "desktop"]) assert.equal(hasNotes({ model: m }), true, m);
-  for (const m of ["mobile", "pager", "landline", "pebble"]) assert.equal(hasNotes({ model: m }), false, m);
+  for (const m of ["smartphone", "pad", "computer", "desktop", "shipconsole", "neural", "pebble", "mobile"]) assert.equal(hasNotes({ model: m }), true, m);
+  for (const m of ["pager", "landline", "brick", "satphone"]) assert.equal(hasNotes({ model: m }), false, m);
   assert.equal(noteOf({}), "");
   assert.equal(noteOf({ note: "4471" }), "4471");
+});
+
+test("notesLabel: the logbook on a console, Notes elsewhere", () => {
+  setWorld({});
+  assert.equal(notesLabel({ model: "shipconsole" }), "SPT.Notes.Logbook");
+  assert.equal(notesLabel({ model: "smartphone" }), "SPT.Notes.App");
 });

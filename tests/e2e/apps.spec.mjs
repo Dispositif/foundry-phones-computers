@@ -98,4 +98,29 @@ test.describe.serial("Apps: News and Notes", () => {
     await patchPhone(s.gm, s.aliceDevice.uuid, { note: "Call Dunn" });
     await expect(area).toHaveValue("Call Dunn");
   });
+
+  test("Pad Pure: no tabs, a Menu button for the player; News and Notes open from it", async () => {
+    await setModuleSetting(s.gm, "notesApp", true, [s.alice]);
+    const uuid = await s.gm.evaluate(async () => (await (await window.spt("devices.js")).createPhone(game.actors.getName("Agent Alice"), { label: "Pure pad", number: "pad-pure", model: "pad", theme: "pure" })).uuid);
+    try {
+      await openDevice(s.alice, uuid);
+      const win = s.alice.locator("#spt-player-phone");
+      await expect(win.locator(".spt-apptitle")).toBeVisible();
+      await expect(win.locator(".spt-dtabs")).toHaveCount(0);
+      const menuBtn = win.locator('.spt-phone-top [data-action="menu"]');
+      await menuBtn.click();
+      await win.locator('.spt-menu [data-tab="news"]').click();
+      await expect(win.locator(".spt-news-item").first()).toContainText("Fire at the mill");
+      await expect(win.locator(".spt-apptitle")).toBeVisible();
+      await menuBtn.click();
+      await win.locator('.spt-menu [data-tab="notes"]').click();
+      await expect(win.locator("textarea.spt-note")).toBeVisible();
+      await expect(win.locator(".spt-dtabs")).toHaveCount(0);
+      // Back to the menu from the screen's title.
+      await win.locator('.spt-apptitle [data-action="openMenu"]').click();
+      await expect(win.locator(".spt-menu")).toBeVisible();
+    } finally {
+      await s.gm.evaluate(async (uuid) => fromUuidSync(uuid)?.delete(), uuid).catch(() => {});
+    }
+  });
 });

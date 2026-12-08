@@ -1,8 +1,8 @@
 import { filesOf, inboxOf, isComputer, isJack, isMailStyle, playerUnread } from "../devices.js";
 import { findFile, loadEntryDoc, loadFile } from "../files.js";
 import { t } from "../i18n.js";
-import { hasNews } from "../newsfeed.js";
-import { hasNotes } from "../notes.js";
+import { hasNews, newsName } from "../newsfeed.js";
+import { hasNotes, notesLabel } from "../notes.js";
 import { findEntry } from "../share.js";
 import { deviceNotice, esc } from "../util.js";
 /* Player window: Computer files and documents read inside the screen. */
@@ -29,6 +29,7 @@ export const fileViews = {
     if (noInbox && !news && !notes) return "";
     const tab = this._tab(p);
     const unread = this.gm ? 0 : playerUnread(p.phone);
+    if (this._padMenu(p)) return this._padTitle(p, tab, unread);
     // Messages tab: emails on a laptop or terminal, a chat on a tablet.
     const mail = isMailStyle(p.phone);
     const icon = { on: mail ? "fa-envelope" : "fa-comments", locked: "fa-lock", none: "fa-ban" }[inbox] ?? "fa-envelope";
@@ -40,8 +41,18 @@ export const fileViews = {
         ${inboxTab}
         <a class="${tab === "files" ? "active" : ""}" data-action="dtab" data-tab="files"><i class="fas fa-folder"></i> ${isJack(p.phone) ? t("Jack.DataBank") : t("Files.Tab")} <small>${n}</small></a>
         ${newsTab}
-        ${notes ? `<a class="${tab === "notes" ? "active" : ""}" data-action="dtab" data-tab="notes"><i class="fas fa-note-sticky"></i> ${t("Notes.App")}</a>` : ""}
+        ${notes ? `<a class="${tab === "notes" ? "active" : ""}" data-action="dtab" data-tab="notes"><i class="fas fa-note-sticky"></i> ${notesLabel(p.phone)}</a>` : ""}
       </nav>`;
+  },
+
+  /** Pad Pure: no tabs, the screen's name and a way back to the menu (other unread messages show on the Menu button). */
+  _padTitle(p, tab, unread) {
+    const label = { inbox: t("Files.Chat"), files: t("Files.Tab"), news: newsName(), notes: notesLabel(p.phone) }[tab] ?? "";
+    const badge = tab !== "inbox" && unread ? ` <span class="spt-badge">${unread}</span>` : "";
+    return `<div class="spt-apptitle">
+        <a data-action="openMenu" title="${t("Menu.Title")}" aria-label="${t("Menu.Title")}"><i class="fas fa-chevron-left"></i></a>
+        <strong>${esc(label)}</strong>${badge}
+      </div>`;
   },
 
   _renderFiles(p, mine) {

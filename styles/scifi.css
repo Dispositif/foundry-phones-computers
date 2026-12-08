@@ -420,3 +420,9 @@
 .spt-player-phone.spt-skin-neural .spt-device-notice { color: #e6fdff; border: 1px solid #19f0ff; box-shadow: inset 3px 0 0 #ff2bd6, 0 0 10px rgba(25,240,255,0.35); text-shadow: -1px 0 rgba(255,43,214,0.5), 1px 0 rgba(25,240,255,0.5); }
 .spt-player-phone.spt-skin-jack .spt-device-notice { color: #e4ffd8; border: 1px solid #7dff4a; box-shadow: inset 3px 0 0 #7dff4a, 0 0 10px rgba(125,255,74,0.35); text-shadow: 0 0 6px rgba(125,255,74,0.6); }
 .spt-player-phone:is(.spt-skin-neural, .spt-skin-jack) .spt-device-notice.warn { color: #ffd6df; border-color: #ff2b5e; box-shadow: inset 3px 0 0 #ff2b5e, 0 0 10px rgba(255,43,94,0.4); text-shadow: 0 0 6px rgba(255,43,94,0.6); }
+
+/* Neural HUD: news pictures as a cyan overlay with scanlines (the text stays plain). */
+.spt-player-phone.spt-skin-neural :is(.spt-news-img, .spt-news-article img) { filter: grayscale(1) contrast(1.4) sepia(1) hue-rotate(140deg) saturate(3) opacity(0.85); border-radius: 0; }
+.spt-player-phone.spt-skin-neural .spt-news-img { position: relative; box-shadow: 0 0 0 1px rgba(25,240,255,0.5), 0 0 10px rgba(25,240,255,0.25); }
+.spt-player-phone.spt-skin-neural .spt-news-img::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.4) 0 1px, transparent 1px 3px); pointer-events: none; }
+.spt-player-phone.spt-skin-neural .spt-news-article img { outline: 1px solid rgba(25,240,255,0.5); }

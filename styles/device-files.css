@@ -77,3 +77,13 @@
 .spt-app-check { display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .spt-app-hint { margin: 4px 0 0; font-size: 0.85em; opacity: 0.7; }
 .spt-app-role { margin: 0 0 8px; }
+
+/* Pad Pure: no tabs, the screen's name and a way back to the menu. */
+.spt-apptitle { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--skin-line-soft, rgba(128,128,128,0.25)); text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.85em; }
+.spt-apptitle a { cursor: pointer; opacity: 0.8; }
+.spt-apptitle a:hover { opacity: 1; }
+.spt-apptitle .spt-badge { position: static; display: inline-block; }
+
+/* Mobile phone: the note fits the small LCD screen. */
+.spt-player-phone.spt-skin-mobile .spt-note-wrap { padding: 2px 4px 4px; }
+.spt-player-phone.spt-skin-mobile .spt-note { min-height: 0; padding: 0; line-height: 1.25; }

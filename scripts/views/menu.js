@@ -1,11 +1,12 @@
 import { moduleVersion } from "../constants.js";
 import { attOn, callsOn, displayName, hasSignal, inboxOf, isComputer, isSatellite, isSecure, modelOf, msgOn, phoneImages, shownTheme, themeLabel } from "../devices.js";
+import { frameKind } from "../frames.js";
 import { t } from "../i18n.js";
 import { hasNews } from "../newsfeed.js";
-import { hasNotes } from "../notes.js";
+import { hasNotes, notesLabel } from "../notes.js";
 import { operatorName } from "../names.js";
 import { esc } from "../util.js";
-/* Player window: the device's general menu (smartphone: Menu button in the header; mobile: the keypad's middle key). */
+/* Player window: the device's general menu (smartphone and Pad Pure: Menu button in the header; mobile: the keypad's middle key). */
 
 /** Methods of the player window (PlayerPhone), mixed into its prototype: `this` is the window. */
 export const menuViews = {
@@ -14,20 +15,26 @@ export const menuViews = {
     return !!p && !!modelOf(p.phone).menu;
   },
 
+  /** Pad, Pure look: no tabs, a Menu button in the header like the smartphone (the slates keep their keys and tabs). */
+  _padMenu(p) {
+    return p?.phone.model === "pad" && frameKind(p.phone) === "pad";
+  },
+
   _renderMenu(p) {
-    // Tablet (field slate: the middle key): Messages and Files instead of the tabs; PWR and the knob do the rest.
+    // Tablet (field slate: the middle key; Pad Pure: the Menu button): Messages, Files, News and Notes open its screens.
     const tablet = p.phone.model === "pad";
     const items = [
       { action: tablet ? "dtab" : "back", tab: tablet ? "inbox" : null, icon: msgOn(p.phone) ? "fa-comment" : "fa-phone", label: msgOn(p.phone) && callsOn(p.phone) ? t("Menu.MessagesCalls") : msgOn(p.phone) ? t("Menu.Messages") : t("Menu.Calls") },
       tablet ? { action: "dtab", tab: "files", icon: "fa-folder", label: t("Files.Tab") } : null,
       hasNews(p.phone) ? { action: tablet ? "dtab" : "newsApp", tab: tablet ? "news" : null, icon: "fa-newspaper", label: t("NewsApp.App"), badge: this._newsBadge() } : null,
-      hasNotes(p.phone) ? { action: tablet ? "dtab" : "notesApp", tab: tablet ? "notes" : null, icon: "fa-note-sticky", label: t("Notes.App") } : null,
+      hasNotes(p.phone) ? { action: tablet ? "dtab" : "notesApp", tab: tablet ? "notes" : null, icon: "fa-note-sticky", label: notesLabel(p.phone) } : null,
       this._canEditContacts(p) ? { action: "contacts", icon: "fa-address-book", label: t("Contacts.Title") } : null,
       p.phone.model === "smartphone" ? { action: "images", icon: "fa-images", label: t("Menu.Images") } : null,
       { action: "info", icon: "fa-circle-info", label: t("Menu.Info") },
       // No window header on the comm pebble and the Neural HUD, slates use their keys: "Give…" lives here.
       this._giveInMenu() && this._canGive() ? { action: this.gm ? "gmGive" : "playerGive", icon: "fa-hand-holding-hand", label: t("Give.Menu") } : null,
-      this.gm || !modelOf(p.phone).powerMenu ? null : { action: "menuPowerOff", icon: "fa-power-off", label: t("PowerOff") },
+      // Pad Pure: the Menu button takes the power button's place, as on the smartphone.
+      this.gm || !(modelOf(p.phone).powerMenu || this._padMenu(p)) ? null : { action: "menuPowerOff", icon: "fa-power-off", label: t("PowerOff") },
       this.gm ? null : { action: "playerGuide", icon: "fa-circle-question", label: t("Guide.Title") }
     ].filter(Boolean);
     const rows = items

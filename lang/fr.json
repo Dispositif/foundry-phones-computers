@@ -1153,9 +1153,9 @@
     "NewsApp": {
       "App": "Actualités",
       "DefaultName": "News",
-      "AppHint": "Les articles d'un journal, sur smartphones, Pads, laptops et terminaux",
+      "AppHint": "Les articles d'un journal, sur smartphones, Pads, laptops, terminaux et Neuro HUD",
       "GmTitle": "Fil d'actualités",
-      "GmHint": "Une app d'actualités en jeu pour les joueurs, comme un journal ou un site de presse sur leurs appareils. Chaque page du journal choisi est un article de presse (titre, texte, image facultative). Écrivez vos articles à l'avance et publiez-les au bon moment du scénario, ou ajoutez-en un en direct pendant la partie. Les joueurs les lisent sur smartphones, Pads, laptops et terminaux, avec une pastille pour les non lus.",
+      "GmHint": "Une app d'actualités en jeu pour les joueurs, comme un journal ou un site de presse sur leurs appareils. Chaque page du journal choisi est un article de presse (titre, texte, image facultative). Écrivez vos articles à l'avance et publiez-les au bon moment du scénario, ou ajoutez-en un en direct pendant la partie. Les joueurs les lisent sur smartphones, Pads, laptops, terminaux et Neuro HUD, avec une pastille pour les non lus.",
       "Journal": "Journal des news",
       "NoJournal": "Aucun (app désactivée)",
       "OpenJournal": "Ouvrir le journal",
@@ -1165,7 +1165,7 @@
       "Published": "Publié",
       "Unpublished": "Non publié",
       "Empty": "Aucune page dans ce journal.",
-      "Intro": "Choisissez un journal : chaque page devient un article. Les pages publiées apparaissent dans l'app Actualités des smartphones, Pads, laptops et terminaux, dans l'ordre des pages du journal. Image d'aperçu : la première image de la page.",
+      "Intro": "Choisissez un journal : chaque page devient un article. Les pages publiées apparaissent dans l'app Actualités des smartphones, Pads, laptops, terminaux et Neuro HUD, dans l'ordre des pages du journal. Image d'aperçu : la première image de la page.",
       "NoVintage": "L'app Actualités n'existe pas dans l'univers Vintage.",
       "New": "Nouvel article",
       "NewTitle": "Nouvel article — {name}",
@@ -1182,7 +1182,8 @@
     },
     "Notes": {
       "App": "Notes",
-      "AppHint": "Une note par appareil, écrite par celui qui le tient. Smartphones, Pads, laptops et terminaux. Vous pouvez la pré-remplir dans l'appareil.",
+      "Logbook": "Journal de bord",
+      "AppHint": "Une note par appareil, écrite par celui qui le tient. Smartphones, mobiles, Pads, laptops, terminaux, consoles (journal de bord), galets et Neuro HUD. Vous pouvez la pré-remplir dans l'appareil.",
       "Placeholder": "Écrire une note…"
     }
   }

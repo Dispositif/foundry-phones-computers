@@ -1153,9 +1153,9 @@
     "NewsApp": {
       "App": "News",
       "DefaultName": "News",
-      "AppHint": "Articles from a journal, on smartphones, pads, laptops and terminals",
+      "AppHint": "Articles from a journal, on smartphones, pads, laptops, terminals and the Neural HUD",
       "GmTitle": "News Feed",
-      "GmHint": "An in-game news app for the players, like a newspaper or news site on their devices. Each page of the chosen journal is a press article (title, text, optional picture). Write articles ahead and publish them when the story calls for it, or add one live during play. Players read them on smartphones, pads, laptops and terminals, with an unread badge.",
+      "GmHint": "An in-game news app for the players, like a newspaper or news site on their devices. Each page of the chosen journal is a press article (title, text, optional picture). Write articles ahead and publish them when the story calls for it, or add one live during play. Players read them on smartphones, pads, laptops, terminals and the Neural HUD, with an unread badge.",
       "Journal": "News journal",
       "NoJournal": "None (app off)",
       "OpenJournal": "Open the journal",
@@ -1165,7 +1165,7 @@
       "Published": "Published",
       "Unpublished": "Not published",
       "Empty": "No page in this journal.",
-      "Intro": "Choose a journal: each page becomes an article. Published pages appear in the News app of smartphones, pads, laptops and terminals, in the order of the journal's pages. Preview image: the first image of the page.",
+      "Intro": "Choose a journal: each page becomes an article. Published pages appear in the News app of smartphones, pads, laptops, terminals and the Neural HUD, in the order of the journal's pages. Preview image: the first image of the page.",
       "NoVintage": "The News app does not exist in the Vintage universe.",
       "New": "New article",
       "NewTitle": "New article — {name}",
@@ -1182,7 +1182,8 @@
     },
     "Notes": {
       "App": "Notes",
-      "AppHint": "One note per device, written by whoever holds it. Smartphones, pads, laptops and terminals. You can write it beforehand in the device.",
+      "Logbook": "Logbook",
+      "AppHint": "One note per device, written by whoever holds it. Smartphones, mobiles, pads, laptops, terminals, consoles (logbook), pebbles and Neural HUD. You can write it beforehand in the device.",
       "Placeholder": "Write a note…"
     }
   }
