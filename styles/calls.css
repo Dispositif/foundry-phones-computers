@@ -65,7 +65,7 @@
 /* Brick and satellite phone: call status on one short line, no number under the name */
 .application.spt-player-phone:is(.spt-frame-brick, .spt-frame-bricksat) .spt-incoming .spt-live-status { margin: 0; font-size: 0.65rem; letter-spacing: 0.06em; line-height: 1.3; }
 .application.spt-player-phone:is(.spt-frame-brick, .spt-frame-bricksat) .spt-incoming .spt-live-status .spt-live-state i { display: none; }
-.application.spt-player-phone:is(.spt-frame-brick, .spt-frame-bricksat) .spt-incoming .spt-live-timer { display: inline; margin-left: 4px; color: #1e2a17; opacity: 1; font-size: 1.1em; }
+.application.spt-player-phone:is(.spt-frame-brick, .spt-frame-bricksat) .spt-incoming .spt-live-timer { display: inline; margin-left: 4px; color: rgb(var(--lcd-ink)); opacity: 1; font-size: 1.1em; }
 .application.spt-player-phone.spt-frame-brick .spt-incoming .spt-live-sub { display: none; }
 .application.spt-player-phone:is(.spt-frame-brick, .spt-frame-bricksat) .spt-incoming { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; overflow: hidden; }
 .application.spt-player-phone:is(.spt-frame-brick, .spt-frame-bricksat) .spt-incoming .spt-phone-ring { margin: 0; padding: 0; gap: 0; flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
@@ -76,8 +76,8 @@
 /* LCD phones (brick, satellite phone, mobile): the list scrollbar always shows (a hint that it scrolls), drawn in LCD ink */
 .spt-player-phone.spt-skin-mobile .window-content :is(.spt-conv-list, .spt-thread) { overflow-y: scroll; scrollbar-width: auto; scrollbar-color: auto; }
 .spt-player-phone.spt-skin-mobile .window-content :is(.spt-conv-list, .spt-thread)::-webkit-scrollbar { width: 6px; }
-.spt-player-phone.spt-skin-mobile .window-content :is(.spt-conv-list, .spt-thread)::-webkit-scrollbar-track { background: rgba(30,42,23,0.15); }
-.spt-player-phone.spt-skin-mobile .window-content :is(.spt-conv-list, .spt-thread)::-webkit-scrollbar-thumb { background: rgba(30,42,23,0.45); border-radius: 0; }
+.spt-player-phone.spt-skin-mobile .window-content :is(.spt-conv-list, .spt-thread)::-webkit-scrollbar-track { background: rgba(var(--lcd-ink),0.15); }
+.spt-player-phone.spt-skin-mobile .window-content :is(.spt-conv-list, .spt-thread)::-webkit-scrollbar-thumb { background: rgba(var(--lcd-ink),0.45); border-radius: 0; }
 /* 1980s brick: plain text keys, no modern pictograms */
 .spt-player-phone.spt-frame-brick .window-content :is(.spt-incoming-keys button, .spt-incoming-row button, button[data-action="call"], button[data-action="compose"]) > i { display: none; }
 /* Modern landline ringing: caller number on the display, answer / hang up keys. */

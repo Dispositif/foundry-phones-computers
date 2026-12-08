@@ -213,9 +213,20 @@ export const THEMES = {
   // Worn field slate: big amber screen, physical keys, bolted control module.
   field: { models: ["pad"] },
   // Same slate, Glitch screen (split colours, blur, flicker).
-  fieldglitch: { models: ["pad"] }
+  fieldglitch: { models: ["pad"] },
+  // 1990s flip phone: the mobile in a silver clamshell, blue backlit LCD.
+  flip: { models: ["mobile"], skin: "mobile" },
+  // Late 2000s flip phone: the smartphone in a slim clamshell, small colour screen. Same screen, three shells.
+  clamsilver: { models: ["smartphone"], skin: "clam" },
+  clamblack: { models: ["smartphone"], skin: "clam" },
+  clamburgundy: { models: ["smartphone"], skin: "clam" }
 };
-export const SKINS = [...Object.keys(MODELS), ...Object.keys(THEMES)];
+export const SKINS = [...new Set([...Object.keys(MODELS), ...Object.keys(THEMES), ...Object.values(THEMES).map((x) => x.skin).filter(Boolean)])];
+
+/** Extra classes of a device's look on its windows: the 1990s flip's LCD is blue. */
+export function lookClasses(phone) {
+  return phone?.model === "mobile" && phone.theme === "flip" ? ["spt-lcd-blue"] : [];
+}
 
 /**
  * Whether the device takes calls. A model's capability; tablets and ship consoles (callOption)

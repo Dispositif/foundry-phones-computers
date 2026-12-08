@@ -86,6 +86,19 @@ export const FRAMES = {
     before: `<span class="spt-frame-deco spt-frame-led"></span>`,
     after: `<span class="spt-frame-deco spt-frame-scan"></span><span class="spt-frame-deco spt-frame-vents"></span>`
   },
+  // 1990s flip phone, open: silver shell, speaker and unread light above the screen; below the hinge,
+  // green and red keys around a round menu key, then the digits.
+  flip: {
+    width: 290, height: 700, gm: { width: 330, height: 760 },
+    before: `<span class="spt-frame-deco spt-mobile-led"></span><div class="spt-frame-deco spt-frame-speaker"></div>`,
+    after: `<div class="spt-frame-deco spt-flip-lower" aria-hidden="true"><span class="spt-flip-hinge"></span><div class="spt-flip-keys"><span class="call" data-spt-key="green"><i class="fas fa-phone"></i></span><span class="nav" data-spt-key="menu"><i></i></span><span class="end" data-spt-key="red"><i class="fas fa-xmark"></i></span>${KEYPAD_LETTERS.map(([k, l]) => `<span data-spt-digit="${k}">${k}<small>${l}</small></span>`).join("")}</div><b class="spt-flip-brand">VEGA</b></div>`
+  },
+  // Late 2000s flip phone, open: slim metal shell (silver, black or burgundy), flat backlit keypad.
+  clam: {
+    width: 290, height: 690, gm: { width: 330, height: 750 },
+    before: `<span class="spt-frame-deco spt-mobile-led"></span><div class="spt-frame-deco spt-frame-speaker"></div>`,
+    after: `<div class="spt-frame-deco spt-flip-lower" aria-hidden="true"><span class="spt-flip-hinge"></span><div class="spt-flip-keys"><span class="call" data-spt-key="green"><i class="fas fa-phone"></i></span><span class="nav" data-spt-key="menu"><i></i></span><span class="end" data-spt-key="red"><i class="fas fa-xmark"></i></span>${DIGIT_KEYS}</div><b class="spt-flip-brand">KESTREL</b></div>`
+  },
   desk: { width: 330, height: 520, before: LANDLINE_DECO },
   rotary: { width: 370, height: 540, before: LANDLINE_DECO }
 };
@@ -97,8 +110,86 @@ export function frameKind(phone) {
   if (model === "desktop") return ["console", "military"].includes(skin) ? "crt" : "monitor";
   if (model === "landline") return skin === "modern" ? "desk" : "rotary";
   if (model === "satphone") return "bricksat";
+  if (model === "mobile" && phone.theme === "flip") return "flip";
+  if (model === "smartphone" && skin === "clam") return "clam";
   if (model === "neural") return "hud";
   if (model === "shipconsole" && skin === "jack") return "hud";
   if (model === "pad") return ["field", "fieldglitch"].includes(skin) ? "field" : "pad";
   return FRAMES[model] ? model : null;
+}
+
+/** Shell colour of the late 2000s flip phone (its look). */
+export function shellOf(phone) {
+  return { clamblack: "black", clamburgundy: "burgundy" }[phone?.theme] ?? "silver";
+}
+
+/* Late 2000s flip phone: pictures at a small colour screen's resolution, few colours, shown blocky
+   at their usual size. Done once per picture (cached); a picture that cannot be read (another site) stays as is. */
+const LOWRES_WIDTH = 56;
+// Largest side of the blocky copy: enough for any screen, small enough for a canvas.
+const LOWRES_MAX = 1600;
+const lowResCache = new Map();
+
+function shrink(src) {
+  if (!lowResCache.has(src)) {
+    lowResCache.set(src, new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          const nw = img.naturalWidth;
+          const nh = img.naturalHeight;
+          // No size of its own (some SVG): left as is.
+          if (!nw || !nh) return resolve(null);
+          const w = Math.min(LOWRES_WIDTH, nw);
+          const h = Math.max(1, Math.round((w * nh) / nw));
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          // 4096 colours: 4 bits per channel.
+          const data = ctx.getImageData(0, 0, w, h);
+          for (let i = 0; i < data.data.length; i += 4) for (let c = 0; c < 3; c++) data.data[i + c] = (data.data[i + c] & 0xf0) | 0x08;
+          ctx.putImageData(data, 0, 0);
+          // Back to the picture's own proportions and size (at most LOWRES_MAX), blocky: it takes the same room as the original.
+          const scale = Math.min(1, LOWRES_MAX / Math.max(nw, nh));
+          const big = document.createElement("canvas");
+          big.width = Math.max(1, Math.round(nw * scale));
+          big.height = Math.max(1, Math.round(nh * scale));
+          const bctx = big.getContext("2d");
+          bctx.imageSmoothingEnabled = false;
+          bctx.drawImage(canvas, 0, 0, big.width, big.height);
+          const url = big.toDataURL();
+          resolve(url.length > 22 ? url : null);
+        } catch {
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+      img.src = src;
+    }));
+  }
+  return lowResCache.get(src);
+}
+
+/** Shows the pictures and call faces under root at low resolution. */
+export function lowRes(root) {
+  if (!root) return;
+  for (const img of root.querySelectorAll("img:not([data-spt-lowres])")) {
+    img.dataset.sptLowres = "1";
+    const src = img.getAttribute("src");
+    if (!src) continue;
+    shrink(src).then((url) => {
+      if (!url || !img.isConnected) return;
+      // Should the copy not show, the original comes back.
+      img.addEventListener("error", () => (img.src = src), { once: true });
+      img.src = url;
+    });
+  }
+  for (const el of root.querySelectorAll('.spt-live-face[style*="background-image"]:not([data-spt-lowres])')) {
+    el.dataset.sptLowres = "1";
+    const src = el.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
+    if (src) shrink(src).then((low) => low && el.isConnected && (el.style.backgroundImage = `url("${low}")`));
+  }
 }

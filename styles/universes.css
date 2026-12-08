@@ -53,18 +53,18 @@ body[data-spt-universe="cyberpunk"] #spt-phone-fab .spt-fab-main::before {
 
 /* Mobile (monochrome LCD): call buttons in the screen's two tones instead of green and red */
 .spt-player-phone.spt-skin-mobile .window-content .spt-incoming-keys button { border-radius: 6px; font-size: 1.2rem; box-shadow: none; }
-.spt-player-phone.spt-skin-mobile .window-content .spt-incoming-keys .spt-answer { background: #1e2a17; color: #b7c79c; border: 2px solid #1e2a17; }
+.spt-player-phone.spt-skin-mobile .window-content .spt-incoming-keys .spt-answer { background: rgb(var(--lcd-ink)); color: var(--lcd-bg); border: 2px solid rgb(var(--lcd-ink)); }
 .spt-player-phone.spt-skin-mobile .window-content .spt-incoming-keys .spt-decline,
-.spt-player-phone.spt-skin-mobile .window-content .spt-incoming-keys .spt-dismiss { background: transparent; color: #1e2a17; border: 2px solid #1e2a17; }
-.spt-player-phone.spt-skin-mobile .window-content .spt-incoming-keys button:hover { filter: none; background: rgba(30,42,23,0.15); }
-.spt-player-phone.spt-skin-mobile .window-content .spt-incoming-keys .spt-answer:hover { background: #2e3d24; }
-.spt-phone-ring-dialog.spt-skin-mobile .form-footer button[data-action="answer"] { background: #1e2a17; border-color: #1e2a17; color: #b7c79c; }
+.spt-player-phone.spt-skin-mobile .window-content .spt-incoming-keys .spt-dismiss { background: transparent; color: rgb(var(--lcd-ink)); border: 2px solid rgb(var(--lcd-ink)); }
+.spt-player-phone.spt-skin-mobile .window-content .spt-incoming-keys button:hover { filter: none; background: rgba(var(--lcd-ink),0.15); }
+.spt-player-phone.spt-skin-mobile .window-content .spt-incoming-keys .spt-answer:hover { background: var(--lcd-ink-hi); }
+.spt-phone-ring-dialog.spt-skin-mobile .form-footer button[data-action="answer"] { background: rgb(var(--lcd-ink)); border-color: rgb(var(--lcd-ink)); color: var(--lcd-bg); }
 .spt-phone-ring-dialog.spt-skin-mobile .form-footer button[data-action="decline"],
-.spt-phone-ring-dialog.spt-skin-mobile .form-footer button[data-action="hangup"] { background: transparent; border-color: #1e2a17; color: #1e2a17; }
+.spt-phone-ring-dialog.spt-skin-mobile .form-footer button[data-action="hangup"] { background: transparent; border-color: rgb(var(--lcd-ink)); color: rgb(var(--lcd-ink)); }
 .spt-player-phone.spt-skin-mobile .spt-live-screen .spt-live-state,
 .spt-player-phone.spt-skin-mobile .spt-live-screen .spt-live-state.dialing,
 .spt-player-phone.spt-skin-mobile .spt-live-screen .spt-live-state.ended,
-.spt-player-phone.spt-skin-mobile .spt-live-screen .spt-live-state.ended.cut { color: #1e2a17; }
+.spt-player-phone.spt-skin-mobile .spt-live-screen .spt-live-state.ended.cut { color: rgb(var(--lcd-ink)); }
 
 /* Secure (encrypted) devices: a shield, never a padlock (the padlock means a locked device). */
 .spt-live-secure { display: block; margin-top: 4px; color: var(--spt-secure); font-size: 0.85em; white-space: nowrap; }

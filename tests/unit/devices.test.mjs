@@ -120,3 +120,24 @@ test("calls: a model capability, an option on tablets and ship consoles (on by d
   // The option means nothing on other models.
   assert.equal(callsOn({ model: "computer", calls: true }), false);
 });
+
+test("Flip phones: the 1990s flip is a mobile on the LCD screen, in its own frame; the late 2000s flip is a smartphone with its own screen and shell", async () => {
+  const { skinOf, lookClasses, SKINS } = await load("devices.js");
+  const { frameKind, shellOf } = await load("frames.js");
+  const flip = { model: "mobile", theme: "flip" };
+  assert.equal(skinOf(flip), "mobile");
+  assert.equal(frameKind(flip), "flip");
+  assert.deepEqual(lookClasses(flip), ["spt-lcd-blue"]);
+  assert.equal(frameKind({ model: "mobile", theme: "default" }), "mobile");
+  for (const [theme, shell] of [["clamsilver", "silver"], ["clamblack", "black"], ["clamburgundy", "burgundy"]]) {
+    const clam = { model: "smartphone", theme };
+    assert.equal(skinOf(clam), "clam");
+    assert.equal(frameKind(clam), "clam");
+    assert.equal(shellOf(clam), shell);
+    assert.deepEqual(lookClasses(clam), []);
+  }
+  // The flip looks fit their own model only.
+  assert.equal(skinOf({ model: "smartphone", theme: "flip" }), "smartphone");
+  assert.equal(frameKind({ model: "mobile", theme: "clamblack" }), "mobile");
+  assert.ok(SKINS.includes("clam"));
+});

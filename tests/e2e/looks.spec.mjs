@@ -14,7 +14,8 @@ const SHOT = { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.002 }
 // [model, look]: every look a model may take (devices.js THEMES), "default" = the model's own.
 const LOOKS = [
   ["smartphone", "default"], ["smartphone", "console"], ["smartphone", "military"], ["smartphone", "neon"], ["smartphone", "glitch"],
-  ["mobile", "default"], ["mobile", "console"], ["mobile", "military"],
+  ["smartphone", "clamsilver"], ["smartphone", "clamblack"], ["smartphone", "clamburgundy"],
+  ["mobile", "default"], ["mobile", "flip"], ["mobile", "console"], ["mobile", "military"],
   ["brick", "default"], ["satphone", "default"],
   ["computer", "default"], ["computer", "federal"], ["computer", "console"], ["computer", "military"], ["computer", "neon"], ["computer", "glitch"],
   ["desktop", "default"], ["desktop", "federal"], ["desktop", "console"], ["desktop", "military"], ["desktop", "neon"], ["desktop", "glitch"],

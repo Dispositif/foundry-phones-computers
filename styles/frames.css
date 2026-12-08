@@ -110,8 +110,8 @@
   background-image:
     linear-gradient(125deg, rgba(255,255,255,0.19) 0%, rgba(255,255,255,0.06) 24%, transparent 24.5%),
     linear-gradient(125deg, transparent 66%, rgba(255,255,255,0.072) 66.5%, transparent 74%),
-    repeating-linear-gradient(0deg, rgba(30,42,23,0.025) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(90deg, rgba(30,42,23,0.025) 0 1px, transparent 1px 3px);
+    repeating-linear-gradient(0deg, rgba(var(--lcd-ink),0.025) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(var(--lcd-ink),0.025) 0 1px, transparent 1px 3px);
 }
 /* Mobile keypad: letters under the digits, green and red keys (they press the screen's buttons). */
 .spt-frame-mobile .spt-mobile-keys { gap: 6px 7px; padding: 14px 8px 20px; }
@@ -129,7 +129,7 @@
 .spt-player-phone.spt-framed .spt-frame-deco :is([data-spt-key], [data-spt-digit]):active { transform: translateY(1px); }
 /* The green and red keys (SND / END) call, answer, decline and hang up: no call buttons on the screen
    (they stay in the page, hidden, for the keys to press them). */
-.spt-player-phone:is(.spt-frame-mobile, .spt-frame-brick, .spt-frame-bricksat):not(.minimized) > .window-content :is([data-action="call"], .spt-incoming-keys) { display: none; }
+.spt-player-phone:is(.spt-frame-mobile, .spt-frame-brick, .spt-frame-bricksat, .spt-frame-flip, .spt-frame-clam):not(.minimized) > .window-content :is([data-action="call"], .spt-incoming-keys) { display: none; }
 .spt-frame-mobile .spt-mobile-keys [data-spt-key]:hover { filter: brightness(1.08); }
 .spt-frame-mobile .spt-mobile-keys [data-spt-key]:active { transform: translateY(1px); box-shadow: 0 1px 0 #4b5056; }
 /* Short antenna behind the shell (it starts at the shell's top edge). */
@@ -139,6 +139,87 @@
 .spt-unread .spt-mobile-led { background: #6dff8f; box-shadow: 0 0 6px #59e07a, 0 0 12px rgba(89,224,122,0.6); animation: spt-unread-led 1.6s ease-in-out infinite; }
 @keyframes spt-unread-led { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .spt-unread .spt-mobile-led { animation: none; } }
+
+/* Flip phones, open (1990s "flip": silver, blue LCD; late 2000s "clam": slim metal shell, colour screen).
+   The window is the upper half; the lower half (hinge, keys) follows the screen. */
+.application.spt-player-phone:is(.spt-frame-flip, .spt-frame-clam):not(.minimized) {
+  --flip-hi: #f1f3f6; --flip-a: #c9ced5; --flip-b: #9ea5ae; --flip-edge: #6f767f; --flip-ink: #2b3036;
+  padding: 26px 20px 0; border-radius: 34px 34px 32px 32px;
+  background: linear-gradient(160deg, var(--flip-hi) 0%, var(--flip-a) 28%, var(--flip-b) 72%, var(--flip-a) 100%);
+  box-shadow: 0 0 0 1.5px var(--flip-edge), 0 22px 44px rgba(0,0,0,0.55), inset 0 2px 2px rgba(255,255,255,0.6), inset 0 -2px 4px rgba(0,0,0,0.25);
+}
+.spt-player-phone:is(.spt-frame-flip, .spt-frame-clam):not(.minimized) > .window-header { top: 0; height: 24px; padding: 0 30px; color: var(--flip-ink); }
+.spt-player-phone.spt-frame-flip:not(.minimized) > .window-content { border-radius: 6px; border: 7px solid #1d2126; }
+.spt-player-phone:is(.spt-frame-flip, .spt-frame-clam) .spt-frame-speaker { width: 54px; height: 5px; margin-bottom: 14px; background: repeating-linear-gradient(90deg, #22262b 0 3px, transparent 3px 6px); opacity: 0.8; }
+.spt-player-phone:is(.spt-frame-flip, .spt-frame-clam) .spt-mobile-led { top: 24px; left: 36px; width: 6px; height: 6px; }
+/* Screen under a plastic window: reflections; the 1990s LCD shows its pixel grid. */
+.spt-player-phone:is(.spt-frame-flip, .spt-frame-clam):not(.minimized) > .window-content::after {
+  content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none;
+  background-image:
+    linear-gradient(125deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 26%, transparent 26.5%),
+    linear-gradient(125deg, transparent 64%, rgba(255,255,255,0.06) 64.5%, transparent 73%);
+  box-shadow: inset 0 3px 6px rgba(0,0,0,0.3);
+}
+.spt-player-phone.spt-frame-flip.spt-skin-mobile:not(.minimized) > .window-content::after {
+  background-image:
+    linear-gradient(125deg, rgba(255,255,255,0.19) 0%, rgba(255,255,255,0.06) 24%, transparent 24.5%),
+    linear-gradient(125deg, transparent 66%, rgba(255,255,255,0.072) 66.5%, transparent 74%),
+    repeating-linear-gradient(0deg, rgba(var(--lcd-ink),0.04) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(var(--lcd-ink),0.04) 0 1px, transparent 1px 3px);
+}
+/* Lower half: hinge on its top edge, keys, model name. */
+.spt-frame-deco.spt-flip-lower {
+  position: relative; z-index: auto; flex: 0 0 auto; margin: 18px -20px 0; padding: 24px 22px 10px;
+  border-radius: 0 0 32px 32px;
+  background: linear-gradient(172deg, var(--flip-a) 0%, var(--flip-b) 55%, var(--flip-a) 100%);
+  box-shadow: inset 0 4px 5px rgba(0,0,0,0.28), inset 0 -2px 3px rgba(255,255,255,0.25);
+}
+.spt-flip-hinge {
+  position: absolute; top: -11px; left: 22px; right: 22px; height: 20px; border-radius: 10px;
+  background: linear-gradient(var(--flip-hi), var(--flip-a) 40%, var(--flip-b) 70%, var(--flip-edge));
+  box-shadow: 0 2px 4px rgba(0,0,0,0.35), inset 0 -1px 0 rgba(0,0,0,0.2);
+}
+.spt-flip-brand { display: block; margin-top: 8px; text-align: center; font: 600 8px/1 sans-serif; letter-spacing: 0.4em; color: rgba(0,0,0,0.32); text-shadow: 0 1px 0 rgba(255,255,255,0.4); }
+.spt-flip-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 9px; align-items: center; }
+.spt-flip-keys span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1; }
+/* 1990s: domed white keys, green and red pills around a big round menu key. */
+.spt-frame-flip .spt-flip-keys span {
+  height: 30px; border-radius: 10px; color: #23272c; font: bold 14px sans-serif;
+  background: linear-gradient(#ffffff, #d9dde2); box-shadow: 0 2px 0 #7d848c, 0 3px 4px rgba(0,0,0,0.2), inset 0 1px 0 #fff;
+}
+.spt-frame-flip .spt-flip-keys span small { font-size: 7px; font-weight: 600; color: #6a7078; letter-spacing: 0.08em; }
+.spt-frame-flip .spt-flip-keys :is(.call, .end) { height: 22px; border-radius: 11px; margin: 0 4px; color: #fff; font-size: 11px; }
+.spt-frame-flip .spt-flip-keys .call { background: linear-gradient(#6fbf82, #2f7d45); box-shadow: 0 2px 0 #24553a; }
+.spt-frame-flip .spt-flip-keys .end { background: linear-gradient(#e2786c, #a8382e); box-shadow: 0 2px 0 #6f2620; }
+.spt-frame-flip .spt-flip-keys .nav {
+  justify-self: center; width: 60px; height: 60px; margin-bottom: 4px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #ffffff, #dfe3e7 55%, #b5bcc4); box-shadow: 0 3px 0 #7d848c, 0 4px 8px rgba(0,0,0,0.3);
+}
+.spt-frame-flip .spt-flip-keys .nav i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #8d949c; background: linear-gradient(#f4f6f8, #d3d8dd); }
+/* Late 2000s: flat backlit keypad in a darker panel, light blue digits; phone, oval menu key and ✕ above. */
+.application.spt-player-phone.spt-frame-clam:not(.minimized) {
+  --clam-panel: #262b33; --clam-line: #3a414b; --clam-glow: #8fc6ff;
+  padding-top: 28px; border-radius: 26px 26px 24px 24px;
+}
+.application.spt-player-phone.spt-frame-clam[data-spt-shell="black"]:not(.minimized) {
+  --flip-hi: #5d6168; --flip-a: #23252a; --flip-b: #0e0f12; --flip-edge: #000; --flip-ink: #c9ced6; --clam-panel: #121317; --clam-line: #26282e;
+}
+.application.spt-player-phone.spt-frame-clam[data-spt-shell="burgundy"]:not(.minimized) {
+  --flip-hi: #9a5d79; --flip-a: #5e2b43; --flip-b: #34152a; --flip-edge: #1d0914; --flip-ink: #ecd4df; --clam-panel: #3a1a2b; --clam-line: #55293f;
+}
+.spt-player-phone.spt-frame-clam:not(.minimized) > .window-content { border-radius: 3px; border: 4px solid #07080a; }
+.spt-frame-clam .spt-frame-deco.spt-flip-lower { padding: 22px 16px 10px; border-radius: 0 0 24px 24px; }
+.spt-frame-clam .spt-flip-brand { color: var(--flip-ink); opacity: 0.45; text-shadow: none; }
+.spt-frame-clam .spt-flip-keys { gap: 1px; padding: 1px; border-radius: 8px; background: var(--clam-line); }
+.spt-frame-clam .spt-flip-keys span { height: 38px; background: var(--clam-panel); color: var(--clam-glow); font: 500 16px Tahoma, Verdana, sans-serif; text-shadow: 0 0 5px rgba(120,180,255,0.75); }
+.spt-frame-clam .spt-flip-keys span:nth-child(1) { border-top-left-radius: 7px; }
+.spt-frame-clam .spt-flip-keys span:nth-child(3) { border-top-right-radius: 7px; }
+.spt-frame-clam .spt-flip-keys span:nth-child(13) { border-bottom-left-radius: 7px; }
+.spt-frame-clam .spt-flip-keys span:nth-child(15) { border-bottom-right-radius: 7px; }
+.spt-frame-clam .spt-flip-keys :is(.call, .end, .nav) { height: 46px; font-size: 15px; }
+.spt-frame-clam .spt-flip-keys .nav i { width: 46px; height: 24px; border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #4a515c, #121418 70%); box-shadow: 0 0 0 2px var(--clam-line), 0 0 6px rgba(120,180,255,0.35); }
+.spt-frame-clam .spt-flip-keys [data-spt-digit]:hover, .spt-frame-flip .spt-flip-keys span:hover { filter: brightness(1.08); }
+.spt-unread:is(.spt-frame-flip, .spt-frame-clam) .spt-mobile-led { background: #7cc4ff; box-shadow: 0 0 6px #6ab8ff, 0 0 12px rgba(106,184,255,0.6); }
 
 /* Laptop: the window is the lid, the base sticks out below */
 .application.spt-player-phone.spt-frame-computer:not(.minimized) {
@@ -222,7 +303,7 @@
 .spt-frame-rotary .spt-frame-handset::after { right: 60px; }
 .spt-frame-rotary .spt-frame-cord { background: repeating-linear-gradient(#2a2623 0 3px, #0d0c0b 3px 6px); }
 /* Keypad phones switched off: no power button on the screen, the green key switches them on. */
-.spt-player-phone:is(.spt-frame-mobile, .spt-frame-brick, .spt-frame-bricksat):has(.spt-offscreen) .spt-phone-top .spt-modes { visibility: hidden; }
+.spt-player-phone:is(.spt-frame-mobile, .spt-frame-brick, .spt-frame-bricksat, .spt-frame-flip, .spt-frame-clam):has(.spt-offscreen) .spt-phone-top .spt-modes { visibility: hidden; }
 /* Smartphone right side button = power (a wider invisible hit area around the thin button). */
 .spt-player-phone.spt-framed .spt-frame-side[data-spt-key] { pointer-events: auto; cursor: pointer; }
 .spt-player-phone.spt-framed .spt-frame-side[data-spt-key]::after { content: ""; position: absolute; inset: -4px -6px -4px -3px; }
@@ -232,7 +313,7 @@
 .application.spt-player-phone.spt-frame-smartphone:has(.spt-offscreen) .spt-modes .spt-mode.active:is(:hover, :focus, :focus-visible) { opacity: 0.8; }
 .application.spt-player-phone.spt-frame-smartphone:has(.spt-offscreen) .spt-modes .spt-mode.active:is(*, :hover, :focus, :focus-visible, :active) { box-shadow: none; outline: none; border-color: var(--skin-btn-border, transparent); }
 /* Mobile: the keypad's middle key is the menu, so the screen shows no contacts button. */
-.spt-player-phone:is(.spt-frame-mobile, .spt-frame-bricksat):not(.minimized) > .window-content .spt-phone-foot [data-action="contacts"] { display: none; }
+.spt-player-phone:is(.spt-frame-mobile, .spt-frame-bricksat, .spt-frame-flip, .spt-frame-clam):not(.minimized) > .window-content .spt-phone-foot [data-action="contacts"] { display: none; }
 .spt-player-phone.spt-framed .spt-mobile-keys .nav[data-spt-key] { pointer-events: auto; cursor: pointer; }
 /* Smartphone menu: each app icon on its own colour. */
 .spt-player-phone.spt-frame-smartphone .spt-menu li i { color: #fff; }

@@ -47,7 +47,7 @@ export const UNIVERSES = {
     models: ["landline", "pager", "mobile", "brick", "desktop", "jammer"],
     themes: {
       landline: ["modern", "vintage"],
-      mobile: ["standard"],
+      mobile: ["standard", "flip"],
       brick: ["standard"],
       pager: ["standard"],
       desktop: ["console", "standard", "military", "federal"]
@@ -57,8 +57,8 @@ export const UNIVERSES = {
   modern: {
     models: ["smartphone", "mobile", "satphone", "pager", "computer", "desktop", "landline", "jammer"],
     themes: {
-      smartphone: ["standard", "military"],
-      mobile: ["standard"],
+      smartphone: ["standard", "military", "clamsilver", "clamblack", "clamburgundy"],
+      mobile: ["standard", "flip"],
       satphone: ["standard"],
       pager: ["standard"],
       computer: ["standard", "federal", "military", "console"],

@@ -143,4 +143,49 @@ test.describe("Pager, computer, attachments, journal links", () => {
       await gm.evaluate(() => document.getElementById("spt-test-links")?.remove());
     }
   });
+
+  /** Opens a device in Alice's phone window and returns the window. */
+  async function openOnAlice(uuid) {
+    const id = await s.alice.evaluate(async (uuid) => {
+      const app = (await window.spt("main.js")).openPhone(uuid);
+      const w = Array.isArray(app) ? app[0] : app;
+      await new Promise((r) => setTimeout(r, 300));
+      return w?.id ?? null;
+    }, uuid);
+    return s.alice.locator(`#${id}`);
+  }
+  const closeOnAlice = () => s.alice.evaluate(async () => { for (const w of foundry.applications.instances.values()) if (w.id?.startsWith("spt-")) await w.close({ animate: false }); });
+
+  test("Flip phones: the 1990s flip has a blue LCD and keys that decline a call; the late 2000s flip shows its shell and low-resolution pictures", async () => {
+    const { gm, alice } = s;
+    const flip = await create("Agent Alice", { label: "Flip", number: "555-0181", model: "mobile", theme: "flip" });
+    const clam = await create("Agent Alice", { label: "Clam", number: "555-0182", model: "smartphone", theme: "clamburgundy" });
+    try {
+      let win = await openOnAlice(flip);
+      await expect(win).toHaveClass(/spt-frame-flip/);
+      await expect(win).toHaveClass(/spt-skin-mobile/);
+      await expect(win).toHaveClass(/spt-lcd-blue/);
+      // The red key declines a call.
+      await gm.evaluate(async () => (await window.spt("ring.js")).ring("phone:555-0181", { caller: "Mr Smith" }));
+      await expect.poll(() => ringingAt(alice)).not.toBeNull();
+      await win.locator('[data-spt-key="red"]').click();
+      await expect.poll(() => ringingAt(alice)).toBeNull();
+      await closeOnAlice();
+
+      win = await openOnAlice(clam);
+      await expect(win).toHaveClass(/spt-frame-clam/);
+      await expect(win).toHaveClass(/spt-skin-clam/);
+      await expect(win).toHaveAttribute("data-spt-shell", "burgundy");
+      await expect(win).not.toHaveClass(/spt-lcd-blue/);
+      const photo = unique("Photo");
+      await gmSms("555-0182", photo, { type: "image", src: "modules/soren-phones-computers/catalog/modern/smartphone-default.webp" });
+      await expectLogEntry(alice, clam, { kind: "sms", dir: "in", text: photo });
+      await win.locator(`.spt-conv[data-key="${NUMBERS["Mr Smith"]}"]`).click();
+      await expect.poll(() => win.locator(".window-content img.spt-att-img").first().getAttribute("src")).toMatch(/^data:image\/png/);
+    } finally {
+      await closeOnAlice();
+      await remove(flip);
+      await remove(clam);
+    }
+  });
 });

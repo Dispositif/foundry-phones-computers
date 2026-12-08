@@ -1,11 +1,11 @@
 import { openAttachment, pickImage } from "./attachments.js";
 import { ApplicationV2, MODULE_ID, SOCKET } from "./constants.js";
-import { addLog, allPhones, idSuffix, displayName, findContact, getLog, getPhoneData, hasSignal, inboxOf, isComputer, isFixed, isJack, isMailStyle, jackedUsers, isLandline, isPager, isSatellite, isUnread, keyFor, markRead, modeOf, mutateLog, phoneLabel, playerUnread, sameConv, skinOf, SKINS } from "./devices.js";
+import { addLog, allPhones, idSuffix, displayName, findContact, getLog, getPhoneData, hasSignal, inboxOf, isComputer, isFixed, isJack, isMailStyle, jackedUsers, isLandline, isPager, isSatellite, isUnread, keyFor, markRead, modeOf, mutateLog, phoneLabel, playerUnread, sameConv, skinOf, SKINS, lookClasses } from "./devices.js";
 import { DIAL_ANGLE, DIAL_DIGITS, DIAL_STOP } from "./dialer.js";
 import { contactsDialog, editPhoneDialog, giveDialog, playerCanGive, playerGiveDialog } from "./dialogs.js";
 import { loadLastDevice, myPhones, saveLastDevice, updateFab } from "./fab.js";
 import { addFile, findFile, loadEntryDoc, loadFile, patchFile, removeFile, renameFile } from "./files.js";
-import { frameKind, FRAMES } from "./frames.js";
+import { frameKind, FRAMES, lowRes, shellOf } from "./frames.js";
 import { bindDrop, bindIconSelects } from "./gm-panel.js";
 import { t } from "./i18n.js";
 import { dismissEnded, hangUpLive, liveOn, phoneClosed } from "./live-call.js";
@@ -517,13 +517,16 @@ export class PlayerPhone extends ApplicationV2 {
     const el = this.element;
     const kind = cur ? frameKind(cur.phone) : null;
     const frame = FRAMES[kind];
-    // The key includes the GM view, which may get a larger window.
-    const key = frame ? `${kind}${this.gm ? "-gm" : ""}` : "";
+    // The key includes the GM view, which may get a larger window, and the shell colour (late 2000s flip).
+    const shell = kind === "clam" ? shellOf(cur.phone) : "";
+    const key = frame ? `${kind}${shell ? `-${shell}` : ""}${this.gm ? "-gm" : ""}` : "";
     if ((el.dataset.sptFrame ?? "") === key) return;
     for (const d of el.querySelectorAll(".spt-frame-deco")) d.remove();
     for (const k of Object.keys(FRAMES)) el.classList.toggle(`spt-frame-${k}`, k === kind);
     el.classList.toggle("spt-framed", !!frame);
     el.dataset.sptFrame = key;
+    if (shell) el.dataset.sptShell = shell;
+    else delete el.dataset.sptShell;
     if (!frame) return;
     const content = el.querySelector(".window-content");
     content?.insertAdjacentHTML("beforebegin", frame.before ?? "");
@@ -844,6 +847,9 @@ export class PlayerPhone extends ApplicationV2 {
     const cur = this._current();
     const skin = cur ? skinOf(cur.phone) : null;
     for (const k of SKINS) this.element.classList.toggle(`spt-skin-${k}`, k === skin);
+    // 1990s flip: blue LCD.
+    const extra = cur ? lookClasses(cur.phone) : [];
+    this.element.classList.toggle("spt-lcd-blue", extra.includes("spt-lcd-blue"));
     // Satellite device: its frame shows it (brick: SAT label, thick antenna).
     this.element.classList.toggle("spt-satellite", !!cur && isSatellite(cur.phone));
     // Discreet mode: the field slate's knob turns.
@@ -871,6 +877,8 @@ export class PlayerPhone extends ApplicationV2 {
     this._placeDevice(cur);
     const keyTitles = { up: "KeyUp", down: "KeyDown", select: "KeySelect", msg: "Files.Chat", files: "Files.Tab", send: "KeySend", ring: "KeyRingToggle", holo: "KeyHolo", end: "KeyRed", screen: "KeyHoloScreen" };
     for (const k of this.element.querySelectorAll("[data-spt-key]")) k.title = keyTitles[k.dataset.sptKey] ? t(keyTitles[k.dataset.sptKey]) : k.dataset.sptKey === "power" ? t(modeOf(this._current()?.phone) === "off" ? "PowerOn" : "PowerOff") : k.dataset.sptKey === "menu" ? t("Menu.Title") : k.dataset.sptKey === "green" ? t(this.element.querySelector(".spt-offscreen") ? "PowerOn" : "KeyGreen") : t("KeyRed");
+    // Late 2000s flip: pictures and faces at the small colour screen's resolution.
+    if (skin === "clam") lowRes(this.element.querySelector(".window-content"));
     // Mobile: the light blinks while a message or missed call is unread.
     this.element.classList.toggle("spt-unread", !!cur && playerUnread(cur.phone) > 0);
     // LCD screens: the backlight comes on when the device's screen changes.

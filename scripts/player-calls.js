@@ -1,6 +1,6 @@
 import { DialogV2, MODULE_ID, RING_SRC, SOCKET } from "./constants.js";
 import { callSound } from "./universes.js";
-import { callLookClass, callsOn, displayName, findContact, getPhoneData, hasSignal, isUnknownName, keyFor, knownNpcFace, modelOf, modeOf, msgOn, phonesByNumber, skinOf, viaSatellite } from "./devices.js";
+import { callLookClass, callsOn, displayName, findContact, getPhoneData, hasSignal, isUnknownName, keyFor, knownNpcFace, modelOf, modeOf, msgOn, phonesByNumber, skinOf, viaSatellite, lookClasses } from "./devices.js";
 import { updateFab } from "./fab.js";
 import { deviceNotice, esc, isMasked, maskedLabel, playLocal, rerenderAll, shieldIcon } from "./util.js";
 import { PlayerPhone } from "./player-phone.js";
@@ -42,7 +42,7 @@ export async function receiveRing({ callId, caller, callerNumber, callerImg, tim
     const which = label ? `<p class="spt-which"><i class="fas ${icon}"></i> ${esc(label)}${silent ? ` (${t("Mode.silent").toLowerCase()})` : ""}</p>` : "";
     const dialog = new RingDialog({
       window: { title: t("Call.Incoming"), icon: `fas ${icon}` },
-      classes: ["spt-phone-ring-dialog", "spt-player-phone", `spt-skin-${ringing ? skinOf(ringing) : "smartphone"}`, callLookClass(ringing)].filter(Boolean),
+      classes: ["spt-phone-ring-dialog", "spt-player-phone", `spt-skin-${ringing ? skinOf(ringing) : "smartphone"}`, ...lookClasses(ringing), callLookClass(ringing)].filter(Boolean),
       position: { width: 320 },
       content: caller
         ? `<div class="spt-phone-ring ${silent ? "silent" : ""}">${which}<i class="fas fa-phone-volume"></i><p class="spt-caller">${esc(maskedLabel(caller))}</p><p>${t("Call.IsCalling")}</p>${sec}</div>`
