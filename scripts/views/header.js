@@ -77,7 +77,9 @@ export const headerViews = {
         ? `<i class="fas ${netIcon} spt-signal" title="${esc(isComputer(p.phone) ? t("Net.Signal") : `${t("Net.Signal")} · ${operatorName(p.phone)}`)}"></i>`
         : `<i class="fas ${netIcon} spt-signal off" title="${t("Net.NoSignalShort")}"></i>`;
     // The address book opens from the list's footer, next to the compose button.
-    const gmTools = this.gm ? `<a data-action="gmEditDevice" title="${t("EditDevice")}" aria-label="${t("EditDevice")}"><i class="fas fa-gear"></i></a>` : "";
+    // GM: the device's menu too (Notes, News, Images…), next to the settings gear.
+    const gmMenu = this.gm && this._hasMenu(p) ? `<a data-action="menu" title="${t("Menu.Title")}" aria-label="${t("Menu.Title")}"><i class="fas fa-bars"></i></a>` : "";
+    const gmTools = this.gm ? `${gmMenu}<a data-action="gmEditDevice" title="${t("EditDevice")}" aria-label="${t("EditDevice")}"><i class="fas fa-gear"></i></a>` : "";
     // Secure device: a shield next to the signal.
     const secure = isSecure(p.phone) ? shieldIcon({ title: t("Secure.Device"), cls: "spt-secure-badge" }) : "";
     return `<header class="spt-phone-top">${phoneSel}${secure}${signal}${gmTools}<div class="spt-modes">${modeBtns}</div></header>`;
