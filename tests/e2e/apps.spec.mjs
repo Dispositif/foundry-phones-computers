@@ -80,6 +80,11 @@ test.describe.serial("Apps: News and Notes", () => {
     const entry = s.alice.locator('.spt-menu [data-action="newsApp"]');
     await s.alice.evaluate(async () => (await window.spt("player-phone.js")).PlayerPhone.instance._go("menu"));
     await expect(entry).toHaveCount(1);
+    // The entry bears the media name: the default one, then the GM's.
+    await expect(entry).toContainText(await moduleText(s.alice, "NewsApp.DefaultName"));
+    await setModuleSetting(s.gm, "newsFeed", { journalId, name: "Marlow Herald" }, [s.alice]);
+    await expect(entry).toContainText("Marlow Herald");
+    await setModuleSetting(s.gm, "newsFeed", { journalId, name: "" }, [s.alice]);
     await setNews(false);
     try {
       await expect.poll(() => index(s.alice)).toEqual([]);

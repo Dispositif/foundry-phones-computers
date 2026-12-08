@@ -115,7 +115,7 @@
 .spt-contact-foot { text-align: center; font-size: 0.85em; }
 
 /* General menu (smartphone: tiles; mobile LCD: a plain list) */
-.spt-menu { list-style: none; margin: 0; padding: 0.8rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; align-content: start; flex: 1; overflow-y: auto; }
+.spt-menu { list-style: none; margin: 0; padding: 0.8rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; align-content: start; flex: 1; overflow-y: auto; }
 .spt-menu li { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0.7rem 0.2rem; border-radius: 14px; cursor: pointer; font-size: 0.85em; text-align: center; }
 .spt-menu li i { font-size: 1.5em; width: 2.2em; height: 2.2em; line-height: 2.2em; border-radius: 12px; background: var(--skin-btn-bg, rgba(128,128,128,0.15)); }
 .spt-menu li:hover { background: var(--skin-hover, rgba(128,128,128,0.1)); }

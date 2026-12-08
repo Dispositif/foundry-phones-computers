@@ -36,7 +36,7 @@ export const fileViews = {
     const hint = inbox === "on" ? "" : ` title="${t(`Form.Inbox_${inbox}`)}"`;
     const n = filesOf(p.phone, { gm: this.gm }).length;
     const inboxTab = noInbox ? "" : `<a class="${tab === "inbox" ? "active" : ""}" data-action="dtab" data-tab="inbox"${hint}><i class="fas ${icon}"></i> ${t(mail ? "Files.Inbox" : "Files.Chat")}${unread ? ` <span class="spt-badge">${unread}</span>` : ""}</a>`;
-    const newsTab = news ? `<a class="${tab === "news" ? "active" : ""}" data-action="dtab" data-tab="news"><i class="fas fa-newspaper"></i> ${t("NewsApp.App")}${this._newsBadge()}</a>` : "";
+    const newsTab = news ? `<a class="${tab === "news" ? "active" : ""}" data-action="dtab" data-tab="news"><i class="fas fa-newspaper"></i> <span class="spt-dtab-name" title="${esc(newsName())}">${esc(newsName())}</span>${this._newsBadge()}</a>` : "";
     return `<nav class="spt-dtabs">
         ${inboxTab}
         <a class="${tab === "files" ? "active" : ""}" data-action="dtab" data-tab="files"><i class="fas fa-folder"></i> ${isJack(p.phone) ? t("Jack.DataBank") : t("Files.Tab")} <small>${n}</small></a>

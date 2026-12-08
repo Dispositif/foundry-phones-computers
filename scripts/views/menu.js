@@ -2,7 +2,7 @@ import { moduleVersion } from "../constants.js";
 import { attOn, callsOn, displayName, hasSignal, inboxOf, isComputer, isSatellite, isSecure, modelOf, msgOn, phoneImages, shownTheme, themeLabel } from "../devices.js";
 import { frameKind } from "../frames.js";
 import { t } from "../i18n.js";
-import { hasNews } from "../newsfeed.js";
+import { hasNews, newsName } from "../newsfeed.js";
 import { hasNotes, notesLabel } from "../notes.js";
 import { operatorName } from "../names.js";
 import { esc } from "../util.js";
@@ -31,7 +31,7 @@ export const menuViews = {
     const items = [
       { action: tablet ? "dtab" : "back", tab: tablet ? "inbox" : null, icon: msgOn(p.phone) ? "fa-comment" : "fa-phone", label: msgOn(p.phone) && callsOn(p.phone) ? t("Menu.MessagesCalls") : msgOn(p.phone) ? t("Menu.Messages") : t("Menu.Calls") },
       tablet ? { action: "dtab", tab: "files", icon: "fa-folder", label: t("Files.Tab") } : null,
-      hasNews(p.phone) ? { action: tablet ? "dtab" : "newsApp", tab: tablet ? "news" : null, icon: "fa-newspaper", label: t("NewsApp.App"), badge: this._newsBadge() } : null,
+      hasNews(p.phone) ? { action: tablet ? "dtab" : "newsApp", tab: tablet ? "news" : null, icon: "fa-newspaper", label: `<span class="spt-menu-name">${esc(newsName())}</span>`, badge: this._newsBadge() } : null,
       hasNotes(p.phone) ? { action: tablet ? "dtab" : "notesApp", tab: tablet ? "notes" : null, icon: "fa-note-sticky", label: notesLabel(p.phone) } : null,
       this._canEditContacts(p) ? { action: "contacts", icon: "fa-address-book", label: t("Contacts.Title") } : null,
       p.phone.model === "smartphone" ? { action: "images", icon: "fa-images", label: t("Menu.Images") } : null,
