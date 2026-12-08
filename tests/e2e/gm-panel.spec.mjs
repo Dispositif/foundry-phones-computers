@@ -103,6 +103,16 @@ test.describe.serial("GM panel", () => {
     await expect(panel().locator('.spt-tab[data-tab="devices"] .spt-count')).toHaveText("4");
   });
 
+  test("Devices: a device's name opens its GM view, the panel stays on Devices", async () => {
+    await openTab("devices");
+    await panel().locator(".spt-dev-main", { hasText: "Field laptop" }).click();
+    const win = s.gm.locator("#spt-player-phone");
+    await expect(win).toBeVisible();
+    await expect(win.locator(".spt-dev-title")).toContainText("Field laptop");
+    await expect(panel().locator('.spt-tab[data-tab="devices"]')).toHaveClass(/active/);
+    await s.gm.evaluate(async () => (await window.spt("player-phone.js")).PlayerPhone.instance?.close());
+  });
+
   test("Files: the laptop's file, and the count on the tab", async () => {
     await openTab("files");
     await expect(body()).toContainText("mystery-man.svg");

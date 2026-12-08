@@ -497,20 +497,6 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
         if (choice === "delete") await item.delete();
         else if (choice === "keep") await unmarkPhone(item);
       },
-      selectPhone: function (event, target) {
-        // Clicking a device opens the Send tab with it: as the sender for an NPC's device (the GM speaks
-        // from it), otherwise as the recipient, through its PC card, its place card or "Other devices".
-        this._focusSend = true;
-        const item = fromUuidSync(target.dataset.uuid);
-        const phone = getPhoneData(item);
-        if (!phone) return;
-        const p = { item, phone, actor: item.parent instanceof Actor ? item.parent : null };
-        if (isNpcHeld(p)) return this._setState({ sender: phone.number, tab: "send" });
-        const user = p.actor && !isFixed(phone) ? game.users.find((u) => !u.isGM && u.character?.id === p.actor.id) : null;
-        const place = isFixed(phone) && game.scenes.get(phone.sceneId) && landlineUsers(phone).length ? phone.sceneId : null;
-        const send = user ? { sendKind: "agent", sendId: user.id } : place ? { sendKind: "place", sendId: place } : { sendKind: "other", sendId: null };
-        this._setState({ ...send, adding: false, target: `phone:${phone.number}`, tab: "send" });
-      },
       sendReply: function (event, target) { this._sendReply(target.closest("[data-thread]")); },
       toggleSecureWith: async function (event, target) {
         // Secure line with this NPC, for this secure device: the GM's replies and calls, and the agent's messages.
@@ -1088,7 +1074,6 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
         pin: !!p.phone.number && pinnable(p) && !!p.phone.pin,
         pub: !!p.phone.pub,
         filter: messagesFilter(p, npcThreadsAll),
-        npcHeld: isNpcHeld(p),
         jammer: isJammer(p.phone),
         jamOn: isJammer(p.phone) && !!p.phone.jamming && !p.phone.jamFailed,
         jamFailed: isJammer(p.phone) && !!p.phone.jamming && !!p.phone.jamFailed

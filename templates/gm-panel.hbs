@@ -399,7 +399,7 @@
               {{#if jamFailed}}<span class="spt-jam-state">{{spt "Jammer.StateFailed"}}</span>{{/if}}
             </a>
             {{else}}
-            <a class="spt-dev-main" data-action="selectPhone" data-uuid="{{uuid}}" title="{{#if npcHeld}}{{spt "Gm.PickSender"}}{{else}}{{spt "Gm.PickRecipient"}}{{/if}}">
+            <a class="spt-dev-main" data-action="openPhone" data-uuid="{{uuid}}" title="{{spt "Gm.OpenPrepare"}}">
               <i class="fas {{icon}}" title="{{modelLabel}}"></i>
               <span class="spt-dev-label">{{label}} <small>{{number}}</small></span>
               {{#if modeIcon}}<i class="fas {{modeIcon}} spt-dim" title="{{modeLabel}}"></i>{{/if}}
