@@ -15,6 +15,11 @@ export const menuViews = {
     return !!p && !!modelOf(p.phone).menu;
   },
 
+  /** Comm pebble, Neural HUD and pads: the address book lives in the menu only (no button in the list). */
+  _contactsInMenu(p) {
+    return ["pebble", "neural", "pad"].includes(p?.phone.model) && this._hasMenu(p);
+  },
+
   /** Pad, Pure look: no tabs, a Menu button in the header like the smartphone (the slates keep their keys and tabs). */
   _padMenu(p) {
     return p?.phone.model === "pad" && frameKind(p.phone) === "pad";

@@ -148,8 +148,12 @@ test.describe.serial("Apps: News and Notes", () => {
       const win = s.alice.locator("#spt-player-phone");
       await expect(win.locator(".spt-apptitle")).toBeVisible();
       await expect(win.locator(".spt-dtabs")).toHaveCount(0);
+      // The address book is in the menu, not in the list's footer.
+      await expect(win.locator(".spt-phone-foot")).toBeVisible();
+      await expect(win.locator('.spt-phone-foot [data-action="contacts"]')).toHaveCount(0);
       const menuBtn = win.locator('.spt-phone-top [data-action="menu"]');
       await menuBtn.click();
+      await expect(win.locator('.spt-menu [data-action="contacts"]')).toHaveCount(1);
       await win.locator('.spt-menu [data-tab="news"]').click();
       await expect(win.locator(".spt-news-item").first()).toContainText("Fire at the mill");
       await expect(win.locator(".spt-apptitle")).toBeVisible();
