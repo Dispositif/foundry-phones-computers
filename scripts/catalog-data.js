@@ -9,6 +9,7 @@ export const CATALOG_PAGES = [
       {img: "vintage/brick-default.webp",name: ["TX-80","TX-80"],type: ["Car phone","Téléphone de voiture"],slogan: ["For executives who cannot afford to miss a call.","Pour les dirigeants qui ne peuvent pas se permettre de manquer un appel."]},
       {img: "vintage/mobile-default.webp",name: ["Pocket 90","Pocket 90"],type: ["Mobile phone","Téléphone portable"],slogan: ["The power of the TX-80, in the palm of your hand.","La puissance du TX-80, dans le creux de la main."]},
       {img: "vintage/mobile-flip.webp",name: ["Vega","Vega"],type: ["Flip phone","Téléphone à clapet"],slogan: ["Flip it open. The call is yours.","Ouvrez-le d'un geste. L'appel est à vous."]},
+      {img: "vintage/walkie-default.webp",name: ["Relay","Relay"],type: ["Walkie-talkie","Talkie-walkie"],slogan: ["Push, talk, the whole crew hears you. No number, no bill.","Appuyez, parlez, toute l'équipe vous entend. Pas de numéro, pas de facture."]},
       {img: "vintage/smartphone-clamsilver.webp",name: ["Kestrel","Kestrel"],type: ["Flip phone","Téléphone à clapet"],slogan: ["Tomorrow's phone, folded into today's: colour screen, photos included. Silver, black or burgundy.","Le téléphone de demain, plié dans celui d'aujourd'hui : écran couleur, photos comprises. Argent, noir ou bordeaux."]},
       {img: "vintage/pager-default.webp",name: ["Beep","Beep"],type: ["Pager","Bipeur"],slogan: ["Doctors, lawyers, reporters: be reachable, discreetly.","Médecins, avocats, reporters : restez joignables, discrètement."]},
       {img: "vintage/landline-vintage.webp",name: ["Dial","Dial"],type: ["Rotary phone","Téléphone à cadran"],slogan: ["Reliability your family has trusted for generations.","La fiabilité à laquelle votre famille se fie depuis des générations."]},
@@ -26,23 +27,25 @@ export const CATALOG_PAGES = [
     items: [
       {range: ["On the move","En déplacement"],line: ["Phones, pagers and laptops that follow you everywhere. Even when you would rather they did not.","Téléphones, bipeurs et laptops qui vous suivent partout. Même quand vous préféreriez qu'ils ne le fassent pas."]},
       {img: "modern/smartphone-default.webp",name: ["Pulse","Pulse"],type: ["Smartphone","Smartphone"],slogan: ["Our most advanced phone. Designed for people who lead.","Notre téléphone le plus avancé. Conçu pour ceux qui dirigent."]},
-      {img: "modern/mobile-default.webp",name: ["Pocket 90","Pocket 90"],type: ["Mobile phone","Téléphone portable"],slogan: ["Simple, reliable, and the battery lasts for days.","Simple, fiable, et une batterie qui tient des jours."]},
       {img: "modern/smartphone-clamburgundy.webp",name: ["Kestrel","Kestrel"],type: ["Flip phone","Téléphone à clapet"],slogan: ["Slim, cheap, sends photos. Pay cash, snap it shut, throw it away.","Fin, bon marché, envoie des photos. Payez en liquide, refermez-le, jetez-le."]},
+      {img: "modern/mobile-default.webp",name: ["Pocket 90","Pocket 90"],type: ["Mobile phone","Téléphone portable"],slogan: ["Simple, reliable, and the battery lasts for days.","Simple, fiable, et une batterie qui tient des jours."]},
       {img: "modern/satphone-default.webp",name: ["Orbit","Orbit"],type: ["Satellite phone","Téléphone satellite"],slogan: ["When the network ends, Orbit keeps you connected.","Là où le réseau s'arrête, Orbit vous garde connecté."]},
       {img: "modern/pager-default.webp",name: ["Beep","Beep"],type: ["Pager","Bipeur"],slogan: ["The trusted choice of hospitals and emergency services.","Le choix de confiance des hôpitaux et des services d'urgence."]},
+      {img: "modern/walkie-default.webp",name: ["Relay","Relay"],type: ["Walkie-talkie","Talkie-walkie"],slogan: ["Push, talk, the whole crew hears you. No number, no bill.","Appuyez, parlez, toute l'équipe vous entend. Pas de numéro, pas de facture."]},
       {img: "modern/computer-default.webp",name: ["Book","Book"],type: ["Laptop","Laptop"],slogan: ["Power and elegance, wherever business takes you.","Puissance et élégance, partout où les affaires vous mènent."]},
       {img: "modern/computer-federal.webp",name: ["Book GOV","Book GOV"],type: ["Laptop","Laptop"],slogan: ["Certified for government work. Your data stays where it belongs.","Certifié pour l'administration. Vos données restent à leur place."]},
       {img: "modern/computer-console.webp",name: ["Book Terminal","Book Terminal"],type: ["Laptop","Laptop"],slogan: ["The command line, in a laptop. For specialists only.","La ligne de commande, dans un laptop. Réservé aux spécialistes."]},
       {range: ["Installed","À installer"],line: ["Built to stay where you put them: offices, front desks, safe houses. Installation not included.","Conçus pour rester là où vous les posez : bureaux, accueils, planques. Installation non comprise."]},
+      {img: "modern/landline-modern.webp",name: ["Desk","Desk"],type: ["Desk phone","Téléphone de bureau"],slogan: ["Crystal-clear calls for reception desks and boardrooms.","Des appels cristallins pour les accueils et les salles de conseil."]},
       {img: "modern/desktop-default.webp",name: ["Station","Station"],type: ["Terminal","Terminal"],slogan: ["The workstation trusted by offices across the country.","Le poste de travail des bureaux de tout le pays."]},
       {img: "modern/desktop-federal.webp",name: ["Station GOV","Station GOV"],type: ["Terminal","Terminal"],slogan: ["Standard issue in federal agencies.","Équipement standard des agences fédérales."]},
       {img: "modern/desktop-console.webp",name: ["Station 80","Station 80"],type: ["Terminal","Terminal"],slogan: ["The classic interface, still serving critical systems.","L'interface classique, toujours au service des systèmes critiques."]},
-      {img: "modern/landline-modern.webp",name: ["Desk","Desk"],type: ["Desk phone","Téléphone de bureau"],slogan: ["Crystal-clear calls for reception desks and boardrooms.","Des appels cristallins pour les accueils et les salles de conseil."]},
       {range: ["MIL / Rugged","MIL / Renforcé"],line: ["Defense grade. Sold only to clients we cannot name.","Qualité défense. Vendus uniquement à des clients que nous ne pouvons pas nommer."]},
       {img: "modern/smartphone-military.webp",name: ["Pulse Rugged","Pulse Rugged"],type: ["Smartphone","Smartphone"],slogan: ["For field professionals. Drop-proof, dust-proof, deadline-proof.","Pour les pros du terrain. Résiste aux chocs, à la poussière et aux délais."]},
       {img: "modern/computer-military.webp",name: ["Book MIL","Book MIL"],type: ["Laptop","Laptop"],slogan: ["Field-ready computing for defense professionals.","L'informatique de terrain pour les professionnels de la défense."]},
       {img: "modern/desktop-military.webp",name: ["Station MIL","Station MIL"],type: ["Terminal","Terminal"],slogan: ["Hardened for command centers and secure facilities.","Renforcé pour les centres de commandement et les sites sécurisés."]},
-      {img: "modern/jammer-default.webp",name: ["Hush","Hush"],type: ["Signal jammer","Brouilleur"],slogan: ["Privacy, on demand. For meetings that never happened.","La confidentialité à la demande. Pour les réunions qui n'ont jamais eu lieu."]}
+      {img: "modern/jammer-default.webp",name: ["Hush","Hush"],type: ["Signal jammer","Brouilleur"],slogan: ["Privacy, on demand. For meetings that never happened.","La confidentialité à la demande. Pour les réunions qui n'ont jamais eu lieu."]},
+      {img: "modern/walkie-military.webp",name: ["Relay MIL","Relay MIL"],type: ["Walkie-talkie","Talkie-walkie"],slogan: ["Team radio for operations: push to talk, everyone on site hears.","La radio d'équipe des opérations : appuyez pour parler, tout le site entend."]}
     ]
   },
   {
@@ -50,7 +53,7 @@ export const CATALOG_PAGES = [
     title: ["You're already a customer.","Vous êtes déjà client."],
     text: ["HUDs, pads and ghost lines for a city that never stops listening. SOREN: your privacy is our product.","HUD, pads et lignes fantômes pour une ville qui n'arrête jamais d'écouter. SOREN : votre vie privée est notre produit."],
     items: [
-      {range: ["Neural / Neon","Neural / Néon"],line: ["Corporate grade. Licensed, tracked, insured.","Qualité corporate. Licenciés, tracés, assurés."]},
+      {range: ["Neon","Néon"],line: ["Corporate grade. Licensed, tracked, insured.","Qualité corporate. Licenciés, tracés, assurés."]},
       {img: "cyberpunk/neural-default.webp",name: ["Iris","Iris"],type: ["Neural HUD","Neuro HUD"],slogan: ["See the city the way it sees you.","Voyez la ville comme elle vous voit."]},
       {img: "cyberpunk/pad-pure.webp",name: ["Pad Pure","Pad Pure"],type: ["Pad","Pad"],slogan: ["Nothing on it but you. And our analytics.","Rien dessus, à part vous. Et nos statistiques."]},
       {img: "cyberpunk/shipconsole-neon.webp",name: ["Node Neon","Node Neon"],type: ["Console","Console"],slogan: ["Your private gateway to the grid.","Votre passerelle privée vers la grille."]},
