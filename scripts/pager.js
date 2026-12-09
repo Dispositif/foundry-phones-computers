@@ -1,10 +1,10 @@
 import { ApplicationV2, MODES, MODULE_ID, SOCKET } from "./constants.js";
 import { getLog, getPhoneData, hasSignal, isUnread, markEntryRead, modeOf } from "./devices.js";
-import { deviceNotice, esc, onRerender, shieldIcon } from "./util.js";
+import { esc, onRerender, shieldIcon } from "./util.js";
 import { BOOT_MS, bootText } from "./names.js";
 import { t } from "./i18n.js";
-import { giveDialog, playerCanGive, playerGiveDialog } from "./dialogs.js";
-import { dragByBody, placeOnce, rememberPlace } from "./window-pos.js";
+import { CarriedWindow } from "./carried-window.js";
+import { placeOnce } from "./window-pos.js";
 /* -------------------------------------------- */
 /*  Pager (player side): its own small window   */
 /* -------------------------------------------- */
@@ -20,7 +20,7 @@ function pages(phone) {
  * One window per pager, next to the phone window: a one-line screen,
  * ◀ ▶ to browse the history, a red light while a page is unread.
  */
-export class PagerWindow extends ApplicationV2 {
+export class PagerWindow extends CarriedWindow(ApplicationV2) {
   static windows = new Map(); // item uuid -> window
 
   static DEFAULT_OPTIONS = {
@@ -28,14 +28,6 @@ export class PagerWindow extends ApplicationV2 {
     window: { title: "Pager", icon: "fas fa-pager", resizable: false },
     position: { width: 250, height: 168 },
     actions: {
-      give: function () {
-        const item = this.item;
-        if (!item) return;
-        if (game.user.isGM) return giveDialog(item);
-        if (!playerCanGive(item)) return;
-        if (!game.users.activeGM) return deviceNotice(t("Net.GmAbsent"), { warn: true });
-        playerGiveDialog(item).then((given) => given && this.close({ force: true }));
-      },
       newer: function () { this._move(-1); },
       older: function () { this._move(1); },
       read: function () { this._markShown(); },
@@ -57,25 +49,6 @@ export class PagerWindow extends ApplicationV2 {
     super({ ...options, id: `spt-pager-${uuid.replace(/[^\w-]/g, "-")}` });
     this.uuid = uuid;
     this.idx = 0;
-  }
-
-  get item() {
-    return fromUuidSync(this.uuid);
-  }
-
-  /** ⋯ menu: "Give…", as on the other carried devices. */
-  _getHeaderControls() {
-    const controls = super._getHeaderControls();
-    controls.push({
-      icon: "fas fa-hand-holding-hand",
-      label: t("Give.Menu"),
-      action: "give",
-      visible: function () {
-        const item = this.item;
-        return !!item && (game.user.isGM || playerCanGive(item));
-      }
-    });
-    return controls;
   }
 
   get title() {
@@ -133,12 +106,7 @@ export class PagerWindow extends ApplicationV2 {
   }
 
   _onRender(context, options) {
-    super._onRender?.(context, options);
-    // Player: no close button in the bar, the floating button closes it (the GM keeps it).
-    this.element.classList.toggle("spt-device-player", !game.user.isGM);
-    // The whole device moves the window, except its keys and buttons.
-    this.element.classList.add("spt-body-drag");
-    dragByBody(this, { screen: true });
+    super._onRender(context, options);
     const el = this.element;
     const content = el.querySelector(".window-content");
     if (content && !el.querySelector(".spt-frame-deco")) {
@@ -159,15 +127,6 @@ export class PagerWindow extends ApplicationV2 {
     placeOnce(this);
   }
 
-  _preClose(options) {
-    rememberPlace(this);
-    return super._preClose?.(options);
-  }
-
-  _onClose(options) {
-    super._onClose?.(options);
-    PagerWindow.windows.delete(this.uuid);
-  }
 }
 
 /** Opens (or brings forward) a pager's window; latest = back to the newest page. */

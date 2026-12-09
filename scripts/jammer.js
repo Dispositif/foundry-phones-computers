@@ -1,10 +1,10 @@
 import { ApplicationV2, DialogV2, MODULE_ID, JAM_SRC, SOCKET } from "./constants.js";
 import { allJammers, getPhoneData, holders, isJammer, isJamming, jammedScenes, skinOf } from "./devices.js";
 import { senderHolds } from "./gm-actions.js";
-import { deviceNotice, esc, isActiveGM, playLocal } from "./util.js";
+import { esc, isActiveGM, playLocal } from "./util.js";
 import { t } from "./i18n.js";
-import { giveDialog, playerCanGive, playerGiveDialog } from "./dialogs.js";
-import { dragByBody, placeOnce, rememberPlace } from "./window-pos.js";
+import { CarriedWindow } from "./carried-window.js";
+import { placeOnce } from "./window-pos.js";
 /* -------------------------------------------- */
 /*  Jammer: a screenless device that cuts the   */
 /*  mobile network and Wi-Fi on its scene       */
@@ -206,7 +206,7 @@ export function registerJammerHooks() {
 // Fake dial position per jammer (this browser only: it does nothing).
 const dials = new Map();
 
-export class JammerWindow extends ApplicationV2 {
+export class JammerWindow extends CarriedWindow(ApplicationV2) {
   static windows = new Map(); // item uuid -> window
 
   static DEFAULT_OPTIONS = {
@@ -214,14 +214,6 @@ export class JammerWindow extends ApplicationV2 {
     window: { title: "Jammer", icon: "fas fa-tower-broadcast", resizable: false },
     position: { width: 200, height: "auto" },
     actions: {
-      give: function () {
-        const item = this.item;
-        if (!item) return;
-        if (game.user.isGM) return giveDialog(item);
-        if (!playerCanGive(item)) return;
-        if (!game.users.activeGM) return deviceNotice(t("Net.GmAbsent"), { warn: true });
-        playerGiveDialog(item).then((given) => given && this.close({ force: true }));
-      },
       toggle: function () {
         const item = this.item;
         if (item) setJamming(item, !getPhoneData(item)?.jamming);
@@ -241,25 +233,6 @@ export class JammerWindow extends ApplicationV2 {
   constructor(uuid, options = {}) {
     super({ ...options, id: `spt-jammer-${uuid.replace(/[^\w-]/g, "-")}` });
     this.uuid = uuid;
-  }
-
-  get item() {
-    return fromUuidSync(this.uuid);
-  }
-
-  /** ⋯ menu: "Give…", as on the other carried devices. */
-  _getHeaderControls() {
-    const controls = super._getHeaderControls();
-    controls.push({
-      icon: "fas fa-hand-holding-hand",
-      label: t("Give.Menu"),
-      action: "give",
-      visible: function () {
-        const item = this.item;
-        return !!item && (game.user.isGM || playerCanGive(item));
-      }
-    });
-    return controls;
   }
 
   get title() {
@@ -302,12 +275,7 @@ export class JammerWindow extends ApplicationV2 {
   }
 
   _onRender(context, options) {
-    super._onRender?.(context, options);
-    // Player: no close button in the bar, the floating button closes it (the GM keeps it).
-    this.element.classList.toggle("spt-device-player", !game.user.isGM);
-    // The whole device moves the window, except its keys and buttons.
-    this.element.classList.add("spt-body-drag");
-    dragByBody(this, { screen: true });
+    super._onRender(context, options);
     const content = this.element.querySelector(".window-content");
     if (content && !this.element.querySelector(".spt-jammer-antennas")) {
       content.insertAdjacentHTML("beforebegin", `<span class="spt-frame-deco spt-jammer-antennas"><i></i><i></i><i></i></span>`);
@@ -316,16 +284,6 @@ export class JammerWindow extends ApplicationV2 {
     const phone = getPhoneData(this.item);
     this.element.classList.toggle("spt-jammer-neon", !!phone && skinOf(phone) === "neon");
     placeOnce(this);
-  }
-
-  _preClose(options) {
-    rememberPlace(this);
-    return super._preClose?.(options);
-  }
-
-  _onClose(options) {
-    super._onClose?.(options);
-    JammerWindow.windows.delete(this.uuid);
   }
 }
 

@@ -2,10 +2,10 @@ import { ApplicationV2, MODULE_ID, SOCKET } from "./constants.js";
 import { allWalkies, getPhoneData, holders, isWalkie, modeOf, skinOf } from "./devices.js";
 import { feature } from "./features.js";
 import { senderHolds } from "./gm-actions.js";
-import { deviceNotice, esc, playLocal } from "./util.js";
-import { giveDialog, playerCanGive, playerGiveDialog } from "./dialogs.js";
+import { esc, playLocal } from "./util.js";
+import { CarriedWindow } from "./carried-window.js";
 import { t } from "./i18n.js";
-import { dragByBody, placeOnce, rememberPlace } from "./window-pos.js";
+import { placeOnce } from "./window-pos.js";
 /* -------------------------------------------- */
 /*  Walkie-talkie: a channel instead of a       */
 /*  number, push to talk, range of one scene    */
@@ -332,8 +332,9 @@ function flagPatch(patch) {
 /*  Window: speaker, channel screen, keys       */
 /* -------------------------------------------- */
 
-export class WalkieWindow extends ApplicationV2 {
+export class WalkieWindow extends CarriedWindow(ApplicationV2) {
   static windows = new Map(); // item uuid -> window
+  static PLAYER_CLASS = "spt-walkie-player";
 
   static DEFAULT_OPTIONS = {
     classes: ["spt-player-phone", "spt-walkie-window", "spt-framed"],
@@ -351,14 +352,6 @@ export class WalkieWindow extends ApplicationV2 {
         toggleMonitor(this.uuid, !monitors.has(this.uuid));
         this.render();
       },
-      give: function () {
-        const item = this.item;
-        if (!item) return;
-        if (game.user.isGM) return giveDialog(item);
-        if (!playerCanGive(item)) return;
-        if (!game.users.activeGM) return deviceNotice(t("Net.GmAbsent"), { warn: true });
-        playerGiveDialog(item).then((given) => given && this.close({ force: true }));
-      },
       power: function () {
         const item = this.item;
         if (!item) return;
@@ -372,25 +365,6 @@ export class WalkieWindow extends ApplicationV2 {
   constructor(uuid, options = {}) {
     super({ ...options, id: `spt-walkie-${uuid.replace(/[^\w-]/g, "-")}` });
     this.uuid = uuid;
-  }
-
-  get item() {
-    return fromUuidSync(this.uuid);
-  }
-
-  /** ⋯ menu: "Give…", as on the other carried devices. */
-  _getHeaderControls() {
-    const controls = super._getHeaderControls();
-    controls.push({
-      icon: "fas fa-hand-holding-hand",
-      label: t("Give.Menu"),
-      action: "give",
-      visible: function () {
-        const item = this.item;
-        return !!item && (game.user.isGM || playerCanGive(item));
-      }
-    });
-    return controls;
   }
 
   /** The device as the module's lists hold it ({ item, phone, actor }). */
@@ -448,7 +422,7 @@ export class WalkieWindow extends ApplicationV2 {
   }
 
   _onRender(context, options) {
-    super._onRender?.(context, options);
+    super._onRender(context, options);
     const el = this.element;
     if (!el.querySelector(".spt-walkie-antenna")) {
       el.querySelector(".window-content")?.insertAdjacentHTML(
@@ -459,11 +433,6 @@ export class WalkieWindow extends ApplicationV2 {
       // On/air light, in the title bar.
       el.querySelector(".window-header")?.insertAdjacentHTML("afterbegin", `<span class="spt-walkie-led" aria-hidden="true"></span>`);
     }
-    // Player: no close button in the bar, the floating button closes the radio (the GM keeps it).
-    el.classList.toggle("spt-walkie-player", !game.user.isGM);
-    // The whole radio moves the window, except its keys and buttons.
-    el.classList.add("spt-body-drag");
-    dragByBody(this, { screen: true });
     const knob = el.querySelector(".spt-walkie-knob");
     if (knob) knob.title = this.on ? t("PowerOff") : t("PowerOn");
     const side = el.querySelector(".spt-walkie-side");
@@ -493,16 +462,10 @@ export class WalkieWindow extends ApplicationV2 {
     });
   }
 
-  _preClose(options) {
-    rememberPlace(this);
-    return super._preClose?.(options);
-  }
-
   _onClose(options) {
     super._onClose?.(options);
     stopTalk(this.uuid);
     toggleMonitor(this.uuid, false);
-    WalkieWindow.windows.delete(this.uuid);
   }
 }
 
