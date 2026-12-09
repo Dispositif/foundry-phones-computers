@@ -42,7 +42,7 @@ test("lang: every model, look and universe has a label in English and French", (
   }
 });
 
-test("catalog: every device shown is offered in that universe, with that look", { todo: "Kestrel on the Vintage page, smartphone not offered in Vintage" }, () => {
+test("catalog: every device shown is offered in that universe, with that look", () => {
   const wrong = [];
   for (const page of CATALOG_PAGES) {
     const u = UNIVERSES[PAGE_UNIVERSE[page.key]];
@@ -57,7 +57,7 @@ test("catalog: every device shown is offered in that universe, with that look", 
   assert.deepEqual(wrong, []);
 });
 
-test("catalog: every model offered in a universe is shown on its page", { todo: "jammer missing from the Vintage page" }, () => {
+test("catalog: every model offered in a universe is shown on its page", () => {
   const missing = [];
   for (const page of CATALOG_PAGES) {
     const u = UNIVERSES[PAGE_UNIVERSE[page.key]];
@@ -65,4 +65,9 @@ test("catalog: every model offered in a universe is shown on its page", { todo: 
     for (const m of u.models) if (!shown.has(m)) missing.push(`${page.key}/${m}`);
   }
   assert.deepEqual(missing, []);
+});
+
+test("Vintage: a new PC device is the plain mobile (standard look), not the Kestrel", () => {
+  assert.equal(UNIVERSES.retro.defaultModel, "mobile");
+  assert.equal(UNIVERSES.retro.themes.mobile[0], "standard");
 });

@@ -44,11 +44,13 @@ const SCIFI_SOUNDS = {
 };
 export const UNIVERSES = {
   retro: {
-    models: ["landline", "pager", "mobile", "brick", "desktop", "walkie", "jammer"],
+    // The smartphone only as the Kestrel flip (a portable device for pictures). No jammer (existing ones keep working).
+    models: ["landline", "pager", "mobile", "smartphone", "brick", "desktop", "walkie"],
     themes: {
       walkie: ["standard", "military"],
       landline: ["modern", "vintage"],
       mobile: ["standard", "flip"],
+      smartphone: ["clamsilver", "clamblack", "clamburgundy"],
       brick: ["standard"],
       pager: ["standard"],
       desktop: ["console", "standard", "military", "federal"]
