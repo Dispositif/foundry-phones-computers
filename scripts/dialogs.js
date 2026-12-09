@@ -302,7 +302,7 @@ async function pickKind() {
       <img src="${kindIcon(k)}" alt="">
       <b>${esc(kindLabel(k))}</b><small>${kindCaps(k)}</small></button>`;
   // Only the models (and landline looks) of the world's universe.
-  const kinds = NEW_KINDS.filter((k) => modelAllowed(k.model) && (!k.theme || themeChoices(k.model).includes(k.theme)) && (k.model !== "jammer" || feature("jammer")));
+  const kinds = NEW_KINDS.filter((k) => modelAllowed(k.model) && (!k.theme || themeChoices(k.model).includes(k.theme)) && (!MODELS[k.model].jammer || feature("jammer")));
   let picked = null;
   // DialogV2.wait wires the render callback (a plain constructor ignores it); a tile click closes it.
   await DialogV2.wait({

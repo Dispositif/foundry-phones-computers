@@ -1,5 +1,5 @@
 import { MODULE_ID, SOCKET } from "./constants.js";
-import { getPhoneData } from "./devices.js";
+import { getPhoneData, modelOf } from "./devices.js";
 import { senderHolds } from "./gm-actions.js";
 import { t } from "./i18n.js";
 import { isActiveGM, rerenderAll } from "./util.js";
@@ -32,7 +32,7 @@ export function hasNotes(phone) {
 
 /** Name of the app on this device: "Logbook" on a ship console, else "Notes" (or the universe's word). */
 export function notesLabel(phone) {
-  return t(phone?.model === "shipconsole" ? "Notes.Logbook" : "Notes.App");
+  return t(modelOf(phone).logbook ? "Notes.Logbook" : "Notes.App");
 }
 
 export function noteOf(phone) {

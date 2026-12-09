@@ -1,4 +1,4 @@
-import { skinOf } from "./devices.js";
+import { isJack, modelOf, skinOf } from "./devices.js";
 /* -------------------------------------------- */
 /*  Device frames around the player window      */
 /* -------------------------------------------- */
@@ -120,8 +120,7 @@ export function frameKind(phone) {
   if (model === "satphone") return phone.theme === "satmil" ? "sathood" : "bricksat";
   if (model === "mobile" && phone.theme === "flip") return "flip";
   if (model === "smartphone" && skin === "clam") return "clam";
-  if (model === "neural") return "hud";
-  if (model === "shipconsole" && skin === "jack") return "hud";
+  if (modelOf(phone).implant || isJack(phone)) return "hud";
   if (model === "pad") return ["field", "fieldglitch"].includes(skin) ? "field" : "pad";
   return FRAMES[model] ? model : null;
 }

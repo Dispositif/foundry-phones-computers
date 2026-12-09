@@ -25,9 +25,13 @@ export function getPhoneData(item) {
  * menu: has a general menu; powerMenu: "Switch off" in that menu; idAddress: reached by an ID, not a number;
  * implant: Neural HUD (always silent, beeps for its wearer only); neverOff: never switched off;
  * modes: a computer that rings, goes discreet or is switched off; wordsOnly: compose button without icons.
+ * newsOption: the news app only when the GM switches it on; logbook: its Notes app is a logbook;
+ * netLamp: a network lamp and a "no link" banner on its screen;
+ * newLook: look of a new device when the universe sets none (else "default");
+ * defaultLook: no "default" look: a stored "default" (or none) stands for this one.
  */
 export const MODELS = {
-  landline: { get label() { return t("Model.landline"); }, icon: "fa-phone", fixed: true, sms: false, callerId: false, attachments: false, ring: "ring-bell.ogg" },
+  landline: { get label() { return t("Model.landline"); }, icon: "fa-phone", fixed: true, newLook: "modern", defaultLook: "vintage", sms: false, callerId: false, attachments: false, ring: "ring-bell.ogg" },
   mobile: { get label() { return t("Model.mobile"); }, callScreen: true, menu: true, powerMenu: true, icon: "fa-mobile-retro", sms: true, callerId: true, attachments: false, ring: "ring-mobile.ogg", notif: "sms-mobile.ogg" },
   // 1980s brick phone: calls only, no caller ID.
   brick: { get label() { return t("Model.brick"); }, callScreen: true, icon: "spt-ico-brick", skin: "mobile", noSilent: true, sms: false, callerId: false, attachments: false, ring: "ring-mobile.ogg" },
@@ -42,9 +46,9 @@ export const MODELS = {
   // Neural HUD (Cyberpunk): an implant, no body. Its overlay opens from the floating button. Own look: "neural".
   neural: { get label() { return t("Model.neural"); }, callScreen: true, callFace: true, menu: true, idAddress: true, implant: true, wordsOnly: true, icon: "fa-eye", sms: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "notif-scifi.ogg", satellite: true },
   // Sci-fi ship (or station) console: an installed computer whose messages read as a chat. Own look: "tech".
-  shipconsole: { get label() { return t("Model.shipconsole"); }, callScreen: true, callFace: true, icon: "fa-terminal", fixed: true, skin: "tech", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "mail.ogg" },
+  shipconsole: { get label() { return t("Model.shipconsole"); }, callScreen: true, callFace: true, icon: "fa-terminal", fixed: true, logbook: true, skin: "tech", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "mail.ogg" },
   // Sci-fi data pad: a computer (address, files) whose messages read as a chat.
-  pad: { get label() { return t("Model.pad"); }, callScreen: true, callFace: true, menu: true, modes: true, wordsOnly: true, icon: "fa-tablet-screen-button", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "notif-scifi.ogg", satellite: true },
+  pad: { get label() { return t("Model.pad"); }, callScreen: true, callFace: true, menu: true, modes: true, wordsOnly: true, netLamp: true, icon: "fa-tablet-screen-button", sms: true, mail: true, style: "chat", callOption: true, callerId: true, attachments: true, ring: "ring-cyber.ogg", notif: "notif-scifi.ogg", satellite: true },
   // No screen, no number: an on/off switch that cuts the network on the carrier's scene.
   jammer: { get label() { return t("Model.jammer"); }, icon: "fa-tower-broadcast", jammer: true, noNumber: true, sms: false, noCalls: true, callerId: false, attachments: false },
   // Walkie-talkie: a channel instead of a number, push to talk, range of one scene.
@@ -290,13 +294,13 @@ export function themeChoices(model) {
   const list = universe().themes[model];
   if (list) return list.filter((k) => k === BASE_THEME || themeFits(k, model));
   const fitting = Object.keys(THEMES).filter((k) => themeFits(k, model));
-  return model === "landline" ? fitting : [DEFAULT_THEME, ...fitting];
+  return MODELS[model]?.defaultLook ? fitting : [DEFAULT_THEME, ...fitting];
 }
 
 /** Look a new device gets when none is chosen: the universe's default; a landline is modern unless "vintage" is picked. */
 export function newTheme(model) {
   if (universe().themes[model]) return themeChoices(model)[0];
-  return model === "landline" ? "modern" : DEFAULT_THEME;
+  return MODELS[model]?.newLook ?? DEFAULT_THEME;
 }
 
 /** Look to store: the choice if it fits the model, otherwise "default". */
@@ -310,7 +314,8 @@ export function cleanTheme(theme, model) {
  */
 function effectiveTheme(theme, model) {
   // A landline's old "default" is the rotary dial: it stays one.
-  if (model === "landline" && (!theme || theme === DEFAULT_THEME)) return "vintage";
+  const own = MODELS[model]?.defaultLook;
+  if (own && (!theme || theme === DEFAULT_THEME)) return own;
   return theme || DEFAULT_THEME;
 }
 
@@ -357,7 +362,7 @@ export async function freezeLooks() {
     const list = u?.themes?.[model]?.filter((k) => k === BASE_THEME || themeFits(k, model));
     if (list?.length) {
       let theme = phone.theme;
-      if (model === "landline" && (!theme || theme === DEFAULT_THEME)) theme = "vintage";
+      if (MODELS[model].defaultLook && (!theme || theme === DEFAULT_THEME)) theme = MODELS[model].defaultLook;
       if (theme === DEFAULT_THEME || !theme || !list.includes(theme)) theme = list[0];
       if (theme !== phone.theme) patch.theme = theme;
     }

@@ -1,6 +1,6 @@
 import { openAttachment, pickImage } from "./attachments.js";
 import { ApplicationV2, MODULE_ID, SOCKET } from "./constants.js";
-import { addLog, allPhones, idSuffix, displayName, findContact, getLog, getPhoneData, hasSignal, inboxOf, isComputer, isFixed, isJack, isMailStyle, jackedUsers, isLandline, isPager, isSatellite, isUnread, keyFor, markRead, modeOf, mutateLog, phoneLabel, playerUnread, sameConv, skinOf, SKINS, lookClasses } from "./devices.js";
+import { addLog, allPhones, idSuffix, displayName, findContact, getLog, getPhoneData, hasSignal, inboxOf, isComputer, isFixed, isJack, isMailStyle, jackedUsers, isLandline, isPager, isSatellite, isUnread, keyFor, markRead, modelOf, modeOf, mutateLog, phoneLabel, playerUnread, sameConv, skinOf, SKINS, lookClasses } from "./devices.js";
 import { DIAL_ANGLE, DIAL_DIGITS, DIAL_STOP } from "./dialer.js";
 import { contactsDialog, editPhoneDialog, giveDialog, playerCanGive, playerGiveDialog } from "./dialogs.js";
 import { loadLastDevice, myPhones, saveLastDevice, updateFab } from "./fab.js";
@@ -866,8 +866,9 @@ export class PlayerPhone extends ApplicationV2 {
     // Brick: the antenna is pulled out while the device is on.
     this.element.classList.toggle("spt-antenna-up", !!cur && !this.gm && modeOf(cur.phone) !== "off");
     // Tablet: network lamp (field slate) and a "no link" banner on the screen.
-    const netDown = !!cur && !this.gm && cur.phone.model === "pad" && !hasSignal(cur.phone);
-    this.element.classList.toggle("spt-net-ok", !!cur && cur.phone.model === "pad" && !netDown);
+    const lamp = !!cur && !!modelOf(cur.phone).netLamp;
+    const netDown = lamp && !this.gm && !hasSignal(cur.phone);
+    this.element.classList.toggle("spt-net-ok", lamp && !netDown);
     this.element.classList.toggle("spt-net-down", netDown);
     const screen = this.element.querySelector(".window-content");
     if (netDown && modeOf(cur.phone) !== "off" && screen && !screen.querySelector(".spt-lockscreen")) {
