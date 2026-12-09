@@ -24,7 +24,7 @@ test("buildIndex: published pages only, in the given order", () => {
   assert.deepEqual(buildIndex(pages), [{ id: "p1", title: "Fire", img: null }, { id: "p3", title: "Flood", img: "f.jpg" }]);
 });
 
-test("hasNews: a journal chosen, an article published, not Vintage, phones, pads, computers and the Neural HUD only", () => {
+test("hasNews: a journal chosen, an article published, not Vintage, phones, pads, computers, the Neural HUD, and a terminal with the option", () => {
   const index = { journalId: "J1", items: [{ id: "a" }] };
   setWorld({ settings: { newsFeed: {} } });
   assert.equal(hasNews({ model: "smartphone" }), false);
@@ -32,7 +32,10 @@ test("hasNews: a journal chosen, an article published, not Vintage, phones, pads
   setWorld({ settings: { newsFeed: { journalId: "J1" }, newsIndex: { journalId: "J1", items: [] } } });
   assert.equal(hasNews({ model: "smartphone" }), false);
   setWorld({ settings: { newsFeed: { journalId: "J1" }, newsIndex: index } });
-  for (const m of ["smartphone", "pad", "computer", "desktop", "neural"]) assert.equal(hasNews({ model: m }), true, m);
+  for (const m of ["smartphone", "pad", "computer", "neural"]) assert.equal(hasNews({ model: m }), true, m);
+  // Terminal: only when the GM switched the option on.
+  assert.equal(hasNews({ model: "desktop" }), false);
+  assert.equal(hasNews({ model: "desktop", news: true }), true);
   for (const m of ["mobile", "pager", "landline", "pebble", "shipconsole", "brick", "satphone"]) assert.equal(hasNews({ model: m }), false, m);
   setWorld({ settings: { newsFeed: { journalId: "J1" }, newsIndex: index, universe: "retro" } });
   assert.equal(hasNews({ model: "computer" }), false);

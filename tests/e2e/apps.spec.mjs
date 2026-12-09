@@ -131,6 +131,24 @@ test.describe.serial("Apps: News and Notes", () => {
     await expect(s.gm.locator('#spt-phone-panel [data-action="switchTab"][data-tab="apps"]')).toHaveCount(1);
   });
 
+  test("Terminal: News off by default; the GM ticks the option in Edit device, the menu shows them", async () => {
+    const uuid = await s.gm.evaluate(async () => (await (await window.spt("devices.js")).createPhone(null, { label: "Office terminal", number: "term-news", model: "desktop" })).uuid);
+    const news = (uuid) => s.gm.evaluate(async (uuid) => (await window.spt("newsfeed.js")).hasNews((await window.spt("devices.js")).getPhoneData(fromUuidSync(uuid))), uuid);
+    try {
+      expect(await news(uuid)).toBe(false);
+      // Edit device: the option, unticked; ticked and saved, the terminal has the News.
+      const done = s.gm.evaluate(async (uuid) => (await window.spt("dialogs.js")).editPhoneDialog(fromUuidSync(uuid)), uuid);
+      const dlg = s.gm.locator(".application").filter({ has: s.gm.locator('input[name="news"]') });
+      await expect(dlg.locator('input[name="news"]')).not.toBeChecked();
+      await dlg.locator('input[name="news"]').check();
+      await dlg.locator('button[data-action="ok"]').click();
+      await done;
+      await expect.poll(() => news(uuid)).toBe(true);
+    } finally {
+      await s.gm.evaluate(async (uuid) => fromUuidSync(uuid)?.delete(), uuid).catch(() => {});
+    }
+  });
+
   test("Notes: off when unticked; on, the player's note is saved on the device", async () => {
     await setModuleSetting(s.gm, "notesApp", false, [s.alice]);
     expect(await s.alice.evaluate(async (uuid) => (await window.spt("notes.js")).hasNotes((await window.spt("devices.js")).getPhoneData(fromUuidSync(uuid))), s.aliceDevice.uuid)).toBe(false);

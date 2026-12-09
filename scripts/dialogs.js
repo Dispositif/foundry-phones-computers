@@ -1,7 +1,7 @@
 import { feature } from "./features.js";
 import { DialogV2, MODULE_ID, SOCKET } from "./constants.js";
 import { DEFAULT_THEME, MODELS, directoryText, saveNpc, createPhone, newTheme, getPhoneData, markPhone, modeOf, modelImg, npcDirectory, npcLabel, phoneUsers, phonesByNumber, randomAddress, shownTheme, themeChoices, themeLabel } from "./devices.js";
-import { modelAllowed, satellitePolicy } from "./universes.js";
+import { modelAllowed, satellitePolicy, universeKey } from "./universes.js";
 import { deviceName } from "./names.js";
 import { esc, isMailAddress, norm, shieldIcon } from "./util.js";
 import { t } from "./i18n.js";
@@ -13,7 +13,7 @@ const isHiddenId = (number) => /^(jam|radio)-/.test(String(number ?? ""));
 /*  Dialogs (GM, and contacts for the player)    */
 /* -------------------------------------------- */
 
-export async function phoneFormDialog({ title, selectHtml = "", label = null, number = null, model = "smartphone", sceneId = null, theme = null, inbox = "on", pub = false, secure = false, satellite = false, calls = true, attachments = false, withModel = true, holder = null, state = null, onGive = null }) {
+export async function phoneFormDialog({ title, selectHtml = "", label = null, number = null, model = "smartphone", sceneId = null, theme = null, inbox = "on", pub = false, secure = false, satellite = false, calls = true, attachments = false, news = false, withModel = true, holder = null, state = null, onGive = null }) {
   // Default name = a random brand and model, following the model as long as the GM has not changed it.
   const randomName = (m) => deviceName(m) ?? MODELS[m]?.label ?? MODELS.smartphone.label;
   const autoLabel = label === null;
@@ -75,6 +75,7 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         <div class="form-group spt-if-computer"><label>${t("Form.Inbox")}</label><select name="inbox">${["on", "locked", "none"].map((k) => `<option value="${k}" ${k === inbox ? "selected" : ""}>${t(`Form.Inbox_${k}`)}</option>`).join("")}</select></div>
         ${callsRow(calls)}
         ${attRow(attachments)}
+        ${newsRow(news)}
         ${secureRow(secure)}
         ${satelliteRow(satellite)}
         ${tagsRow(pub, state)}
@@ -120,6 +121,8 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         root.querySelector(".spt-calls-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.callOption);
         // Images and documents: an option of the comm pebble only.
         root.querySelector(".spt-att-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.attOption);
+        // News: an option of the terminal, outside Vintage.
+        root.querySelector(".spt-news-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.newsOption);
         // Tags: none for a jammer or a walkie; an installed device always has a line (no "network cut").
         root.querySelector(".spt-tags-row")?.classList.toggle("hidden", !!MODELS[select?.value ?? model]?.noNumber);
         root.querySelector(".spt-tag-signal")?.classList.toggle("hidden", landline);
@@ -175,6 +178,7 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
             secure: f.secure ? f.secure.checked : undefined,
             calls: f.calls && MODELS[model]?.callOption ? f.calls.checked : undefined,
             attachments: f.attachments && MODELS[model]?.attOption ? f.attachments.checked : undefined,
+            news: f.news && MODELS[model]?.newsOption ? f.news.checked : undefined,
             satellite: forcedSat(model) ? true : f.satellite ? f.satellite.checked && !!MODELS[model]?.satellite : undefined,
             sceneId: MODELS[model]?.fixed ? scene?.id ?? null : undefined
           };
@@ -208,6 +212,12 @@ function tagsRow(pub, state) {
 /** Calls on or off: tablets and ship consoles (on by default). */
 function attRow(checked) {
   return `<div class="form-group spt-att-row"><label>${t("Form.Attachments")}</label><div class="form-fields"><input type="checkbox" name="attachments" ${checked ? "checked" : ""}></div></div>`;
+}
+
+/** News shown or not: the terminal, outside Vintage (off by default). */
+function newsRow(checked) {
+  if (universeKey() === "retro") return "";
+  return `<div class="form-group spt-news-row"><label>${t("Form.News")}</label><div class="form-fields"><input type="checkbox" name="news" ${checked ? "checked" : ""}></div></div>`;
 }
 
 function callsRow(checked) {
@@ -620,6 +630,7 @@ export async function editPhoneDialog(item) {
     secure: !!phone.secure,
     calls: phone.calls !== false,
     attachments: phone.attachments === true,
+    news: phone.news === true,
     satellite: !!phone.satellite,
     holder: item.parent?.name ?? null,
     state: { locked: !!phone.locked, compromised: !!phone.compromised, noSignal: !!phone.noSignal },

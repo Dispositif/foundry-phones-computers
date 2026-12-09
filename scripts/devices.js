@@ -36,7 +36,7 @@ export const MODELS = {
   pager: { get label() { return t("Model.pager"); }, icon: "fa-pager", sms: true, pager: true, noCalls: true, callerId: true, attachments: false, notif: "pager.ogg", satellite: true },
   smartphone: { get label() { return t("Model.smartphone"); }, callScreen: true, callFace: true, menu: true, powerMenu: true, icon: "fa-mobile-screen", sms: true, callerId: true, attachments: true, ring: "ring.ogg", satellite: true },
   computer: { get label() { return t("Model.computer"); }, icon: "fa-laptop", sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg", satellite: true },
-  desktop: { get label() { return t("Model.desktop"); }, icon: "fa-desktop", fixed: true, sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg" },
+  desktop: { get label() { return t("Model.desktop"); }, icon: "fa-desktop", fixed: true, newsOption: true, sms: true, mail: true, style: "mail", noCalls: true, callerId: true, attachments: true, notif: "mail.ogg" },
   // Sci-fi wrist comm: calls and short texts, holographic calls.
   pebble: { get label() { return t("Model.pebble"); }, callScreen: true, callFace: true, menu: true, idAddress: true, neverOff: true, wordsOnly: true, icon: "fa-circle-dot", sms: true, callerId: true, attachments: false, attOption: true, ring: "ring-cyber.ogg", notif: "notif-scifi.ogg", satellite: true },
   // Neural HUD (Cyberpunk): an implant, no body. Its overlay opens from the floating button. Own look: "neural".
@@ -1197,7 +1197,7 @@ function newRing(model) {
   return ring && MODELS[model]?.ring ? { ring } : {};
 }
 
-export async function markPhone(item, { label, number, model, sceneId, theme, inbox, pub, secure, satellite, calls, attachments }) {
+export async function markPhone(item, { label, number, model, sceneId, theme, inbox, pub, secure, satellite, calls, attachments, news }) {
   const prev = getPhoneData(item) ?? { mode: "on", contacts: [], log: [] };
   const next = { ...prev, label, number };
   if (model) next.model = model;
@@ -1210,6 +1210,8 @@ export async function markPhone(item, { label, number, model, sceneId, theme, in
   if (calls !== undefined) next.calls = !!calls;
   // Images and documents: an option of the comm pebble only.
   if (attachments !== undefined) next.attachments = !!attachments;
+  // News: an option of the terminal (off by default).
+  if (news !== undefined) next.news = !!news;
   if (theme !== undefined || !next.theme) next.theme = cleanTheme(theme ?? next.theme, next.model ?? "smartphone");
   const patch = deviceItemPatch(item, next);
   // Device and item share one name.

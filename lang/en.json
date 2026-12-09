@@ -319,7 +319,8 @@
       "TagCompromised": "Compromised",
       "TagNoSignal": "Line cut off",
       "TagNoSignalHint": "Line cut off: the device works but cannot communicate (messages wait, calls fail)",
-      "Attachments": "Images and documents"
+      "Attachments": "Images and documents",
+      "News": "Show the News"
     },
     "Ok": "OK",
     "NewDevice": "New device",

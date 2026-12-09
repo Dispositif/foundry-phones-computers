@@ -41,6 +41,8 @@ export function newsEnabled() {
 
 /** The device has the news app: on, a journal chosen and at least one article published (else nothing to read). */
 export function hasNews(phone) {
+  // Terminal: only when the GM switched it on (an option outside Vintage, where there are no News).
+  if (phone?.model === "desktop" && phone.news !== true) return false;
   return newsEnabled() && NEWS_MODELS.includes(phone?.model) && newsIndex().length > 0;
 }
 

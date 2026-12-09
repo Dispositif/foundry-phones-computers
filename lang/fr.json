@@ -319,7 +319,8 @@
       "TagCompromised": "Compromis",
       "TagNoSignal": "Ligne coupée",
       "TagNoSignalHint": "Ligne coupée : l'appareil fonctionne mais ne communique plus (messages en attente, appels impossibles)",
-      "Attachments": "Images et documents"
+      "Attachments": "Images et documents",
+      "News": "Afficher les News"
     },
     "Ok": "Valider",
     "NewDevice": "Nouvel appareil",
