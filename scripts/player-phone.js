@@ -898,8 +898,10 @@ export class PlayerPhone extends ApplicationV2 {
     this.element.classList.toggle("spt-unread", !!cur && playerUnread(cur.phone) > 0);
     // LCD screens: the backlight comes on when the device's screen changes.
     this._wakeOnChange(cur);
-    // The menu (⋮) follows the shown device: "Give…" only for a carried one.
-    const giveKey = this._canGive();
+    // The menu (⋮) follows the shown device: "Give…" only for a carried one, and only when the device's
+    // own menu does not hold it (it moves to the ⋮ once the phone is locked or switched off).
+    // Foundry v13 draws the ⋮ button and its entries only when the frame is updated, so refresh it on any change.
+    const giveKey = this._canGive() && !this._giveInMenu();
     if (this._giveKey !== giveKey) {
       this._giveKey = giveKey;
       this._updateFrame({ window: {} });
