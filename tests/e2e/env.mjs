@@ -3,7 +3,7 @@ import path from "node:path";
 
 /**
  * Where the Foundry test install lives. Defaults: next to the module folder, as in
- * ~/Work/foundry-dev/Foundry-node (app/FoundryVTT-Node-14.370 + data-v14, port 30014).
+ * ~/Work/foundry-dev/Foundry-node (app/FoundryVTT-Node-14.371 + data-v14, port 30014).
  * FOUNDRY_VERSION=13.351 picks the v13 install (app/FoundryVTT-Node-13.351 + data-v13-tests, port 30013).
  * Each path or the port can also be set on its own (FOUNDRY_MAIN, FOUNDRY_DATA, FOUNDRY_PORT).
  */
@@ -11,7 +11,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const MODULE_DIR = path.resolve(HERE, "../..");
 const DEV_DIR = path.resolve(MODULE_DIR, "..");
 
-const VERSION = process.env.FOUNDRY_VERSION ?? "14.370";
+const VERSION = process.env.FOUNDRY_VERSION ?? "14.371";
 const MAJOR = VERSION.split(".")[0];
 export const PORT = Number(process.env.FOUNDRY_PORT ?? (MAJOR === "14" ? 30014 : 30000 + Number(MAJOR)));
 export const BASE_URL = process.env.FOUNDRY_URL ?? `http://localhost:${PORT}`;

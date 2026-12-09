@@ -15,7 +15,7 @@ On Foundry v13.351 (app `../Foundry-node/app/FoundryVTT-Node-13.351`, its own da
 
     npm run test:e2e:v13
 
-The tests start Foundry from `../Foundry-node/app/FoundryVTT-Node-14.370` with the data folder `../Foundry-node/data-v14`
+The tests start Foundry from `../Foundry-node/app/FoundryVTT-Node-14.371` with the data folder `../Foundry-node/data-v14`
 (port 30014), unless a server already answers there. The first launch of that install needs the
 license key and the EULA once, in a normal browser at http://localhost:30014.
 
