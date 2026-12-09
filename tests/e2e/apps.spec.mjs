@@ -29,7 +29,6 @@ test.describe.serial("Apps: News and Notes", () => {
 
   test.afterAll(async () => {
     await s?.gm.evaluate((MOD) => game.settings.set(MOD, "newsFeed", {}), MOD).catch(() => {});
-    await s?.gm.evaluate((MOD) => game.settings.set(MOD, "notesApp", true), MOD).catch(() => {});
     await s?.close();
   });
 
@@ -113,6 +112,8 @@ test.describe.serial("Apps: News and Notes", () => {
     });
     await expect(s.gm.locator(".spt-gm-apps [data-page]")).toHaveCount(2);
     await expect(s.gm.locator(".spt-gm-apps select[name=newsJournal]")).toHaveValue(journalId);
+    // Notes are always on: no option for them.
+    await expect(s.gm.locator(".spt-gm-apps [name=notesApp]")).toHaveCount(0);
   });
 
   test("Vintage: no Apps tab in the GM panel, the panel falls back to Send", async () => {
@@ -149,10 +150,8 @@ test.describe.serial("Apps: News and Notes", () => {
     }
   });
 
-  test("Notes: off when unticked; on, the player's note is saved on the device", async () => {
-    await setModuleSetting(s.gm, "notesApp", false, [s.alice]);
-    expect(await s.alice.evaluate(async (uuid) => (await window.spt("notes.js")).hasNotes((await window.spt("devices.js")).getPhoneData(fromUuidSync(uuid))), s.aliceDevice.uuid)).toBe(false);
-    await setModuleSetting(s.gm, "notesApp", true, [s.alice]);
+  test("Notes: always on, the player's note is saved on the device", async () => {
+    expect(await s.alice.evaluate(async (uuid) => (await window.spt("notes.js")).hasNotes((await window.spt("devices.js")).getPhoneData(fromUuidSync(uuid))), s.aliceDevice.uuid)).toBe(true);
     await s.alice.evaluate(async () => (await window.spt("player-phone.js")).PlayerPhone.instance._go("notes"));
     const area = s.alice.locator("textarea.spt-note");
     await area.fill("Locker 4471");
@@ -164,7 +163,6 @@ test.describe.serial("Apps: News and Notes", () => {
   });
 
   test("Pad Pure: no tabs, a Menu button for the player; News and Notes open from it", async () => {
-    await setModuleSetting(s.gm, "notesApp", true, [s.alice]);
     const uuid = await s.gm.evaluate(async () => (await (await window.spt("devices.js")).createPhone(game.actors.getName("Agent Alice"), { label: "Pure pad", number: "pad-pure", model: "pad", theme: "pure" })).uuid);
     try {
       await openDevice(s.alice, uuid);

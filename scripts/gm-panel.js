@@ -132,7 +132,7 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
     const st = this._state;
     // Intel is an advanced feature: switched off, its tab is gone.
     if (st.tab === "watch" && !feature("intel")) st.tab = "send";
-    // No apps tab in the Vintage universe (no news there; the Notes app keeps its setting).
+    // No apps tab in the Vintage universe (no news there).
     const appsTab = universeKey() !== "retro";
     if (st.tab === "apps" && !appsTab) st.tab = "send";
     const tab = st.tab;

@@ -1161,8 +1161,7 @@
       "Breach": "Brèche"
     },
     "Apps": {
-      "Tab": "Apps",
-      "On": "Activée"
+      "Tab": "Apps"
     },
     "NewsApp": {
       "App": "Actualités",
@@ -1196,7 +1195,6 @@
     "Notes": {
       "App": "Notes",
       "Logbook": "Journal de bord",
-      "AppHint": "Une note par appareil, écrite par celui qui le tient. Smartphones, mobiles, Pads, laptops, terminaux, consoles (journal de bord), galets et Neuro HUD. Vous pouvez la pré-remplir dans l'appareil.",
       "Placeholder": "Écrire une note…"
     },
     "Walkie": {

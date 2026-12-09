@@ -1,5 +1,4 @@
 import { t } from "../i18n.js";
-import { notesEnabled, setNotesEnabled } from "../notes.js";
 import { isPublished, newArticleDialog, newsConfig, newsJournal, newsPages, setNewsConfig, setPublished } from "../newsfeed.js";
 
 /** Apps tab: the news app and the Notes app. */
@@ -32,16 +31,13 @@ export const methods = {
       name: cfg.name ?? "",
       defaultName: t("NewsApp.DefaultName"),
       pages,
-      published: pages.filter((p) => p.published).length,
-      notesOn: notesEnabled()
+      published: pages.filter((p) => p.published).length
     };
   },
 
-  /** Apps tab: the news journal, the media name and the Notes app save on change. */
+  /** Apps tab: the news journal and the media name save on change. */
   _bindApps() {
-    // Apps tab: the news journal and the media name save on change.
     this.element.querySelector("select[name=newsJournal]")?.addEventListener("change", (ev) => setNewsConfig({ journalId: ev.target.value }));
     this.element.querySelector("input[name=newsName]")?.addEventListener("change", (ev) => setNewsConfig({ name: ev.target.value.trim() }));
-    this.element.querySelector("input[name=notesApp]")?.addEventListener("change", (ev) => setNotesEnabled(ev.target.checked));
   }
 };

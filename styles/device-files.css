@@ -98,7 +98,6 @@ body:is([data-spt-universe="cyberpunk"], [data-spt-universe="spaceopera"]) .spt-
 .spt-player-phone .window-content textarea.spt-note { background: transparent; border: none; box-shadow: none; }
 .spt-note-show { position: absolute; top: 0.4rem; right: 0.8rem; opacity: 0.6; }
 .spt-note-shown { white-space: normal; line-height: 1.45; }
-.spt-app-check { display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .spt-app-hint { margin: 4px 0 0; font-size: 0.85em; opacity: 0.7; }
 .spt-app-role { margin: 0 0 8px; }
 

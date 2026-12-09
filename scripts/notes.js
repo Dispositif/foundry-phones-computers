@@ -2,7 +2,7 @@ import { MODULE_ID, SOCKET } from "./constants.js";
 import { getPhoneData, modelOf } from "./devices.js";
 import { senderHolds } from "./gm-actions.js";
 import { t } from "./i18n.js";
-import { isActiveGM, rerenderAll } from "./util.js";
+import { isActiveGM } from "./util.js";
 /* -------------------------------------------- */
 /*  Notes app: one note per device              */
 /* -------------------------------------------- */
@@ -13,21 +13,9 @@ import { isActiveGM, rerenderAll } from "./util.js";
 const NOTES_MODELS = ["smartphone", "mobile", "pad", "computer", "desktop", "shipconsole", "neural", "pebble"];
 export const NOTE_MAX = 2000;
 
-export function registerNotesSettings() {
-  game.settings.register(MODULE_ID, "notesApp", { scope: "world", config: false, type: Boolean, default: true, onChange: () => rerenderAll() });
-}
-
-export function notesEnabled() {
-  return !!game.settings.get(MODULE_ID, "notesApp");
-}
-
-export function setNotesEnabled(on) {
-  return game.settings.set(MODULE_ID, "notesApp", !!on);
-}
-
-/** The device has the Notes app. */
+/** The device has the Notes app (always on: no GM option). */
 export function hasNotes(phone) {
-  return notesEnabled() && NOTES_MODELS.includes(phone?.model);
+  return NOTES_MODELS.includes(phone?.model);
 }
 
 /** Name of the app on this device: "Logbook" on a ship console, else "Notes" (or the universe's word). */
@@ -54,5 +42,3 @@ export async function onPlayerNote({ itemUuid, note, userId }) {
   if (!item || !hasNotes(getPhoneData(item)) || !senderHolds(item, userId)) return;
   await item.update({ [`flags.${MODULE_ID}.phone.note`]: String(note ?? "").slice(0, NOTE_MAX) });
 }
-
-Hooks.once("init", registerNotesSettings);

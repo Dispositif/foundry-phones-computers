@@ -63,10 +63,8 @@ test("newsIndex: an index written for another journal is ignored", async () => {
   assert.deepEqual(newsIndex(), [{ id: "a" }]);
 });
 
-test("hasNotes: phones, mobiles, pebbles, the Neural HUD, pads, computers and consoles when on, nothing when off", () => {
+test("hasNotes: always on phones, mobiles, pebbles, the Neural HUD, pads, computers and consoles, an old world switch ignored", () => {
   setWorld({ settings: { notesApp: false } });
-  assert.equal(hasNotes({ model: "smartphone" }), false);
-  setWorld({ settings: { notesApp: true } });
   for (const m of ["smartphone", "pad", "computer", "desktop", "shipconsole", "neural", "pebble", "mobile"]) assert.equal(hasNotes({ model: m }), true, m);
   for (const m of ["pager", "landline", "brick", "satphone"]) assert.equal(hasNotes({ model: m }), false, m);
   assert.equal(noteOf({}), "");

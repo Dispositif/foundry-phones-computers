@@ -1161,8 +1161,7 @@
       "Breach": "Breach"
     },
     "Apps": {
-      "Tab": "Apps",
-      "On": "On"
+      "Tab": "Apps"
     },
     "NewsApp": {
       "App": "News",
@@ -1196,7 +1195,6 @@
     "Notes": {
       "App": "Notes",
       "Logbook": "Logbook",
-      "AppHint": "One note per device, written by whoever holds it. Smartphones, mobiles, pads, laptops, terminals, consoles (logbook), pebbles and Neural HUD. You can write it beforehand in the device.",
       "Placeholder": "Write a note…"
     },
     "Walkie": {

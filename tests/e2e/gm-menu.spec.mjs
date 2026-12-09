@@ -24,13 +24,11 @@ test.describe.serial("GM view: device menu", () => {
   test.beforeAll(async ({ browser }) => {
     s = await freshSession(browser);
     await setModuleSetting(s.gm, "universe", "all");
-    await setModuleSetting(s.gm, "notesApp", true);
   });
 
   test.afterAll(async () => {
     if (s && !s.gm.isClosed()) {
       for (const uuid of made) await s.gm.evaluate(async (uuid) => fromUuidSync(uuid)?.delete(), uuid).catch(() => {});
-      await setModuleSetting(s.gm, "notesApp", true).catch(() => {});
       await setModuleSetting(s.gm, "universe", "modern").catch(() => {});
     }
     await s?.close();
