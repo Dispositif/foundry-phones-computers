@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { deviceLog, expectGmWarning, expectLogEntry, expectPhone, patchPhone, playerCall, ringingAt, unique } from "./helpers.mjs";
+import { deviceLog, expectGmWarning, expectLogEntry, expectPhone, moduleText, patchPhone, playerCall, ringingAt, unique } from "./helpers.mjs";
 import { NUMBERS, freshSession } from "./world.mjs";
 
 /**
@@ -186,6 +186,92 @@ test.describe("Pager, computer, attachments, journal links", () => {
       await closeOnAlice();
       await remove(flip);
       await remove(clam);
+    }
+  });
+
+  test("Every device body drags its window: a smartphone by its shell, a pager and a jammer by their whole case (no ×, Give… in their ⋯)", async () => {
+    const { alice } = s;
+    const pager = await create("Agent Alice", { label: "Beeper", number: "555-0185", model: "pager" });
+    const jammer = await create("Agent Alice", { label: "Hush", model: "jammer" });
+    const drag = async (win, dx) => {
+      const box = await win.boundingBox();
+      // Bottom edge, centre: the case, no control there.
+      await alice.mouse.move(box.x + box.width / 2, box.y + box.height - 4);
+      await alice.mouse.down();
+      await alice.mouse.move(box.x + box.width / 2 + dx, box.y + box.height - 4, { steps: 4 });
+      await alice.mouse.up();
+      return box.x;
+    };
+    try {
+      const phone = await openOnAlice(s.aliceDevice.uuid);
+      const x0 = await drag(phone, 40);
+      await expect.poll(async () => (await phone.boundingBox()).x).toBeCloseTo(x0 + 40, 0);
+      for (const [uuid, sel] of [[pager, ".spt-pager-window"], [jammer, ".spt-jammer-window"]]) {
+        await alice.evaluate(async (uuid) => (await window.spt("main.js")).openPhone(uuid), uuid);
+        const win = alice.locator(sel);
+        await expect(win).toBeVisible();
+        // No close button for the player; "Give…" in the ⋯.
+        await expect(win.locator('.window-header [data-action="close"]')).toBeHidden();
+        await win.locator('[data-action="toggleControls"]').click();
+        await expect(alice.locator(`${sel} .controls-dropdown.expanded [data-action="give"], #context-menu .context-item`).filter({ hasText: await moduleText(alice, "Give.Menu") })).toHaveCount(1);
+        await win.locator('[data-action="toggleControls"]').click();
+        const x = await drag(win, -40);
+        await expect.poll(async () => (await win.boundingBox()).x).toBeCloseTo(x - 40, 0);
+      }
+    } finally {
+      await remove(pager);
+      await remove(jammer);
+    }
+  });
+
+  test("Flip and satellite phones: no title bar for the player, no Menu button on the screen, the shell drags the window, Give… in the menu", async () => {
+    const { alice } = s;
+    const clam = await create("Agent Alice", { label: "Clam", number: "555-0183", model: "smartphone", theme: "clamsilver" });
+    const sat = await create("Agent Alice", { label: "Sat", number: "555-0184", model: "satphone" });
+    try {
+      for (const uuid of [clam, sat]) {
+        const win = await openOnAlice(uuid);
+        await expect(win).toHaveClass(/spt-bare/);
+        await expect(win.locator(".window-header")).toBeHidden();
+        await expect(win.locator(".window-content .spt-menu-btn")).toHaveCount(0);
+        // A press on the shell (the bottom edge, below the keys) moves the window.
+        const box = await win.boundingBox();
+        const before = await alice.evaluate(async () => (await window.spt("player-phone.js")).PlayerPhone.instance.position.left);
+        await alice.mouse.move(box.x + box.width / 2, box.y + box.height - 6);
+        await alice.mouse.down();
+        await alice.mouse.move(box.x + box.width / 2 - 60, box.y + box.height - 6, { steps: 4 });
+        await alice.mouse.up();
+        await expect.poll(() => alice.evaluate(async () => (await window.spt("player-phone.js")).PlayerPhone.instance.position.left)).toBe(before - 60);
+        // "Give…" is in the device's menu.
+        await alice.evaluate(async () => (await window.spt("player-phone.js")).PlayerPhone.instance._go("menu"));
+        await expect(win.locator('.spt-menu li[data-action="playerGive"]')).toHaveCount(1);
+      }
+    } finally {
+      await remove(clam);
+      await remove(sat);
+    }
+  });
+
+  test("Keypad phones with a menu key: no power button on the screen, Switch off in the menu, the call key switches them on", async () => {
+    const { alice } = s;
+    const mobile = await create("Agent Alice", { label: "Pocket", number: "555-0186", model: "mobile" });
+    const sat = await create("Agent Alice", { label: "Orbit", number: "555-0187", model: "satphone" });
+    const mode = (uuid) => alice.evaluate(async (uuid) => (await window.spt("devices.js")).modeOf((await window.spt("devices.js")).getPhoneData(fromUuidSync(uuid))), uuid);
+    try {
+      for (const uuid of [mobile, sat]) {
+        const win = await openOnAlice(uuid);
+        await expect(win.locator('.window-content [data-mode="off"]')).toHaveCount(0);
+        await alice.evaluate(async () => (await window.spt("player-phone.js")).PlayerPhone.instance._go("menu"));
+        await win.locator('.spt-menu li[data-action="menuPowerOff"]').click();
+        await expect.poll(() => mode(uuid)).toBe("off");
+        await expect(win.locator(".spt-offscreen")).toBeVisible();
+        await expect(win.locator('.window-content [data-mode="on"]')).toHaveCount(0);
+        await win.locator('[data-spt-key="green"]').click();
+        await expect.poll(() => mode(uuid)).toBe("on");
+      }
+    } finally {
+      await remove(mobile);
+      await remove(sat);
     }
   });
 });

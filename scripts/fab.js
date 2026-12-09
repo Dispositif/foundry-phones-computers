@@ -7,7 +7,7 @@ import { elapsed, liveCalls, liveOn } from "./live-call.js";
 import { openPanel, openPhone } from "./main.js";
 import { activeCall } from "./player-calls.js";
 import { hideDevice, shownDevice } from "./player-phone.js";
-import { myActiveJammers } from "./jammer.js";
+import { JammerWindow, myActiveJammers } from "./jammer.js";
 import { airOf, gmRadioChannels, myWalkies, playersOnAir, startGmTalk, stopGmTalk, WalkieWindow } from "./walkie.js";
 import { frameKind } from "./frames.js";
 import { gmIcon } from "./universes.js";
@@ -520,8 +520,8 @@ export function createFab() {
         const personal = myPhones().filter((p) => !isFixed(p.phone));
         uuid = mainDevice(personal)?.item.uuid;
       }
-      // A walkie-talkie's window: a second click closes it.
-      const walkie = uuid ? WalkieWindow.windows.get(uuid) : null;
+      // A walkie-talkie's or a jammer's window: a second click closes it.
+      const walkie = uuid ? (WalkieWindow.windows.get(uuid) ?? JammerWindow.windows.get(uuid)) : null;
       if (walkie?.rendered && !walkie.minimized) {
         walkie.close();
         uuid = null;

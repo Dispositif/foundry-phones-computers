@@ -42,10 +42,11 @@ export const CATALOG_PAGES = [
       {img: "modern/desktop-console.webp",name: ["Station 80","Station 80"],type: ["Terminal","Terminal"],slogan: ["The classic interface, still serving critical systems.","L'interface classique, toujours au service des systèmes critiques."]},
       {range: ["MIL / Rugged","MIL / Renforcé"],line: ["Defense grade. Sold only to clients we cannot name.","Qualité défense. Vendus uniquement à des clients que nous ne pouvons pas nommer."]},
       {img: "modern/smartphone-military.webp",name: ["Pulse Rugged","Pulse Rugged"],type: ["Smartphone","Smartphone"],slogan: ["For field professionals. Drop-proof, dust-proof, deadline-proof.","Pour les pros du terrain. Résiste aux chocs, à la poussière et aux délais."]},
+      {img: "modern/satphone-satmil.webp",name: ["Orbit MIL","Orbit MIL"],type: ["Satellite phone","Téléphone satellite"],slogan: ["Satellite link for the field. Khaki, hooded, hard to break.","La liaison satellite du terrain. Kaki, antenne sous capot, dure à casser."]},
+      {img: "modern/walkie-military.webp",name: ["Relay MIL","Relay MIL"],type: ["Walkie-talkie","Talkie-walkie"],slogan: ["Team radio for operations: push to talk, everyone on site hears.","La radio d'équipe des opérations : appuyez pour parler, tout le site entend."]},
       {img: "modern/computer-military.webp",name: ["Book MIL","Book MIL"],type: ["Laptop","Laptop"],slogan: ["Field-ready computing for defense professionals.","L'informatique de terrain pour les professionnels de la défense."]},
       {img: "modern/desktop-military.webp",name: ["Station MIL","Station MIL"],type: ["Terminal","Terminal"],slogan: ["Hardened for command centers and secure facilities.","Renforcé pour les centres de commandement et les sites sécurisés."]},
-      {img: "modern/jammer-default.webp",name: ["Hush","Hush"],type: ["Signal jammer","Brouilleur"],slogan: ["Privacy, on demand. For meetings that never happened.","La confidentialité à la demande. Pour les réunions qui n'ont jamais eu lieu."]},
-      {img: "modern/walkie-military.webp",name: ["Relay MIL","Relay MIL"],type: ["Walkie-talkie","Talkie-walkie"],slogan: ["Team radio for operations: push to talk, everyone on site hears.","La radio d'équipe des opérations : appuyez pour parler, tout le site entend."]}
+      {img: "modern/jammer-default.webp",name: ["Hush","Hush"],type: ["Signal jammer","Brouilleur"],slogan: ["Privacy, on demand. For meetings that never happened.","La confidentialité à la demande. Pour les réunions qui n'ont jamais eu lieu."]}
     ]
   },
   {

@@ -5,7 +5,7 @@ import { senderHolds } from "./gm-actions.js";
 import { deviceNotice, esc, playLocal } from "./util.js";
 import { giveDialog, playerCanGive, playerGiveDialog } from "./dialogs.js";
 import { t } from "./i18n.js";
-import { placeOnce, rememberPlace } from "./window-pos.js";
+import { dragByBody, placeOnce, rememberPlace } from "./window-pos.js";
 /* -------------------------------------------- */
 /*  Walkie-talkie: a channel instead of a       */
 /*  number, push to talk, range of one scene    */
@@ -338,7 +338,7 @@ export class WalkieWindow extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     classes: ["spt-player-phone", "spt-walkie-window", "spt-framed"],
     window: { title: "Walkie-talkie", icon: "fas fa-walkie-talkie", resizable: false },
-    position: { width: 210, height: "auto" },
+    position: { width: 180, height: "auto" },
     actions: {
       chUp: function () {
         this._channel(1);
@@ -459,6 +459,11 @@ export class WalkieWindow extends ApplicationV2 {
       // On/air light, in the title bar.
       el.querySelector(".window-header")?.insertAdjacentHTML("afterbegin", `<span class="spt-walkie-led" aria-hidden="true"></span>`);
     }
+    // Player: no close button in the bar, the floating button closes the radio (the GM keeps it).
+    el.classList.toggle("spt-walkie-player", !game.user.isGM);
+    // The whole radio moves the window, except its keys and buttons.
+    el.classList.add("spt-body-drag");
+    dragByBody(this, { screen: true });
     const knob = el.querySelector(".spt-walkie-knob");
     if (knob) knob.title = this.on ? t("PowerOff") : t("PowerOn");
     const side = el.querySelector(".spt-walkie-side");

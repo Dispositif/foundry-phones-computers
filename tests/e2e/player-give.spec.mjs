@@ -22,17 +22,26 @@ test.describe.serial("Player gives a device from its window", () => {
   const giveDialog = (page) => page.locator(".spt-dialog").filter({ has: page.locator('select[name="target"]') });
 
   /** Opens the window's ⋮ menu: the "Give…" entry (Foundry v14: a context menu; v13: a dropdown). */
+  /** "Give…" lives in the phone's own menu (a device with a menu has none in the window's ⋯). */
   async function giveEntry(page) {
-    await win(page).locator('[data-action="toggleControls"]').click();
+    // Locked: the menu does not open, "Give…" is in the window's ⋯.
+    if (await win(page).locator(".spt-lockscreen").count()) {
+      await win(page).locator('[data-action="toggleControls"]').click();
+      const label = await moduleText(page, "Give.Menu");
+      return page.locator("#context-menu .context-item, #spt-player-phone .controls-dropdown.expanded .header-control").filter({ hasText: label });
+    }
+    await page.evaluate(async () => (await window.spt("player-phone.js")).PlayerPhone.instance._go("menu"));
     const label = await moduleText(page, "Give.Menu");
-    return page.locator("#context-menu .context-item, #spt-player-phone .controls-dropdown.expanded .header-control").filter({ hasText: label });
+    return win(page).locator('.spt-menu li[data-action="playerGive"]').filter({ hasText: label });
   }
 
-  /** The window's menu entries for the device shown (the actions, as Foundry filters them). */
+  /** Where "Give…" is offered for the device shown: the window's ⋯ entries (as Foundry filters them), plus the device's menu. */
   const menuActions = (page) =>
     page.evaluate(async () => {
       const app = (await window.spt("player-phone.js")).PlayerPhone.instance;
-      return [...app._headerControlButtons()].map((c) => c.action);
+      const actions = [...app._headerControlButtons()].map((c) => c.action);
+      if (app._giveInMenu() && app._canGive()) actions.push("playerGive");
+      return actions;
     });
 
   /** Personal devices on this user's character: [{ uuid, number }]. */
@@ -167,6 +176,8 @@ test.describe.serial("Player gives a device from its window", () => {
       // Her own phone: "Give…" is there.
       await openDevice(alice, aliceDevice.uuid);
       expect(await menuActions(alice)).toContain("playerGive");
+      // In the phone's menu, not in the window's ⋯.
+      expect(await alice.evaluate(async () => [...(await window.spt("player-phone.js")).PlayerPhone.instance._headerControlButtons()].map((c) => c.action))).not.toContain("playerGive");
       for (const uuid of [created.landline, created.loose]) {
         await alice.evaluate(async (uuid) => {
           const app = (await window.spt("player-phone.js")).PlayerPhone.instance;

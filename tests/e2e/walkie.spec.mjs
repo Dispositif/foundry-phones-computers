@@ -207,4 +207,27 @@ test.describe("Walkie-talkie", () => {
       await gm.evaluate((id) => game.scenes.get(id).unsetFlag("soren-phones-computers", "jammed"), scenes.Town);
     }
   });
+
+  test("The whole radio drags its window, its keys keep their clicks", async () => {
+    const { alice } = s;
+    await alice.evaluate(async (uuid) => (await window.spt("main.js")).openPhone(uuid), aw);
+    const win = alice.locator(".spt-walkie-window");
+    await expect(win).toBeVisible();
+    // No close button for the player: the floating button closes it.
+    await expect(win.locator('.window-header [data-action="close"]')).toBeHidden();
+    const left = () => alice.evaluate(async (uuid) => (await window.spt("walkie.js")).WalkieWindow.windows.get(uuid).position.left, aw);
+    const before = await left();
+    // The speaker grille: no control there.
+    const grille = await win.locator(".spt-walkie-base").boundingBox();
+    await alice.mouse.move(grille.x + grille.width / 2, grille.y + grille.height / 2);
+    await alice.mouse.down();
+    await alice.mouse.move(grille.x + grille.width / 2 + 50, grille.y + grille.height / 2, { steps: 4 });
+    await alice.mouse.up();
+    await expect.poll(left).toBe(before + 50);
+    // A key still works: the channel goes up.
+    await win.locator('[data-action="chUp"]').click();
+    await expect(win.locator(".spt-walkie-lcd b")).toHaveText("04");
+    await win.locator('[data-action="chDown"]').click();
+    await expect(win.locator(".spt-walkie-lcd b")).toHaveText("03");
+  });
 });

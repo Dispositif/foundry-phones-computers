@@ -45,7 +45,7 @@ import { activeCall, endCall, outgoing, playerCall, playerSendSms } from "./play
 import { attShowHtml, findEntry, forwardEntry, openReader, showScreen } from "./share.js";
 import { deviceNotice, esc, nl2br, onRerender, playLocal, setNoticeHost } from "./util.js";
 import { callSound } from "./universes.js";
-import { devicePos, deviceSize, saveDevicePos } from "./window-pos.js";
+import { devicePos, deviceSize, dragByBody, saveDevicePos } from "./window-pos.js";
 import { fileViews } from "./views/files.js";
 import { headerViews } from "./views/header.js";
 import { contactViews } from "./views/contacts.js";
@@ -85,6 +85,9 @@ const WRIST_CLOSED_HEIGHT = 112;
 /** LCD backlight: how long it stays on after the last change or touch. */
 const LIT_MS = 8000;
 
+
+/** Frames shown without a title bar to the player, moved by their whole shell. */
+const BARE_FRAMES = ["flip", "clam", "bricksat", "sathood"];
 export class PlayerPhone extends ApplicationV2 {
   static instance = null;
 
@@ -670,7 +673,7 @@ export class PlayerPhone extends ApplicationV2 {
     if (!PHONE_KEYS[key]) return;
     const content = this.element.querySelector(".window-content");
     // Switched off: the green key switches the phone on (the screen shows no power button).
-    if (key === "green" && content?.querySelector(".spt-offscreen")) return void content.querySelector('[data-mode="on"]')?.click();
+    if (key === "green" && content?.querySelector(".spt-offscreen")) return void this._setMode(this._current(), "on");
     for (const action of PHONE_KEYS[key]) {
       const btn = content?.querySelector(`[data-action="${action}"]`);
       if (btn) return void btn.click();
@@ -809,9 +812,13 @@ export class PlayerPhone extends ApplicationV2 {
   }
 
   /** Devices whose own menu holds "Give…" (comm pebble, Neural HUD, slates with physical keys): not in the ⋯ menu. */
+  /** "Give…" lives in the device's own menu when it has one (or its keys open its screens: field slate), not in the window's ⋯. */
   _giveInMenu() {
     const p = this._current();
-    return !!p && (["pebble", "neural"].includes(p.phone.model) || frameKind(p.phone) === "field");
+    if (!p) return false;
+    // Locked or switched off (player): no menu on the screen, "Give…" stays in the ⋯ (such a phone can still be handed over).
+    if (!this.gm && (p.phone.locked || modeOf(p.phone) === "off")) return false;
+    return this._hasMenu(p) || frameKind(p.phone) === "field";
   }
 
   _canGive() {
@@ -868,6 +875,13 @@ export class PlayerPhone extends ApplicationV2 {
     }
     this.element.classList.toggle("spt-gm-view", this.gm);
     this._applyFrame(cur);
+    // Flip phones and satellite phones: no title bar for the player (the physical keys do it all).
+    // Locked or switched off, its menu does not open: the bar comes back for "Give…" (see _giveInMenu).
+    const bare = !!cur && !this.gm && BARE_FRAMES.includes(frameKind(cur.phone)) && this._giveInMenu();
+    // Every device drawn with its body (not the Neural HUD, which has none) moves by its shell.
+    this.element.classList.toggle("spt-body-drag", !!cur && !!FRAMES[frameKind(cur.phone)] && frameKind(cur.phone) !== "hud");
+    this.element.classList.toggle("spt-bare", bare);
+    dragByBody(this);
     // Field slate and ship console: the casing shows the device's name.
     const plate = this.element.querySelector(".spt-field-name, .spt-ship-name");
     if (plate) plate.textContent = cur?.phone.label ?? "";

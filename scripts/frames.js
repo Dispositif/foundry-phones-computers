@@ -28,11 +28,19 @@ export const FRAMES = {
     before: `<span class="spt-frame-deco spt-frame-antenna"></span><div class="spt-frame-deco spt-brick-grille"></div><div class="spt-frame-deco spt-brick-brand">CELLULAR</div>`,
     after: `<div class="spt-frame-deco spt-brick-pad" aria-hidden="true"><div class="fn">${["RCL", "STO", "FCN", "CLR", "PWR", "VOL"].map((k) => `<span${k === "CLR" ? ' data-spt-digit="clr"' : ""}>${k}</span>`).join("")}</div><div class="num">${DIGIT_KEYS}</div><div class="fn"><span class="snd" data-spt-key="green">SND</span><span class="end" data-spt-key="red">END</span></div></div><div class="spt-frame-deco spt-brick-mic"></div>`
   },
-  // Satellite phone (2000s): short screen, big keys, thick antenna.
+  // Satellite phone, field look: thick antenna on a swivel (raised during a call), orange rubber
+  // sides, GPS lamp, big keys, SOS key and a ridged grip.
   bricksat: {
-    width: 270, height: 570, gm: { width: 320, height: 610 },
-    before: `<span class="spt-frame-deco spt-frame-antenna"></span><span class="spt-frame-deco spt-frame-sat">SAT</span><div class="spt-frame-deco spt-frame-speaker"></div>`,
-    after: `<div class="spt-frame-deco spt-frame-keys spt-brick-keys" aria-hidden="true"><span class="snd" data-spt-key="green">SND</span><span class="clr" data-spt-key="menu">MENU</span><span class="end" data-spt-key="red">END</span>${DIGIT_KEYS}</div>`
+    width: 270, height: 600, gm: { width: 320, height: 650 },
+    before: `<span class="spt-frame-deco spt-frame-antenna"></span><span class="spt-frame-deco spt-sat-bump l"></span><span class="spt-frame-deco spt-sat-bump r"></span><span class="spt-frame-deco spt-frame-sat"><i></i>GPS · SAT</span><div class="spt-frame-deco spt-frame-speaker"></div>`,
+    after: `<div class="spt-frame-deco spt-frame-keys spt-brick-keys" aria-hidden="true"><span class="snd" data-spt-key="green">SND</span><span class="clr" data-spt-key="menu">MENU</span><span class="end" data-spt-key="red">END</span>${DIGIT_KEYS}</div><div class="spt-frame-deco spt-sat-sos" aria-hidden="true"><span>SOS</span></div><div class="spt-frame-deco spt-sat-grip"></div>`
+  },
+  // Satellite phone, military look: wider khaki brick, short ridged antenna out of a domed hood,
+  // link lights, black square rubber keys, belt clip.
+  sathood: {
+    width: 290, height: 600, gm: { width: 330, height: 650 },
+    before: `<span class="spt-frame-deco spt-hood-stub"></span><span class="spt-frame-deco spt-hood"></span><span class="spt-frame-deco spt-hood-clip"></span><span class="spt-frame-deco spt-frame-sat">SAT</span><span class="spt-frame-deco spt-hood-leds"><i class="on"></i><i class="on"></i><i></i></span>`,
+    after: `<div class="spt-frame-deco spt-frame-keys spt-brick-keys spt-hood-keys" aria-hidden="true"><span class="snd" data-spt-key="green">SND</span><span class="clr" data-spt-key="menu">MENU</span><span class="end" data-spt-key="red">END</span>${DIGIT_KEYS}</div><div class="spt-frame-deco spt-hood-grip"></div>`
   },
   computer: {
     width: 640, height: 460,
@@ -89,13 +97,13 @@ export const FRAMES = {
   // 1990s flip phone, open: silver shell, speaker and unread light above the screen; below the hinge,
   // green and red keys around a round menu key, then the digits.
   flip: {
-    width: 290, height: 700, gm: { width: 330, height: 760 },
+    width: 290, height: 660, gm: { width: 330, height: 740 },
     before: `<span class="spt-frame-deco spt-mobile-led"></span><div class="spt-frame-deco spt-frame-speaker"></div>`,
     after: `<div class="spt-frame-deco spt-flip-lower" aria-hidden="true"><span class="spt-flip-hinge"></span><div class="spt-flip-keys"><span class="call" data-spt-key="green"><i class="fas fa-phone"></i></span><span class="nav" data-spt-key="menu"><i></i></span><span class="end" data-spt-key="red"><i class="fas fa-xmark"></i></span>${KEYPAD_LETTERS.map(([k, l]) => `<span data-spt-digit="${k}">${k}<small>${l}</small></span>`).join("")}</div><b class="spt-flip-brand">VEGA</b></div>`
   },
   // Late 2000s flip phone, open: slim metal shell (silver, black or burgundy), flat backlit keypad.
   clam: {
-    width: 290, height: 690, gm: { width: 330, height: 750 },
+    width: 290, height: 660, gm: { width: 330, height: 740 },
     before: `<span class="spt-frame-deco spt-mobile-led"></span><div class="spt-frame-deco spt-frame-speaker"></div>`,
     after: `<div class="spt-frame-deco spt-flip-lower" aria-hidden="true"><span class="spt-flip-hinge"></span><div class="spt-flip-keys"><span class="call" data-spt-key="green"><i class="fas fa-phone"></i></span><span class="nav" data-spt-key="menu"><i></i></span><span class="end" data-spt-key="red"><i class="fas fa-xmark"></i></span>${DIGIT_KEYS}</div><b class="spt-flip-brand">KESTREL</b></div>`
   },
@@ -109,7 +117,7 @@ export function frameKind(phone) {
   const skin = skinOf(phone);
   if (model === "desktop") return ["console", "military"].includes(skin) ? "crt" : "monitor";
   if (model === "landline") return skin === "modern" ? "desk" : "rotary";
-  if (model === "satphone") return "bricksat";
+  if (model === "satphone") return phone.theme === "satmil" ? "sathood" : "bricksat";
   if (model === "mobile" && phone.theme === "flip") return "flip";
   if (model === "smartphone" && skin === "clam") return "clam";
   if (model === "neural") return "hud";

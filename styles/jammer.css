@@ -329,3 +329,4 @@ body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk.tx { background: 
 #spt-phone-fab .spt-fab-gmradio { touch-action: none; }
 #spt-phone-fab .spt-fab-gmradio.rx { background: #1f7a35; color: #fff; animation: spt-fab-jam 1.2s ease-out infinite; }
 #spt-phone-fab .spt-fab-gmradio.tx { background: #8e1b14; color: #fff; border-color: #ff5a4f; }
+.application:is(.spt-walkie-window.spt-walkie-player, .spt-jammer-window.spt-device-player, .spt-pager-window.spt-device-player).spt-framed > .window-header .header-control[data-action="close"] { display: none; }

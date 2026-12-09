@@ -70,21 +70,59 @@
 .spt-brick-mic { flex: 1 1 auto; min-height: 40px; display: grid; place-items: end center; padding-bottom: 26px; }
 .spt-brick-mic::after { content: ""; width: 46px; height: 10px; border-radius: 5px; background: repeating-linear-gradient(90deg, #0e0e0d 0 3px, #33322f 3px 6px); }
 
-/* Satellite phone (brick shape): short screen, big keys, SAT label, thick antenna */
+/* Satellite phone, field look: dark shell, orange rubber sides, thick antenna on a swivel
+   (tilted at rest, upright during a call), GPS lamp, big keys, SOS key, ridged grip. */
 .application.spt-player-phone.spt-frame-bricksat:not(.minimized) {
-  padding: 20px 16px 0; border-radius: 16px 16px 12px 12px;
-  background: linear-gradient(170deg, #4a4d52, #2a2c30 50%, #1d1f22);
-  box-shadow: 0 0 0 2px #121315, 0 22px 44px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.12);
+  padding: 46px 20px 0; border-radius: 26px 26px 34px 34px;
+  background: linear-gradient(100deg, #3d4147, #2a2d32 45%, #1d1f23);
+  box-shadow: 0 0 0 1.5px #0e0f11, 0 22px 44px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.12), inset 0 -8px 14px rgba(0,0,0,0.35);
 }
-.spt-player-phone.spt-frame-bricksat:not(.minimized) > .window-header { top: 0; height: 20px; padding: 0 24px; color: #e6e9ee; }
-.spt-player-phone.spt-frame-bricksat:not(.minimized) > .window-content { flex: 0 0 260px; border-radius: 3px; border: 8px solid #101113; }
-.spt-player-phone.spt-frame-bricksat .spt-frame-antenna { width: 34px; right: 18px; border-radius: 10px 10px 0 0; }
-.spt-frame-sat { top: 4px; left: 18px; font: bold 9px sans-serif; letter-spacing: 0.15em; color: #f0b429; }
-.spt-brick-keys { grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 14px 6px 18px; }
-.spt-brick-keys span { height: 26px; border-radius: 4px; background: linear-gradient(#d9d6cf, #a9a59c); box-shadow: 0 2px 0 #444; }
-.spt-brick-keys span.snd { background: linear-gradient(#7fbf7a, #4f8f4a); color: #fff; }
-.spt-brick-keys span.end { background: linear-gradient(#d9786f, #a9483f); color: #fff; }
-.spt-brick-keys span.clr { background: linear-gradient(#e8d9a8, #b8a978); }
+.spt-player-phone:is(.spt-frame-bricksat, .spt-frame-sathood):not(.minimized) > .window-header { top: 0; height: 22px; padding: 0 26px; color: #e6e9ee; }
+.spt-player-phone:is(.spt-frame-bricksat, .spt-frame-sathood):not(.minimized) > .window-content { flex: 1 1 230px; border-radius: 3px; border: 7px solid #0f1012; }
+.spt-player-phone.spt-frame-bricksat .spt-frame-speaker { width: 64px; height: 5px; margin: 0 auto 10px; background: repeating-linear-gradient(90deg, #0c0d0f 0 4px, transparent 4px 7px); }
+.spt-player-phone.spt-frame-bricksat .spt-frame-antenna {
+  top: -118px; left: 22px; right: auto; width: 30px; height: 132px; border-radius: 15px 15px 6px 6px;
+  background: linear-gradient(90deg, #26292e, #4b5057 40%, #1b1d21); box-shadow: 0 0 0 1px #0b0c0e;
+  transform: rotate(-14deg); transform-origin: 50% 100%; transition: transform 0.4s;
+}
+.spt-player-phone.spt-frame-bricksat .spt-frame-antenna::before { top: auto; bottom: -12px; left: -6px; width: 42px; height: 24px; border-radius: 9px; background: #191b1f; box-shadow: 0 0 0 1px #000; }
+.spt-player-phone.spt-frame-bricksat.spt-antenna-up .spt-frame-antenna { top: -118px; height: 132px; }
+.spt-sat-bump { top: 70px; bottom: 44px; width: 12px; border-radius: 6px; background: linear-gradient(90deg, #e2731d, #a94d0e); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25); }
+.spt-sat-bump.l { left: -6px; } .spt-sat-bump.r { right: -6px; }
+.spt-frame-sat { top: 26px; right: 24px; display: flex; align-items: center; gap: 5px; font: bold 9px sans-serif; letter-spacing: 0.15em; color: #f0b429; }
+.spt-frame-sat i { width: 7px; height: 7px; border-radius: 50%; background: #58d06a; box-shadow: 0 0 6px #58d06a; }
+.spt-brick-keys { grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 14px 4px 0; }
+.spt-brick-keys span { height: 26px; border-radius: 5px; background: linear-gradient(#5a5e64, #3c4046); color: #eef0f2; box-shadow: 0 2px 0 #121417; }
+.spt-brick-keys span.snd { background: linear-gradient(#5fae6c, #3a7f47); color: #fff; }
+.spt-brick-keys span.end { background: linear-gradient(#d9675d, #a63d34); color: #fff; }
+.spt-brick-keys span.clr { background: linear-gradient(#6b7077, #4a4e55); }
+.spt-frame-deco.spt-sat-sos, .spt-frame-deco.spt-sat-grip, .spt-frame-deco.spt-hood-grip { position: relative; z-index: auto; flex: 0 0 auto; }
+.spt-sat-sos { display: grid; place-items: center; padding: 12px 0 0; }
+.spt-sat-sos span { width: 110px; height: 26px; border-radius: 13px; background: linear-gradient(#f08a33, #c85f12); color: #1b1209; display: grid; place-items: center; font: 800 11px/1 sans-serif; letter-spacing: 0.25em; box-shadow: 0 2px 0 #6e360c, inset 0 1px 0 rgba(255,255,255,0.3); }
+.spt-sat-grip { height: 18px; margin: 12px 10px 18px; border-radius: 6px; background: repeating-linear-gradient(0deg, #15171a 0 3px, transparent 3px 6px); }
+
+/* Satellite phone, military look: wider khaki brick, domed hood with a short ridged antenna,
+   link lights, black square rubber keys, belt clip. */
+.application.spt-player-phone.spt-frame-sathood:not(.minimized) {
+  padding: 66px 26px 0; border-radius: 18px 18px 30px 30px;
+  background: linear-gradient(100deg, #5f6652, #474d3b 45%, #353a2b);
+  box-shadow: 0 0 0 1.5px #23261b, 0 22px 44px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.12), inset 0 -8px 14px rgba(0,0,0,0.3);
+}
+.spt-hood { top: -30px; left: 30px; right: 30px; height: 70px; border-radius: 36px 36px 10px 10px; background: linear-gradient(100deg, #4e5541, #30342a); box-shadow: 0 0 0 1px #1d2016, inset 0 2px 2px rgba(255,255,255,0.12), 0 4px 6px rgba(0,0,0,0.3); }
+.spt-hood::after { content: ""; position: absolute; left: 50%; bottom: 14px; width: 64px; height: 5px; transform: translateX(-50%); background: repeating-linear-gradient(90deg, #1b1d15 0 4px, transparent 4px 7px); }
+.spt-hood-stub { top: -104px; left: 50%; width: 40px; height: 86px; margin-left: -20px; border-radius: 20px 20px 6px 6px; background: linear-gradient(90deg, #24261d, #4d5240 45%, #1f2119); box-shadow: 0 0 0 1px #111; }
+.spt-hood-stub::before { content: ""; position: absolute; top: 26px; left: 6px; right: 6px; height: 2px; background: #151711; box-shadow: 0 11px 0 #151711, 0 22px 0 #151711; }
+.spt-hood-clip { top: 150px; right: -11px; width: 12px; height: 120px; border-radius: 0 8px 8px 0; background: linear-gradient(90deg, #2c3024, #3c4131); box-shadow: 0 0 0 1px #1b1d15; }
+.spt-frame-sathood .spt-frame-sat { top: 48px; left: 30px; right: auto; color: #d8c27a; letter-spacing: 0.3em; }
+.spt-hood-leds { top: 48px; right: 30px; display: flex; gap: 5px; }
+.spt-hood-leds i { width: 7px; height: 7px; border-radius: 50%; background: #2b3022; }
+.spt-hood-leds i.on { background: #ffb347; box-shadow: 0 0 6px #ffb347; }
+.spt-frame-sathood:not(.minimized) > .window-content { margin: 0 12px; }
+.spt-hood-keys span { height: 28px; border-radius: 3px; background: #15170f; color: #e8e9e2; border: 1px solid #000; box-shadow: 0 2px 0 #000; }
+.spt-hood-keys span.snd { background: #15170f; color: #79d68a; }
+.spt-hood-keys span.end { background: #15170f; color: #ff8a7a; }
+.spt-hood-keys span.clr { background: #15170f; }
+.spt-hood-grip { height: 34px; margin: 14px 0 20px; border-radius: 8px; background: repeating-linear-gradient(90deg, #2c3024 0 4px, #464c3a 4px 8px); }
 
 /* Satellite */
 .spt-sat-badge { color: #c98a00; }

@@ -1,8 +1,8 @@
 import { MODULE_ID } from "../constants.js";
-import { callIcon, callsOn, contactsOf, getPhoneData, modelOf, msgOn } from "../devices.js";
+import { callIcon, callsOn, contactsOf, getPhoneData, isComputer, modelOf, msgOn } from "../devices.js";
 import { t } from "../i18n.js";
 import { esc } from "../util.js";
-/* Player window: the address book, inside the device (list with search, contact sheet). */
+/* Player window: the address book, inside the device (list, with a search on laptops, terminals and pads; contact sheet). */
 
 /** Sorted by name, own contacts first kept with their index in the stored list (team contacts have none). */
 function sortedContacts(phone) {
@@ -16,7 +16,9 @@ export const contactViews = {
   _renderContacts(p) {
     const calls = callsOn(p.phone);
     const sms = msgOn(p.phone);
-    const q = (this._state.q ?? "").trim().toLocaleLowerCase();
+    // Phones hold a handful of contacts: no search field (laptops, terminals and pads keep it).
+    const search = isComputer(p.phone) || p.phone.model === "pad";
+    const q = search ? (this._state.q ?? "").trim().toLocaleLowerCase() : "";
     const rows = sortedContacts(p.phone)
       .map((c) => {
         const key = c.number || c.name;
@@ -39,7 +41,7 @@ export const contactViews = {
         <strong>${t("Contacts.Title")}</strong>
         <span class="spt-top-actions"><a data-action="contactNew" title="${t("Contacts.New")}"><i class="fas fa-plus"></i></a></span>
       </header>
-      <div class="spt-contact-search"><i class="fas fa-magnifying-glass"></i><input type="search" name="q" value="${esc(this._state.q ?? "")}" placeholder="${t("Contacts.Search")}"></div>
+      ${search ? `<div class="spt-contact-search"><i class="fas fa-magnifying-glass"></i><input type="search" name="q" value="${esc(this._state.q ?? "")}" placeholder="${t("Contacts.Search")}"></div>` : ""}
       <ul class="spt-conv-list spt-contact-list">${rows || `<li class="spt-phone-empty">${t("Contacts.None")}</li>`}</ul>
       ${this.gm ? `<footer class="spt-phone-foot spt-contact-foot"><a data-action="contactsText"><i class="fas fa-file-lines"></i> ${t("Contacts.AsText")}</a></footer>` : ""}`;
   },

@@ -141,17 +141,23 @@
 @media (prefers-reduced-motion: reduce) { .spt-unread .spt-mobile-led { animation: none; } }
 
 /* Flip phones, open (1990s "flip": silver, blue LCD; late 2000s "clam": slim metal shell, colour screen).
-   The window is the upper half; the lower half (hinge, keys) follows the screen. */
+   Two shells of the same height: the upper one (drawn by ::before) holds the screen, the lower one
+   (hinge, keys) follows it. Between them a gap, bridged only by the central hinge. */
 .application.spt-player-phone:is(.spt-frame-flip, .spt-frame-clam):not(.minimized) {
   --flip-hi: #f1f3f6; --flip-a: #c9ced5; --flip-b: #9ea5ae; --flip-edge: #6f767f; --flip-ink: #2b3036;
-  padding: 26px 20px 0; border-radius: 34px 34px 32px 32px;
-  background: linear-gradient(160deg, var(--flip-hi) 0%, var(--flip-a) 28%, var(--flip-b) 72%, var(--flip-a) 100%);
-  box-shadow: 0 0 0 1.5px var(--flip-edge), 0 22px 44px rgba(0,0,0,0.55), inset 0 2px 2px rgba(255,255,255,0.6), inset 0 -2px 4px rgba(0,0,0,0.25);
+  --flip-gap: 3px;
+  padding: 0 18px; background: transparent; box-shadow: none;
 }
-.spt-player-phone:is(.spt-frame-flip, .spt-frame-clam):not(.minimized) > .window-header { top: 0; height: 24px; padding: 0 30px; color: var(--flip-ink); }
+.application.spt-player-phone.spt-framed:is(.spt-frame-flip, .spt-frame-clam):not(.minimized)::before {
+  display: block; content: ""; position: absolute; z-index: -1; top: 0; left: 0; right: 0; bottom: calc(50% + var(--flip-gap) / 2);
+  border-radius: var(--flip-r, 34px) var(--flip-r, 34px) 16px 16px;
+  background: linear-gradient(160deg, var(--flip-hi) 0%, var(--flip-a) 28%, var(--flip-b) 72%, var(--flip-a) 100%);
+  box-shadow: 0 0 0 1.5px var(--flip-edge), 0 18px 34px rgba(0,0,0,0.45), inset 0 2px 2px rgba(255,255,255,0.6), inset 0 -2px 4px rgba(0,0,0,0.25);
+}
+.spt-player-phone:is(.spt-frame-flip, .spt-frame-clam):not(.minimized) > .window-header { top: 0; height: 22px; padding: 0 30px; color: var(--flip-ink); }
 .spt-player-phone.spt-frame-flip:not(.minimized) > .window-content { border-radius: 6px; border: 7px solid #1d2126; }
-.spt-player-phone:is(.spt-frame-flip, .spt-frame-clam) .spt-frame-speaker { width: 54px; height: 5px; margin-bottom: 14px; background: repeating-linear-gradient(90deg, #22262b 0 3px, transparent 3px 6px); opacity: 0.8; }
-.spt-player-phone:is(.spt-frame-flip, .spt-frame-clam) .spt-mobile-led { top: 24px; left: 36px; width: 6px; height: 6px; }
+.spt-player-phone:is(.spt-frame-flip, .spt-frame-clam) .spt-frame-speaker { width: 54px; height: 5px; margin: 16px auto 8px; background: repeating-linear-gradient(90deg, #22262b 0 3px, transparent 3px 6px); opacity: 0.8; }
+.spt-player-phone:is(.spt-frame-flip, .spt-frame-clam) .spt-mobile-led { top: 15px; left: 36px; width: 6px; height: 6px; }
 /* Screen under a plastic window: reflections; the 1990s LCD shows its pixel grid. */
 .spt-player-phone:is(.spt-frame-flip, .spt-frame-clam):not(.minimized) > .window-content::after {
   content: ""; position: absolute; inset: 0; z-index: 20; pointer-events: none;
@@ -167,24 +173,26 @@
     repeating-linear-gradient(0deg, rgba(var(--lcd-ink),0.04) 0 1px, transparent 1px 3px),
     repeating-linear-gradient(90deg, rgba(var(--lcd-ink),0.04) 0 1px, transparent 1px 3px);
 }
-/* Lower half: hinge on its top edge, keys, model name. */
+/* Lower half: same height as the upper shell, the hinge on its top edge, keys, model name at the bottom. */
 .spt-frame-deco.spt-flip-lower {
-  position: relative; z-index: auto; flex: 0 0 auto; margin: 18px -20px 0; padding: 24px 22px 10px;
-  border-radius: 0 0 32px 32px;
+  position: relative; z-index: auto; flex: 0 0 calc(50% - var(--flip-gap) / 2); margin: calc(16px + var(--flip-gap)) -18px 0; padding: 20px 20px 12px;
+  display: flex; flex-direction: column; box-sizing: border-box;
+  border-radius: 16px 16px var(--flip-r, 34px) var(--flip-r, 34px);
   background: linear-gradient(172deg, var(--flip-a) 0%, var(--flip-b) 55%, var(--flip-a) 100%);
-  box-shadow: inset 0 4px 5px rgba(0,0,0,0.28), inset 0 -2px 3px rgba(255,255,255,0.25);
+  box-shadow: 0 0 0 1.5px var(--flip-edge), 0 22px 44px rgba(0,0,0,0.55), inset 0 2px 2px rgba(255,255,255,0.45), inset 0 -2px 3px rgba(0,0,0,0.2);
 }
+/* The hinge: one barrel in the middle, across the gap. */
 .spt-flip-hinge {
-  position: absolute; top: -11px; left: 22px; right: 22px; height: 20px; border-radius: 10px;
+  position: absolute; top: calc(-10px - var(--flip-gap) / 2); left: 18%; right: 18%; height: 20px; border-radius: 2px;
   background: linear-gradient(var(--flip-hi), var(--flip-a) 40%, var(--flip-b) 70%, var(--flip-edge));
-  box-shadow: 0 2px 4px rgba(0,0,0,0.35), inset 0 -1px 0 rgba(0,0,0,0.2);
+  box-shadow: 0 0 0 1px var(--flip-edge), 0 2px 4px rgba(0,0,0,0.35), inset 0 -1px 0 rgba(0,0,0,0.2);
 }
-.spt-flip-brand { display: block; margin-top: 8px; text-align: center; font: 600 8px/1 sans-serif; letter-spacing: 0.4em; color: rgba(0,0,0,0.32); text-shadow: 0 1px 0 rgba(255,255,255,0.4); }
-.spt-flip-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 9px; align-items: center; }
+.spt-flip-brand { display: block; margin-top: auto; padding-top: 8px; text-align: center; font: 600 8px/1 sans-serif; letter-spacing: 0.4em; color: rgba(0,0,0,0.32); text-shadow: 0 1px 0 rgba(255,255,255,0.4); }
+.spt-flip-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px 9px; align-items: center; }
 .spt-flip-keys span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1; }
 /* 1990s: domed white keys, green and red pills around a big round menu key. */
 .spt-frame-flip .spt-flip-keys span {
-  height: 30px; border-radius: 10px; color: #23272c; font: bold 14px sans-serif;
+  height: 36px; border-radius: 11px; color: #23272c; font: bold 15px sans-serif;
   background: linear-gradient(#ffffff, #d9dde2); box-shadow: 0 2px 0 #7d848c, 0 3px 4px rgba(0,0,0,0.2), inset 0 1px 0 #fff;
 }
 .spt-frame-flip .spt-flip-keys span small { font-size: 7px; font-weight: 600; color: #6a7078; letter-spacing: 0.08em; }
@@ -199,7 +207,7 @@
 /* Late 2000s: flat backlit keypad in a darker panel, light blue digits; phone, oval menu key and ✕ above. */
 .application.spt-player-phone.spt-frame-clam:not(.minimized) {
   --clam-panel: #262b33; --clam-line: #3a414b; --clam-glow: #8fc6ff;
-  padding-top: 28px; border-radius: 26px 26px 24px 24px;
+  --flip-r: 26px;
 }
 .application.spt-player-phone.spt-frame-clam[data-spt-shell="black"]:not(.minimized) {
   --flip-hi: #5d6168; --flip-a: #23252a; --flip-b: #0e0f12; --flip-edge: #000; --flip-ink: #c9ced6; --clam-panel: #121317; --clam-line: #26282e;
@@ -208,15 +216,15 @@
   --flip-hi: #9a5d79; --flip-a: #5e2b43; --flip-b: #34152a; --flip-edge: #1d0914; --flip-ink: #ecd4df; --clam-panel: #3a1a2b; --clam-line: #55293f;
 }
 .spt-player-phone.spt-frame-clam:not(.minimized) > .window-content { border-radius: 3px; border: 4px solid #07080a; }
-.spt-frame-clam .spt-frame-deco.spt-flip-lower { padding: 22px 16px 10px; border-radius: 0 0 24px 24px; }
+.spt-frame-clam .spt-frame-deco.spt-flip-lower { padding: 18px 14px 12px; }
 .spt-frame-clam .spt-flip-brand { color: var(--flip-ink); opacity: 0.45; text-shadow: none; }
 .spt-frame-clam .spt-flip-keys { gap: 1px; padding: 1px; border-radius: 8px; background: var(--clam-line); }
-.spt-frame-clam .spt-flip-keys span { height: 38px; background: var(--clam-panel); color: var(--clam-glow); font: 500 16px Tahoma, Verdana, sans-serif; text-shadow: 0 0 5px rgba(120,180,255,0.75); }
+.spt-frame-clam .spt-flip-keys span { height: 44px; background: var(--clam-panel); color: var(--clam-glow); font: 500 16px Tahoma, Verdana, sans-serif; text-shadow: 0 0 5px rgba(120,180,255,0.75); }
 .spt-frame-clam .spt-flip-keys span:nth-child(1) { border-top-left-radius: 7px; }
 .spt-frame-clam .spt-flip-keys span:nth-child(3) { border-top-right-radius: 7px; }
 .spt-frame-clam .spt-flip-keys span:nth-child(13) { border-bottom-left-radius: 7px; }
 .spt-frame-clam .spt-flip-keys span:nth-child(15) { border-bottom-right-radius: 7px; }
-.spt-frame-clam .spt-flip-keys :is(.call, .end, .nav) { height: 46px; font-size: 15px; }
+.spt-frame-clam .spt-flip-keys :is(.call, .end, .nav) { height: 50px; font-size: 15px; }
 .spt-frame-clam .spt-flip-keys .nav i { width: 46px; height: 24px; border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #4a515c, #121418 70%); box-shadow: 0 0 0 2px var(--clam-line), 0 0 6px rgba(120,180,255,0.35); }
 .spt-frame-clam .spt-flip-keys [data-spt-digit]:hover, .spt-frame-flip .spt-flip-keys span:hover { filter: brightness(1.08); }
 .spt-unread:is(.spt-frame-flip, .spt-frame-clam) .spt-mobile-led { background: #7cc4ff; box-shadow: 0 0 6px #6ab8ff, 0 0 12px rgba(106,184,255,0.6); }
@@ -330,3 +338,9 @@
 .spt-player-phone.spt-frame-smartphone .spt-menu li[data-action="images"] i { background: #d6457a; }
 .spt-player-phone.spt-frame-smartphone .spt-menu li[data-action="newsApp"] i { background: #1f9d8f; }
 .spt-player-phone.spt-frame-smartphone .spt-menu li[data-action="notesApp"] i { background: #d9a300; }
+
+/* Flip and satellite phones (player): no title bar, the shell moves the window (see dragByBody). */
+.spt-player-phone.spt-bare:not(.minimized) > .window-header { display: none; }
+.application.spt-body-drag:not(.minimized) { cursor: grab; }
+.application.spt-body-drag:not(.minimized) :is(.window-content, [data-spt-key], [data-spt-digit]) { cursor: auto; }
+.application.spt-body-drag:not(.minimized) :is([data-spt-key], [data-spt-digit], button, a) { cursor: pointer; }

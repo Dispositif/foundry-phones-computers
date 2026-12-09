@@ -159,6 +159,22 @@ test.describe.serial("Apps: News and Notes", () => {
       const menuBtn = win.locator('.spt-phone-top [data-action="menu"]');
       await menuBtn.click();
       await expect(win.locator('.spt-menu [data-action="contacts"]')).toHaveCount(1);
+      // The pad's address book keeps its search field (a phone's has none).
+      await win.locator('.spt-menu [data-action="contacts"]').click();
+      await expect(win.locator(".spt-contact-search input")).toBeVisible();
+      await s.alice.evaluate(async (uuid) => {
+        const app = (await window.spt("player-phone.js")).PlayerPhone.instance;
+        app._state.phoneUuid = uuid;
+        app._go("contacts");
+      }, s.aliceDevice.uuid);
+      await expect(win.locator(".spt-contact-list")).toBeVisible();
+      await expect(win.locator(".spt-contact-search")).toHaveCount(0);
+      await s.alice.evaluate(async (uuid) => {
+        const app = (await window.spt("player-phone.js")).PlayerPhone.instance;
+        app._state.phoneUuid = uuid;
+        app._go("list");
+      }, uuid);
+      await menuBtn.click();
       await win.locator('.spt-menu [data-tab="news"]').click();
       await expect(win.locator(".spt-news-item").first()).toContainText("Fire at the mill");
       await expect(win.locator(".spt-apptitle")).toBeVisible();

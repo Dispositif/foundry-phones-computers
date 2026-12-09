@@ -226,7 +226,9 @@ export const THEMES = {
   // Late 2000s flip phone: the smartphone in a slim clamshell, small colour screen. Same screen, three shells.
   clamsilver: { models: ["smartphone"], skin: "clam" },
   clamblack: { models: ["smartphone"], skin: "clam" },
-  clamburgundy: { models: ["smartphone"], skin: "clam" }
+  clamburgundy: { models: ["smartphone"], skin: "clam" },
+  // Military satellite phone: khaki brick with a hooded antenna. Same LCD screen.
+  satmil: { models: ["satphone"], skin: "mobile" }
 };
 export const SKINS = [...new Set([...Object.keys(MODELS), ...Object.keys(THEMES), ...Object.values(THEMES).map((x) => x.skin).filter(Boolean)])];
 

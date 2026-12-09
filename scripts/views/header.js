@@ -1,3 +1,4 @@
+import { frameKind } from "../frames.js";
 import { MODES } from "../constants.js";
 import { allPhones, hasSignal, isComputer, isFixed, isSatellite, isSecure, mobileSignal, modelOf, modeOf, phoneLabel, viaSatellite } from "../devices.js";
 import { t } from "../i18n.js";
@@ -7,6 +8,9 @@ import { outgoing } from "../player-calls.js";
 import { skyOpenFor } from "../satellite.js";
 import { esc, shieldIcon } from "../util.js";
 /* Player window: Device header: title, signal, ring and power buttons. */
+
+/** Frames with a menu key and a call key: the phone switches off from its menu, on with the call key. */
+const KEY_POWER_FRAMES = ["mobile", "flip", "clam", "bricksat", "sathood"];
 
 /** Methods of the player window (PlayerPhone), mixed into its prototype: `this` is the window. */
 export const headerViews = {
@@ -52,14 +56,18 @@ export const headerViews = {
     // Smartphone and Pad Pure (player, switched on): the Menu button takes the power button's place (power: side button or menu).
     // Neural HUD: an implant, never off and always silent. No mode buttons; the player keeps the Menu button.
     const implant = !!modelOf(p.phone).implant;
-    const menu = !this.gm && mode !== "off" && (p.phone.model === "smartphone" || implant || this._padMenu(p)) && this._hasMenu(p);
+    // Late 2000s flip: no Menu button on the screen, its keypad has a menu key.
+    const menu = !this.gm && mode !== "off" && ((p.phone.model === "smartphone" && frameKind(p.phone) !== "clam") || implant || this._padMenu(p)) && this._hasMenu(p);
+    // Keypad with a menu key (mobiles, flips, satellite phones; player): no power button on the screen,
+    // "Switch off" is in the menu and the call key switches it back on.
+    const keyPower = !this.gm && this._hasMenu(p) && KEY_POWER_FRAMES.includes(frameKind(p.phone));
     const modeBtns = (isComputer(p.phone) && !modelOf(p.phone).modes) || (!this.gm && isFixed(p.phone)) || (implant && this.gm)
       ? ""
       : implant
       ? this._modeButtons(mode, true, true)
       : p.phone.model === "pebble"
       ? this._modeButtons(mode, false, menu, false)
-      : this._modeButtons(mode, modelOf(p.phone).noSilent, menu);
+      : this._modeButtons(mode, modelOf(p.phone).noSilent, menu, !keyPower);
     // Player, mobile device switched off: only the power button, which switches it on.
     if (!this.gm && mode === "off" && !isFixed(p.phone) && (!isComputer(p.phone) || modelOf(p.phone).modes)) {
       return `<header class="spt-phone-top">${phoneSel}<div class="spt-modes">${modeBtns}</div></header>`;
@@ -100,7 +108,7 @@ export const headerViews = {
       ? `<button type="button" class="spt-mode spt-menu-btn" data-action="menu" title="${t("Menu.Title")}" aria-label="${t("Menu.Title")}"><i class="fas fa-bars"></i>${this._newsBadge?.() ?? ""}</button>`
       : `<button type="button" class="spt-mode ${off ? "active" : ""}" data-mode="${off ? "on" : "off"}" title="${powerTitle}" aria-label="${powerTitle}"><i class="fas ${MODES.off.icon}"></i></button>`;
     // Brick: rings or is off, no silent mode. Comm pebble: never off, only the ring toggle.
-    if (!showPower) return toggle;
+    if (!showPower) return noSilent || off ? "" : toggle;
     return noSilent ? powerBtn : toggle + powerBtn;
   },
 

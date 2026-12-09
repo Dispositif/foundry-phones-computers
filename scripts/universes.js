@@ -61,7 +61,7 @@ export const UNIVERSES = {
       walkie: ["standard", "military"],
       smartphone: ["standard", "military", "clamsilver", "clamblack", "clamburgundy"],
       mobile: ["standard", "flip"],
-      satphone: ["standard"],
+      satphone: ["standard", "satmil"],
       pager: ["standard"],
       computer: ["standard", "federal", "military", "console"],
       desktop: ["standard", "federal", "military", "console"],

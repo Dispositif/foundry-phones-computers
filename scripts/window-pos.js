@@ -51,3 +51,30 @@ export function rememberPlace(app) {
   const el = app.element;
   if (el) saveDevicePos(app.uuid, { left: app.position.left, top: app.position.top, height: el.offsetHeight });
 }
+
+/**
+ * Lets a device window be moved by dragging its body, not only its title bar: a press on the shell
+ * (or anywhere but the controls) drags it. Buttons, keys, fields and links keep their own clicks;
+ * with `screen: false`, the screen (.window-content) does not drag either.
+ * Bound once per window element; active while the element has the class "spt-body-drag".
+ */
+export function dragByBody(app, { screen = false } = {}) {
+  const el = app.element;
+  if (!el || el.dataset.sptBodyDrag) return;
+  el.dataset.sptBodyDrag = "1";
+  const skip = ["button", "a", "input", "textarea", "select", "label", "[data-action]", "[data-spt-key]", "[data-spt-digit]", ".window-header", ".controls-dropdown", ...(screen ? [] : [".window-content"])].join(", ");
+  el.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0 || !el.classList.contains("spt-body-drag") || ev.target.closest(skip)) return;
+    ev.preventDefault();
+    const start = { x: ev.clientX, y: ev.clientY, left: app.position.left, top: app.position.top };
+    const move = (e) => app.setPosition({ left: start.left + e.clientX - start.x, top: start.top + e.clientY - start.y });
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  });
+}
