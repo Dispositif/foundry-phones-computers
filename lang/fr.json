@@ -1112,7 +1112,7 @@
       "Changelog": "Toutes les modifications (en anglais)",
       "Catalog": "Catalogue Soren",
       "Feedback": "Votre avis (court sondage)",
-      "Lines": "## 1.7 — Appareils sci-fi\nUnivers **Space opera** : galet de communication, pad et console.\nAppareils **Cyberpunk** : Neuro HUD, pads à touches physiques, console en habillage Prise neurale.\nUn PNJ qui appelle montre son portrait, même depuis un numéro inconnu.\nLes smartphones, bipeurs et laptops Cyberpunk créés en 1.6 perdent leur habillage Neon ou Glitch."
+      "Lines": "## 1.8 — On Air\nApp **Actualités** : le MJ publie des articles de presse depuis un journal, page par page.\nApp **Notes** sur les appareils.\nNouveaux appareils : **talkie-walkie** (Vintage et Moderne) et **téléphones à clapet**."
     },
     "Satellite": {
       "Device": "Appareil satellite",

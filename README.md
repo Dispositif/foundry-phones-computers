@@ -49,6 +49,8 @@ A device is an item carried by a character, or installed in a place (a scene) an
 
 - **Universe** (world setting): Vintage, Modern, Cyberpunk or Space opera.
 - **Sci-fi devices:** Neural HUD (Cyberpunk), pebble (Space opera), data pad and console, with in-game words to match.
+- **Walkie-talkies** (Vintage, Modern): push to talk, heard across the scene; the GM can speak on the radio.
+- **Apps:** News, press articles the GM publishes from a journal, and Notes.
 - **Catalog:** every device of each universe on the [Soren website](https://soren-phones.netlify.app/), and in your world as the GM journal *Soren devices*.
 - **Files** (laptop, terminal): drop journal pages or images on the device. Players read them inside the screen, without access to your Foundry journals. Lock or hide each file.
 - **Shared devices:** give a device from the Items sidebar to several players. A terminal with no location becomes a database they reach from anywhere.

@@ -1,6 +1,15 @@
 # Changelog
 
-## 1.7.1
+## 1.8.0 - On Air
+- **News app**: press articles from a GM journal, published on smartphones, pads and laptops (option on terminals).
+- **Notes app**: one note per device.
+- New devices: **flip phones**, the 1990s Vega and the late 2000s Kestrel.
+- No jammer in the Vintage universe (existing ones keep working).
+- New device: **walkie-talkie** (Vintage and Modern), push to talk, heard across the scene.
+- Satellite phone: Military look.
+- Tracking also follows walkie-talkies, Neural HUDs and pebbles.
+- Cyberpunk and Space opera: sci-fi sample directory.
+- QoL: devices moved by their body, Give and Switch off in device menus, GM device view menu, device names open their GM view.
 - Fix: a message or call to a player goes to a device their agent carries that can take it; no device is created any more.
 
 ## 1.7.0 - Sci-fi devices

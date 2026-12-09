@@ -13,7 +13,7 @@ import { catalogUrl } from "./universes.js";
  * "## 1.5" starts a version's section, so the previous version can stay listed below).
  * Update both together at release time; a release without new highlights keeps the old version here.
  */
-export const NEWS_VERSION = "1.7.0";
+export const NEWS_VERSION = "1.8.0";
 
 const CHANGELOG_URL = "https://github.com/Dispositif/foundry-phones-computers/blob/main/CHANGELOG.md";
 
