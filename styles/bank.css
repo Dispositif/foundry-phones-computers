@@ -1,0 +1,32 @@
+/* Bank app: balance, last transactions, paying the GM. */
+.spt-bank { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; min-height: 0; overflow-y: auto; padding: 0.6rem 0.8rem 0.8rem; }
+.spt-bank-card { text-align: center; padding: 0.7rem 0.5rem; border-radius: 12px; background: var(--skin-btn-bg, rgba(128,128,128,0.15)); }
+.spt-bank-card small { display: block; opacity: 0.7; }
+.spt-bank-balance { font-size: 1.9em; font-weight: 700; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.spt-bank .spt-phone-row { justify-content: center; }
+.spt-bank-off { text-align: center; opacity: 0.65; margin: 0; }
+.spt-bank-sub { margin: 0.3rem 0 0; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.65; }
+.spt-bank-log { list-style: none; margin: 0; padding: 0; }
+.spt-bank-log li { display: flex; justify-content: space-between; gap: 0.6rem; padding: 0.3rem 0; border-bottom: 1px solid var(--skin-line-soft, rgba(128,128,128,0.25)); }
+.spt-bank-why { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spt-bank-amt { flex: 0 0 auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+.spt-bank-amt.in { color: var(--bank-in, #3fae5a); }
+.spt-bank-form .spt-bank-avail { opacity: 0.75; margin: 0 0 0.4rem; white-space: normal; }
+.spt-bank-err { color: var(--bank-err, #d9534f); margin: 0 0 0.4rem; }
+/* Small screens: the brick of the balance shrinks. */
+.spt-player-phone:is(.spt-frame-pebble, .spt-frame-hud) .spt-bank-balance { font-size: 1.5em; }
+/* GM: the payment window and the accounts in the Apps tab. */
+.spt-bank-pop { display: flex; gap: 10px; align-items: center; }
+.spt-bank-pop img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: none; }
+.spt-bank-pop p { margin: 0.2rem 0; }
+.spt-bank-switch { margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 0.9em; }
+.spt-bank-rows { list-style: none; margin: 0; padding: 0; }
+.spt-bank-row { display: flex; align-items: center; gap: 6px; padding: 3px 0; }
+.spt-bank-row img { flex: 0 0 28px; width: 28px; height: 28px; object-fit: cover; border-radius: 4px; border: none; }
+.spt-bank-who { flex: 1 1 8em; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.spt-bank-who b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spt-bank-who small { opacity: 0.75; font-variant-numeric: tabular-nums; }
+.spt-bank-row input[name=bankAmt] { flex: 0 0 6em; width: 6em; }
+.spt-bank-row input[name=bankWhy] { flex: 1 1 8em; min-width: 0; }
+.spt-bank-row a { flex: 0 0 auto; padding: 0 4px; }
+.spt-bank-sheet { display: flex; align-items: center; gap: 4px; margin: 6px 0; }

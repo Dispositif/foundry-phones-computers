@@ -13,6 +13,7 @@ import { onJamSound, onJammerRequest } from "./jammer.js";
 import { onWalkie, onWalkieSet } from "./walkie.js";
 import { onNewsRequest } from "./newsfeed.js";
 import { onPlayerNote } from "./notes.js";
+import { onBankPay } from "./bank.js";
 import { deviceNotice, isActiveGM, playLocal, rerenderAll } from "./util.js";
 import { flushAll } from "./messages.js";
 import { t } from "./i18n.js";
@@ -132,6 +133,9 @@ export function onSocket(data, senderId) {
       break;
     case "newsRequest":
       if (isActiveGM()) onNewsRequest(data);
+      break;
+    case "bankPay":
+      if (isActiveGM()) onBankPay(data);
       break;
     case "fileContent":
       if (forMe) onFileContent(data);

@@ -52,11 +52,13 @@ import { contactViews } from "./views/contacts.js";
 import { menuViews } from "./views/menu.js";
 import { newsActions, newsViews } from "./views/newsfeed.js";
 import { noteActions, noteViews } from "./views/notes.js";
+import { bankActions, bankViews } from "./views/bank.js";
 import { callLabel, GM_ENTRY_TYPES, messageViews } from "./views/messages.js";
 import { screenViews } from "./views/screens.js";
 import { openPlayerGuide, welcomeDevice } from "./welcome.js";
 import { hasNews } from "./newsfeed.js";
 import { hasNotes } from "./notes.js";
+import { hasBank } from "./bank.js";
 /* -------------------------------------------- */
 /*  Player window: My phone                      */
 /* -------------------------------------------- */
@@ -221,6 +223,7 @@ export class PlayerPhone extends ApplicationV2 {
       },
       ...newsActions,
       ...noteActions,
+      ...bankActions,
       dtab: function (event, target) {
         this._state.tab = target.dataset.tab;
         this._go("list");
@@ -468,6 +471,11 @@ export class PlayerPhone extends ApplicationV2 {
     if (this._state.view === "doc") return this._renderDoc(p);
     if (this._state.view === "conv") return this._renderConv(p);
     if (this._state.view === "new") return this._renderNew(p);
+    // Bank app: its own screen, from the menu (phones, pads, pebble, Neural HUD).
+    if (this._state.view === "bank") {
+      if (hasBank(p.phone)) return this._renderBank(p);
+      this._state.view = "list";
+    }
     // Notes app: the menu's entry on phones and pads, a tab on computers.
     if (this._state.view === "notes") {
       if (hasNotes(p.phone) && !isComputer(p.phone)) return this._renderNotes(p, mine);
@@ -965,7 +973,8 @@ export class PlayerPhone extends ApplicationV2 {
     if (thread) thread.scrollTop = thread.scrollHeight;
     if (this._state.view === "new" && !this._state.to) el.querySelector("[name=to]")?.focus();
     else if (this._state.view === "contact" && !this._state.contact?.name) el.querySelector("[name=cname]")?.focus();
-    else if (!["list", "contacts", "contact", "menu", "info", "images", "photo", "news", "article", "notes"].includes(this._state.view)) el.querySelector("[name=draft]")?.focus();
+    else if (!["list", "contacts", "contact", "menu", "info", "images", "photo", "news", "article", "notes", "bank"].includes(this._state.view)) el.querySelector("[name=draft]")?.focus();
+    this._bindBank(el);
     this._bindContactSearch(el);
     this._bindNote(el, p);
 
@@ -983,7 +992,7 @@ export class PlayerPhone extends ApplicationV2 {
 }
 
 // The window's views live in views/*.js: their methods join the class, `this` stays the window.
-Object.assign(PlayerPhone.prototype, headerViews, messageViews, contactViews, menuViews, fileViews, screenViews, newsViews, noteViews);
+Object.assign(PlayerPhone.prototype, headerViews, messageViews, contactViews, menuViews, fileViews, screenViews, newsViews, noteViews, bankViews);
 
 /* Repeated Ctrl+Shift+P: each device in turn (phones, then pagers in their own window), */
 /* then everything closes once all were shown; the next press starts again.              */

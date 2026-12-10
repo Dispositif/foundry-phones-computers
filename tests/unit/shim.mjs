@@ -25,7 +25,8 @@ globalThis.foundry = {
     randomID: () => Math.random().toString(36).slice(2, 10),
     deepClone: (o) => structuredClone(o),
     mergeObject: (a, b) => Object.assign(a, b),
-    getProperty: (o, p) => p.split(".").reduce((x, k) => x?.[k], o)
+    getProperty: (o, p) => p.split(".").reduce((x, k) => x?.[k], o),
+    hasProperty: (o, p) => p.split(".").reduce((x, k) => (x && typeof x === "object" && k in x ? x[k] : undefined), o) !== undefined
   },
   nue: { Tour: class {} }
 };

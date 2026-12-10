@@ -2,8 +2,9 @@ import { moduleVersion } from "../constants.js";
 import { attOn, callsOn, displayName, hasSignal, inboxOf, isComputer, isSatellite, isSecure, modelOf, msgOn, phoneImages, shownTheme, themeLabel } from "../devices.js";
 import { frameKind } from "../frames.js";
 import { t } from "../i18n.js";
-import { hasNews, newsName } from "../newsfeed.js";
+import { hasNews, newsName, newsUnread } from "../newsfeed.js";
 import { hasNotes, notesLabel } from "../notes.js";
+import { bankName, hasBank } from "../bank.js";
 import { operatorName } from "../names.js";
 import { esc } from "../util.js";
 /* Player window: the device's general menu (smartphone and Pad Pure: Menu button in the header; mobile: the keypad's middle key). */
@@ -25,6 +26,12 @@ export const menuViews = {
     return p?.phone.model === "pad" && frameKind(p.phone) === "pad";
   },
 
+  /** Menu button badge: unread news and money received not seen yet. */
+  _menuBadge(p = this._current()) {
+    const n = (p && hasNews(p.phone) ? newsUnread() : 0) + (this._bankCount?.(p) ?? 0);
+    return n ? ` <span class="spt-badge">${n}</span>` : "";
+  },
+
   _renderMenu(p) {
     // Tablet (field slate: the middle key; Pad Pure: the Menu button): Messages, Files, News and Notes open its screens.
     const tablet = p.phone.model === "pad";
@@ -32,6 +39,7 @@ export const menuViews = {
       { action: tablet ? "dtab" : "back", tab: tablet ? "inbox" : null, icon: msgOn(p.phone) ? "fa-comment" : "fa-phone", label: msgOn(p.phone) && callsOn(p.phone) ? t("Menu.MessagesCalls") : msgOn(p.phone) ? t("Menu.Messages") : t("Menu.Calls") },
       tablet ? { action: "dtab", tab: "files", icon: "fa-folder", label: t("Files.Tab") } : null,
       hasNews(p.phone) ? { action: tablet ? "dtab" : "newsApp", tab: tablet ? "news" : null, icon: "fa-newspaper", label: `<span class="spt-menu-name">${esc(newsName())}</span>`, badge: this._newsBadge() } : null,
+      hasBank(p.phone) ? { action: "bankApp", icon: "fa-building-columns", label: `<span class="spt-menu-name">${esc(bankName())}</span>`, badge: this._bankBadge(p) } : null,
       hasNotes(p.phone) ? { action: tablet ? "dtab" : "notesApp", tab: tablet ? "notes" : null, icon: "fa-note-sticky", label: notesLabel(p.phone) } : null,
       this._canEditContacts(p) ? { action: "contacts", icon: "fa-address-book", label: t("Contacts.Title") } : null,
       p.phone.model === "smartphone" ? { action: "images", icon: "fa-images", label: t("Menu.Images") } : null,

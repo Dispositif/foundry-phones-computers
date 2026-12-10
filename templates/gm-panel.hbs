@@ -540,6 +540,40 @@
           {{/if}}
         </div>
       </div>
+      <div class="spt-dev-group spt-app-card spt-bank-app">
+        <header class="spt-dev-group-head">
+          <span class="spt-dev-avatar"><i class="fas fa-building-columns"></i></span>
+          <span class="spt-fx-title"><strong>{{spt "Bank.GmTitle"}}</strong></span>
+          <label class="spt-bank-switch"><input type="checkbox" name="bankOn" {{#if apps.bank.on}}checked{{/if}}> {{spt "Bank.Enable"}}</label>
+        </header>
+        <div class="spt-app-body">
+          <p class="spt-app-hint spt-app-role">{{spt "Bank.GmHint"}}</p>
+          {{#if apps.bank.on}}
+          <label class="spt-app-field"><span>{{spt "Bank.Name"}}</span><input type="text" name="bankName" value="{{apps.bank.name}}" placeholder="{{apps.bank.defaultName}}" autocomplete="off"></label>
+          <label class="spt-app-field"><span>{{spt "Bank.Currency"}}</span><input type="text" name="bankCurrency" value="{{apps.bank.currency}}" placeholder="{{apps.bank.defaultCurrency}}" maxlength="8" autocomplete="off"></label>
+          {{#if apps.bank.sheetAvailable}}
+          <label class="spt-check spt-bank-sheet"><input type="checkbox" name="bankSheet" {{#if apps.bank.sheet}}checked{{/if}}> {{spt "Bank.Sheet"}}</label>
+          {{/if}}
+          {{#unless apps.bank.sheet}}
+          <label class="spt-app-field"><span>{{spt "Bank.Start"}}</span><input type="text" inputmode="numeric" name="bankStart" value="{{apps.bank.start}}" placeholder="0" autocomplete="off"></label>
+          {{/unless}}
+          <p class="spt-app-sub">{{spt "Bank.Accounts"}}</p>
+          <ul class="spt-bank-rows">
+            {{#each apps.bank.accounts}}
+            <li class="spt-bank-row" data-actor="{{id}}">
+              <img src="{{img}}" alt="">
+              <span class="spt-bank-who"><b>{{name}}</b><small>{{balance}}</small></span>
+              <input type="text" inputmode="numeric" name="bankAmt" placeholder="{{spt "Bank.AmountPh"}}" autocomplete="off">
+              <input type="text" name="bankWhy" placeholder="{{spt "Bank.WhyPh"}}" maxlength="80" autocomplete="off">
+              <a data-action="bankSend" title="{{spt "Bank.Send"}}" aria-label="{{spt "Bank.Send"}}"><i class="fas fa-paper-plane"></i></a>
+            </li>
+            {{else}}
+            <li class="spt-fx-empty">{{spt "Bank.NoAccounts"}}</li>
+            {{/each}}
+          </ul>
+          {{/if}}
+        </div>
+      </div>
     </section>
   {{/if}}
   </div>

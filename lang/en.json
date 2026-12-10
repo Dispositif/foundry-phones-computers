@@ -571,6 +571,12 @@
         },
         "Notes": {
           "App": "Memo"
+        },
+        "Bank": {
+          "DefaultName": "Credits",
+          "Received": "Credits received: {amount}",
+          "In": "Credits received",
+          "Out": "Transfer"
         }
       },
       "retro": {
@@ -742,6 +748,12 @@
         },
         "Notes": {
           "App": "Memo"
+        },
+        "Bank": {
+          "DefaultName": "Credits",
+          "Received": "Credits received: {amount}",
+          "In": "Credits received",
+          "Out": "Transfer"
         }
       }
     },
@@ -1223,6 +1235,42 @@
       "SpeaksChannel": "{name} talks on the walkie-talkie (channel {channel})",
       "GmSpeaksChannel": "A voice (GM) talks on the walkie-talkie (channel {channel})",
       "GmTalkChannel": "Talk · channel {channel}"
+    },
+    "Bank": {
+      "DefaultName": "Bank",
+      "GmTitle": "Bank",
+      "GmHint": "An in-game bank app on smartphones, Pads, Pebbles and Neural HUDs. Each player character has an account. Players pay you from the app and you see each payment in a small window. Send money to an account (or take some with a negative amount) here.",
+      "Enable": "On",
+      "Name": "App name",
+      "Currency": "Currency",
+      "Start": "Starting balance",
+      "Accounts": "Accounts",
+      "NoAccounts": "No player character.",
+      "AmountPh": "± amount",
+      "WhyPh": "Reason (optional)",
+      "Send": "Send",
+      "GmNoFunds": "Not enough money: {name} only has {balance}.",
+      "Balance": "Balance",
+      "Pay": "Pay",
+      "Amount": "Amount",
+      "Why": "Reason",
+      "WhyHint": "optional",
+      "NoFunds": "Not enough money.",
+      "BadAmount": "Invalid amount.",
+      "Failed": "Payment failed.",
+      "PaidOk": "Payment made: {amount}",
+      "Received": "Money received: {amount}",
+      "Debited": "Money taken: {amount}",
+      "In": "Money received",
+      "Out": "Payment",
+      "Offline": "No connection: payments unavailable.",
+      "NoAccount": "No account on this device.",
+      "History": "Latest transactions",
+      "Empty": "No transaction yet.",
+      "PaidPopup": "{name} paid {amount}",
+      "Refund": "Refund",
+      "RefundWhy": "Refund",
+      "Sheet": "Use the character sheet's money"
     }
   }
 }

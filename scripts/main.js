@@ -36,6 +36,7 @@ import { t, tn } from "./i18n.js";
 import "./catalog.js";
 import "./newsfeed.js";
 import "./notes.js";
+import "./bank.js";
 
 
 /* -------------------------------------------- */

@@ -571,6 +571,12 @@
         },
         "Notes": {
           "App": "Mémo"
+        },
+        "Bank": {
+          "DefaultName": "Crédits",
+          "Received": "Crédits reçus : {amount}",
+          "In": "Crédits reçus",
+          "Out": "Transfert"
         }
       },
       "retro": {
@@ -742,6 +748,12 @@
         },
         "Notes": {
           "App": "Mémo"
+        },
+        "Bank": {
+          "DefaultName": "Crédits",
+          "Received": "Crédits reçus : {amount}",
+          "In": "Crédits reçus",
+          "Out": "Transfert"
         }
       }
     },
@@ -1223,6 +1235,42 @@
       "SpeaksChannel": "{name} parle dans son talkie (canal {channel})",
       "GmSpeaksChannel": "Une voix (MJ) parle dans le talkie (canal {channel})",
       "GmTalkChannel": "Parler · canal {channel}"
+    },
+    "Bank": {
+      "DefaultName": "Banque",
+      "GmTitle": "Banque",
+      "GmHint": "Une app de banque en jeu sur smartphones, Pads, Galets et Neuro HUD. Chaque personnage joueur a son compte. Les joueurs vous paient depuis l'app et vous voyez chaque paiement dans une petite fenêtre. Ici, envoyez de l'argent sur un compte (ou retirez-en avec un montant négatif).",
+      "Enable": "Activée",
+      "Name": "Nom de l'app",
+      "Currency": "Devise",
+      "Start": "Solde de départ",
+      "Accounts": "Comptes",
+      "NoAccounts": "Aucun personnage joueur.",
+      "AmountPh": "± montant",
+      "WhyPh": "Motif (facultatif)",
+      "Send": "Envoyer",
+      "GmNoFunds": "Solde insuffisant : {name} n'a que {balance}.",
+      "Balance": "Solde",
+      "Pay": "Payer",
+      "Amount": "Montant",
+      "Why": "Motif",
+      "WhyHint": "facultatif",
+      "NoFunds": "Solde insuffisant.",
+      "BadAmount": "Montant invalide.",
+      "Failed": "Paiement impossible.",
+      "PaidOk": "Paiement effectué : {amount}",
+      "Received": "Virement reçu : {amount}",
+      "Debited": "Prélèvement : {amount}",
+      "In": "Virement reçu",
+      "Out": "Paiement",
+      "Offline": "Pas de connexion : paiement impossible.",
+      "NoAccount": "Aucun compte sur cet appareil.",
+      "History": "Derniers mouvements",
+      "Empty": "Aucun mouvement.",
+      "PaidPopup": "{name} a payé {amount}",
+      "Refund": "Rembourser",
+      "RefundWhy": "Remboursement",
+      "Sheet": "Utiliser la monnaie de la fiche"
     }
   }
 }
