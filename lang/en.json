@@ -576,7 +576,8 @@
           "DefaultName": "Credits",
           "Received": "Credits received: {amount}",
           "In": "Credits received",
-          "Out": "Transfer"
+          "Out": "Transfer",
+          "TeamDefault": "Crew fund"
         }
       },
       "retro": {
@@ -753,7 +754,8 @@
           "DefaultName": "Credits",
           "Received": "Credits received: {amount}",
           "In": "Credits received",
-          "Out": "Transfer"
+          "Out": "Transfer",
+          "TeamDefault": "Crew fund"
         }
       }
     },
@@ -1263,14 +1265,21 @@
       "Debited": "Money taken: {amount}",
       "In": "Money received",
       "Out": "Payment",
-      "Offline": "No connection: payments unavailable.",
+      "Offline": "No connection",
       "NoAccount": "No account on this device.",
       "History": "Latest transactions",
       "Empty": "No transaction yet.",
       "PaidPopup": "{name} paid {amount}",
       "Refund": "Refund",
       "RefundWhy": "Refund",
-      "Sheet": "Use the character sheet's money"
+      "Sheet": "Use the character sheet's money",
+      "Personal": "Personal",
+      "Deposit": "Deposit",
+      "Deposited": "Deposited: {amount}",
+      "ToTeam": "Deposit · {name}",
+      "TeamEnable": "Team fund",
+      "TeamName": "Fund name",
+      "TeamDefault": "Team fund"
     }
   }
 }

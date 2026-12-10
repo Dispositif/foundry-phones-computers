@@ -4,7 +4,12 @@
 .spt-bank-card small { display: block; opacity: 0.7; }
 .spt-bank-balance { font-size: 1.9em; font-weight: 700; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .spt-bank .spt-phone-row { justify-content: center; }
-.spt-bank-off { text-align: center; opacity: 0.65; margin: 0; }
+.spt-bank.spt-bank-off { align-items: center; justify-content: center; text-align: center; opacity: 0.6; }
+.spt-bank-off i { font-size: 2em; }
+.spt-bank-tabs { display: flex; flex: 0 0 auto; border-bottom: 1px solid var(--skin-line-soft, rgba(128,128,128,0.25)); }
+.spt-bank-tabs a { flex: 1; text-align: center; padding: 0.35rem 0.4rem; cursor: pointer; opacity: 0.65; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spt-bank-tabs a.active { opacity: 1; font-weight: 600; box-shadow: inset 0 -2px 0 currentColor; }
+.spt-bank-team-ic { flex: 0 0 28px; width: 28px; text-align: center; font-size: 1.2em; opacity: 0.8; }
 .spt-bank-sub { margin: 0.3rem 0 0; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.65; }
 .spt-bank-log { list-style: none; margin: 0; padding: 0; }
 .spt-bank-log li { display: flex; justify-content: space-between; gap: 0.6rem; padding: 0.3rem 0; border-bottom: 1px solid var(--skin-line-soft, rgba(128,128,128,0.25)); }
@@ -30,3 +35,6 @@
 .spt-bank-row input[name=bankWhy] { flex: 1 1 8em; min-width: 0; }
 .spt-bank-row a { flex: 0 0 auto; padding: 0 4px; }
 .spt-bank-sheet { display: flex; align-items: center; gap: 4px; margin: 6px 0; }
+/* GM Apps tab: an app's own buttons inside its card. */
+.spt-app-actions { display: flex; justify-content: flex-end; margin-top: 6px; }
+.spt-app-actions button { flex: 0 0 auto; width: auto; }

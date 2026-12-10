@@ -576,7 +576,8 @@
           "DefaultName": "Crédits",
           "Received": "Crédits reçus : {amount}",
           "In": "Crédits reçus",
-          "Out": "Transfert"
+          "Out": "Transfert",
+          "TeamDefault": "Fonds d'équipe"
         }
       },
       "retro": {
@@ -753,7 +754,8 @@
           "DefaultName": "Crédits",
           "Received": "Crédits reçus : {amount}",
           "In": "Crédits reçus",
-          "Out": "Transfert"
+          "Out": "Transfert",
+          "TeamDefault": "Fonds d'équipe"
         }
       }
     },
@@ -1263,14 +1265,21 @@
       "Debited": "Prélèvement : {amount}",
       "In": "Virement reçu",
       "Out": "Paiement",
-      "Offline": "Pas de connexion : paiement impossible.",
+      "Offline": "Pas de connexion",
       "NoAccount": "Aucun compte sur cet appareil.",
       "History": "Derniers mouvements",
       "Empty": "Aucun mouvement.",
       "PaidPopup": "{name} a payé {amount}",
       "Refund": "Rembourser",
       "RefundWhy": "Remboursement",
-      "Sheet": "Utiliser la monnaie de la fiche"
+      "Sheet": "Utiliser la monnaie de la fiche",
+      "Personal": "Perso",
+      "Deposit": "Déposer",
+      "Deposited": "Dépôt effectué : {amount}",
+      "ToTeam": "Dépôt · {name}",
+      "TeamEnable": "Caisse commune",
+      "TeamName": "Nom de la caisse",
+      "TeamDefault": "Caisse commune"
     }
   }
 }

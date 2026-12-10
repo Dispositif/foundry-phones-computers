@@ -38,6 +38,8 @@ export function registerBankSettings() {
   // { on, name, currency, start, sheet }: the app switched on, its name, the currency, the starting balance,
   // and whether the balance is the character sheet's money field.
   game.settings.register(MODULE_ID, "bank", { scope: "world", config: false, type: Object, default: {}, onChange: () => rerenderAll() });
+  // { balance, seq, log }: the team fund, shared by every player character (GM writes).
+  game.settings.register(MODULE_ID, "bankTeam", { scope: "world", config: false, type: Object, default: {}, onChange: () => rerenderAll() });
 }
 
 export function bankConfig() {
@@ -169,6 +171,43 @@ async function move(actor, amount, why) {
   return true;
 }
 
+/* -------------------------------------------- */
+/*  Team fund                                   */
+/* -------------------------------------------- */
+// One fund for the whole team, always kept by the module (no sheet has a field for it).
+// Players pay the GM from it and deposit their own money in it; only the GM takes money out otherwise.
+
+export function teamOn() {
+  return bankEnabled() && !!bankConfig().team;
+}
+
+export function teamName() {
+  return bankConfig().teamName?.trim() || t("Bank.TeamDefault");
+}
+
+/** { balance, seq, log }: log entries carry who moved the money. */
+export function teamAccount() {
+  const a = game.settings.get(MODULE_ID, "bankTeam") ?? {};
+  return { balance: a.balance ?? 0, seq: a.seq ?? 0, log: a.log ?? [] };
+}
+
+/** GM: a move on the team fund. False when the fund is too low. */
+async function moveTeam(amount, why, who = "") {
+  const next = applyMove(teamAccount(), amount, why);
+  if (!next) return false;
+  if (who) next.log[0].who = String(who);
+  await game.settings.set(MODULE_ID, "bankTeam", next);
+  return true;
+}
+
+/** GM panel: money sent to (or taken from) the team fund. */
+export async function gmTeamTransfer(amount, why) {
+  if (!amount) return false;
+  const ok = await moveTeam(amount, why);
+  if (!ok) ui.notifications.warn(t("Bank.GmNoFunds", { name: teamName(), balance: formatMoney(teamAccount().balance) }));
+  return ok;
+}
+
 /** GM panel: money sent to (or taken from) a character. */
 export async function gmTransfer(actor, amount, why) {
   if (!actor || !amount) return false;
@@ -184,19 +223,29 @@ export async function gmTransfer(actor, amount, why) {
 /** Actors this client is paying from right now (their debit needs no "money taken" notice). */
 const payingNow = new Set();
 
-/** Player: pays the GM from this device. Resolves { ok } or { error: "funds" | "failed" }. */
-export async function payGm(p, amount, why) {
+/**
+ * Player: from this device, pays the GM (op "pay", from the character's account or, team: true, from the team fund)
+ * or deposits money in the team fund (op "deposit"). Resolves { ok } or { error: "funds" | "failed" }.
+ */
+export async function bankRequest(p, { op = "pay", amount, why = "", team = false }) {
   const actor = accountActor(p);
-  if (actor) payingNow.add(actor.id);
+  // The player's own debit shows its own notice, not "money taken".
+  const mine = actor && !(op === "pay" && team);
+  if (mine) payingNow.add(actor.id);
   try {
-    return (await askGm({ type: "bankPay", itemUuid: p.item.uuid, amount, why })) ?? { error: "failed" };
+    return (await askGm({ type: "bankPay", op, team, itemUuid: p.item.uuid, amount, why })) ?? { error: "failed" };
   } finally {
-    if (actor) payingNow.delete(actor.id);
+    if (mine) payingNow.delete(actor.id);
   }
 }
 
-/** GM: a player pays from a device they hold (network needed); the GM sees the payment in a window. */
-export async function onBankPay({ itemUuid, amount, why, userId, reqId }) {
+/** Player: pays the GM from the character's account. */
+export function payGm(p, amount, why) {
+  return bankRequest(p, { amount, why });
+}
+
+/** GM: a player pays or deposits from a device they hold (network needed); a payment opens a window. */
+export async function onBankPay({ op = "pay", team = false, itemUuid, amount, why, userId, reqId }) {
   if (!isActiveGM()) return;
   const item = fromUuidSync(itemUuid);
   const phone = getPhoneData(item);
@@ -204,22 +253,30 @@ export async function onBankPay({ itemUuid, amount, why, userId, reqId }) {
   const n = parseAmount(amount);
   const text = String(why ?? "").trim().slice(0, WHY_MAX);
   let res = { error: "failed" };
-  if (actor && n > 0 && hasBank(phone) && hasSignal(phone) && senderHolds(item, userId)) res = (await move(actor, -n, text)) ? { ok: true } : { error: "funds" };
+  const ok = actor && n > 0 && hasBank(phone) && hasSignal(phone) && senderHolds(item, userId);
+  if (ok && op === "deposit" && teamOn()) {
+    if (await move(actor, -n, t("Bank.ToTeam", { name: teamName() }))) {
+      await moveTeam(n, "", actor.name);
+      res = { ok: true };
+    } else res = { error: "funds" };
+  } else if (ok && op === "pay" && team && teamOn()) res = (await moveTeam(-n, text, actor.name)) ? { ok: true } : { error: "funds" };
+  else if (ok && op === "pay" && !team) res = (await move(actor, -n, text)) ? { ok: true } : { error: "funds" };
   sendContent(userId, reqId, res);
-  if (res.ok) paymentWindow(actor, n, text);
+  if (res.ok && op === "pay") paymentWindow(actor, n, text, team);
 }
 
 /** GM: "Bob paid 5,000 $ — Motel", with a Refund button (a typing error, a deal called off). */
-function paymentWindow(actor, amount, why) {
+function paymentWindow(actor, amount, why, team = false) {
+  const refundWhy = why ? `${t("Bank.RefundWhy")} · ${why}` : t("Bank.RefundWhy");
   const img = actor.img ? `<img src="${esc(actor.img)}" alt="">` : `<i class="fas fa-user"></i>`;
   new DialogV2({
     classes: ["spt-dialog", "spt-bank-popup"],
     window: { title: bankName(), icon: "fas fa-building-columns" },
     position: { width: 340 },
-    content: `<div class="spt-bank-pop">${img}<div><p>${t("Bank.PaidPopup", { name: `<b>${esc(actor.name)}</b>`, amount: `<strong>${esc(formatMoney(amount))}</strong>` })}</p>${why ? `<p class="spt-dim">${esc(why)}</p>` : ""}</div></div>`,
+    content: `<div class="spt-bank-pop">${img}<div><p>${t("Bank.PaidPopup", { name: `<b>${esc(actor.name)}</b>`, amount: `<strong>${esc(formatMoney(amount))}</strong>` })}${team ? ` <span class="spt-dim">(${esc(teamName())})</span>` : ""}</p>${why ? `<p class="spt-dim">${esc(why)}</p>` : ""}</div></div>`,
     buttons: [
       { action: "ok", label: "OK", icon: "fas fa-check", default: true },
-      { action: "refund", label: t("Bank.Refund"), icon: "fas fa-rotate-left", callback: () => move(actor, amount, why ? `${t("Bank.RefundWhy")} · ${why}` : t("Bank.RefundWhy")) }
+      { action: "refund", label: t("Bank.Refund"), icon: "fas fa-rotate-left", callback: () => (team ? moveTeam(amount, refundWhy) : move(actor, amount, refundWhy)) }
     ]
   }).render({ force: true });
 }
