@@ -1,7 +1,7 @@
 import { ApplicationV2, DialogV2, MODULE_ID, SOCKET } from "./constants.js";
 import { allRadios, getLog, getPhoneData, holders, isFixed, isRadio, mutateLog, patchLog, skinOf } from "./devices.js";
 import { senderHolds } from "./gm-actions.js";
-import { CARD, MAX_CHARS, MAX_PLAYER_WORDS, countWords, decode, encode, limitWords, fitUnit, normalize, playMorse, schedule } from "./morse.js";
+import { CARD, LOOK_TONES, MAX_CHARS, MAX_PLAYER_WORDS, countWords, decode, encode, limitWords, fitUnit, normalize, playMorse, schedule } from "./morse.js";
 import { deviceNotice, esc, isActiveGM, rerenderAll } from "./util.js";
 import { CarriedWindow } from "./carried-window.js";
 import { t } from "./i18n.js";
@@ -81,6 +81,39 @@ export function radioFreq(phone) {
   return postitFrequency(phone?.postit) ?? 6.42;
 }
 
+/** Telegram style: the telegraph office and the ship's wireless send STOP for a full stop. */
+const TELEGRAM_LOOKS = new Set(["telegraph", "ship"]);
+function stopStyle(phone) {
+  return TELEGRAM_LOOKS.has(skinOf(phone)) ? { stop: "telegram" } : {};
+}
+
+/** The wired telegraph: a line selector (the GM names the lines) instead of the tuning. */
+export function isTelegraph(phone) {
+  return skinOf(phone) === "telegraph";
+}
+
+/** The telegraph's lines: the GM's list (comma separated, five at most), else the default towns. */
+export function telegraphLines(phone) {
+  const list = String(phone?.lines || t("Radio.LinesDefault")).split(",").map((s) => s.trim()).filter(Boolean).slice(0, 5);
+  return list.length ? list : [t("Radio.LinesDefault").split(",")[0].trim()];
+}
+
+/** The line the telegraph is on. */
+export function telegraphLine(phone) {
+  const list = telegraphLines(phone);
+  return list.includes(phone?.line) ? phone.line : list[0];
+}
+
+/** Where a message goes: the line of a telegraph, the frequency of a radio (stored with the message). */
+function tuning(phone) {
+  return isTelegraph(phone) ? { line: telegraphLine(phone) } : { freq: radioFreq(phone) };
+}
+
+/** The ship's dial reads wavelengths: "47 m" for 6.420 MHz. */
+export function waveLabel(f) {
+  return Number.isFinite(Number(f)) && Number(f) > 0 ? `${Math.round(300 / Number(f))} m` : "";
+}
+
 /** "6.420 MHz" */
 export function freqLabel(f) {
   return Number.isFinite(Number(f)) ? `${Number(f).toFixed(3)} MHz` : "";
@@ -107,7 +140,8 @@ function startLive(uuid, { entryId, dir, code = "", unit, write = false, replay 
   stopLive(uuid);
   const sched = schedule(code, unit ?? fitUnit(code));
   const entry = { entryId, dir, sched, t0: performance.now() + 30, text, write, replay, sound: null };
-  if (sound && sched.tones.length) entry.sound = playMorse(sched);
+  const look = skinOf(getPhoneData(fromUuidSync(uuid)) ?? {});
+  if (sound && sched.tones.length) entry.sound = playMorse(sched, { src: LOOK_TONES[look] ?? LOOK_TONES.suitcase });
   entry.end = entry.t0 + sched.total + (write ? WRITE_DELAY_MS + writeLength(uuid, entry) * WRITE_MS : 0) + 300;
   live.set(uuid, entry);
   // A message received: the holder's window opens on it (a replay neither opens nor moves anything).
@@ -209,10 +243,10 @@ export async function transmit(uuid, raw) {
   const p = radioEntry(uuid);
   if (!p) return false;
   if (live.has(uuid)) return deviceNotice(t("Radio.Busy"), { warn: true }), false;
-  const text = normalize(limitWords(String(raw ?? "").slice(0, MAX_CHARS)).trim());
+  const text = normalize(limitWords(String(raw ?? "").slice(0, MAX_CHARS)).trim(), stopStyle(p.phone));
   if (!text) return deviceNotice(t("Radio.Empty"), { warn: true }), false;
   if (!game.users.activeGM) return deviceNotice(t("Net.GmAbsent"), { warn: true }), false;
-  const entry = { id: foundry.utils.randomID(), t: Date.now(), kind: "morse", dir: "out", text, freq: radioFreq(p.phone), seen: false };
+  const entry = { id: foundry.utils.randomID(), t: Date.now(), kind: "morse", dir: "out", text, ...tuning(p.phone), seen: false };
   const code = encode(text);
   broadcast(uuid, { entryId: entry.id, dir: "out", code, unit: fitUnit(code) }, { text });
   // The holder writes the history; an installed station (a world item) is written by the GM.
@@ -225,10 +259,10 @@ export async function transmit(uuid, raw) {
 function onPlayerTx({ itemUuid, entry, userId }) {
   const item = fromUuidSync(itemUuid);
   if (!isRadio(getPhoneData(item)) || !senderHolds(item, userId)) return;
-  const text = normalize(limitWords(String(entry?.text ?? "").slice(0, MAX_CHARS)).trim());
+  const text = normalize(limitWords(String(entry?.text ?? "").slice(0, MAX_CHARS)).trim(), stopStyle(getPhoneData(item)));
   if (!text || typeof entry?.id !== "string") return;
-  const freq = radioFreq(getPhoneData(item));
-  return mutateLog(item, (log) => (log.some((e) => e.id === entry.id) ? null : [{ id: entry.id, t: Date.now(), kind: "morse", dir: "out", text, freq, seen: false }, ...log]));
+  const at = tuning(getPhoneData(item));
+  return mutateLog(item, (log) => (log.some((e) => e.id === entry.id) ? null : [{ id: entry.id, t: Date.now(), kind: "morse", dir: "out", text, ...at, seen: false }, ...log]));
 }
 
 /**
@@ -250,6 +284,7 @@ function cleanRadioPatch(phone, patch) {
     const f = Number(patch.freq);
     if (radioChannels(phone.postit).includes(f) && f !== phone.freq) data.freq = f;
   }
+  if (patch?.line !== undefined && telegraphLines(phone).includes(patch.line) && patch.line !== phone.line) data.line = patch.line;
   if (patch?.postit !== undefined) {
     const text = String(patch.postit ?? "").slice(0, POSTIT_MAX);
     if (text !== (phone.postit ?? "")) data.postit = text;
@@ -277,9 +312,9 @@ export async function gmTransmit(uuid, raw, { decoded = true } = {}) {
   const p = radioEntry(uuid);
   if (!p || !game.user.isGM) return false;
   if (live.has(uuid)) return ui.notifications.warn(t("Radio.Busy")), false;
-  const text = normalize(String(raw ?? "").slice(0, MAX_CHARS * 2));
+  const text = normalize(String(raw ?? "").slice(0, MAX_CHARS * 2), stopStyle(p.phone));
   if (!text) return ui.notifications.warn(t("Radio.Empty")), false;
-  const entry = { id: foundry.utils.randomID(), t: Date.now(), kind: "morse", dir: "in", text, freq: radioFreq(p.phone), decoded: !!decoded };
+  const entry = { id: foundry.utils.randomID(), t: Date.now(), kind: "morse", dir: "in", text, ...tuning(p.phone), decoded: !!decoded };
   // Stored first: the pads that animate it find the message.
   await mutateLog(p.item, (log) => [entry, ...log]);
   const code = encode(text);
@@ -529,6 +564,11 @@ export class RadioWindow extends CarriedWindow(ApplicationV2) {
     if (this.viewer) return;
     const phone = getPhoneData(this.item);
     if (!phone) return;
+    if (isTelegraph(phone)) {
+      const lines = telegraphLines(phone);
+      const i = lines.indexOf(telegraphLine(phone));
+      return setRadio(this.uuid, { line: lines[(i + step + lines.length) % lines.length] });
+    }
     const list = radioChannels(phone.postit);
     const i = list.indexOf(radioFreq(phone));
     setRadio(this.uuid, { freq: list[(i + step + list.length) % list.length] });
@@ -562,6 +602,8 @@ export class RadioWindow extends CarriedWindow(ApplicationV2) {
     const phone = getPhoneData(this.item);
     if (!phone) return `<div class="spt-radio"></div>`;
     const air = live.get(this.uuid);
+    if (isTelegraph(phone)) return this._telegraphHTML(phone, air);
+    if (skinOf(phone) === "ship") return this._shipHTML(phone, air);
     const station = skinOf(phone) === "station";
     const freq = radioFreq(phone);
     const channels = radioChannels(phone.postit);
@@ -598,6 +640,94 @@ export class RadioWindow extends CarriedWindow(ApplicationV2) {
       </div>`;
   }
 
+  /**
+   * The wired telegraph: an oak counter with the tape register (the Morse prints on a paper tape as it
+   * comes in), the sounder, the line galvanometer, the line selector and the key; a blue telegram form
+   * instead of the pad, the clear text pasted on it in tape strips.
+   */
+  _telegraphHTML(phone, air) {
+    const line = telegraphLine(phone);
+    const lines = telegraphLines(phone);
+    const postit = this.postitDraft ?? phone.postit ?? t("Radio.PostitDefault");
+    // The tape: the message coming in (printed as it sounds), else the last one received.
+    const last = air?.dir === "in" ? null : padLog(phone).find((e) => e.dir === "in");
+    const mark = (c) => `<i class="${c === "-" ? "dash" : "dot"}">${c === "-" ? "–" : "·"}</i>`;
+    const tape = air?.dir === "in" ? this._tapeOf(air)
+      : last ? encode(last.text ?? "").split(" / ").map((w) => w.split(" ").map((g) => [...g].map(mark).join("")).join(" ")).join("  ") : "";
+    return `<div class="spt-radio look-telegraph ${air ? `air-${air.dir}` : ""}">
+        <div class="spt-radio-set">
+          <div class="spt-tg-counter">
+            <div class="spt-tg-register" aria-hidden="true">
+              <span class="spt-tg-spool l"></span><span class="spt-tg-clock"></span><span class="spt-tg-spool r"></span>
+              <div class="spt-tg-tape"><p>${tape}</p></div>
+            </div>
+            <div class="spt-tg-row">
+              <div class="spt-tg-part"><div class="spt-tg-sounder" aria-hidden="true"><i class="base"></i><i class="coil a"></i><i class="coil b"></i><i class="arm"></i></div><small>${t("Radio.Sounder")}</small></div>
+              <div class="spt-tg-part"><div class="spt-tg-gal" aria-hidden="true"><i></i><span>${t("Radio.LineWord")}</span></div><small>${t("Radio.Galvanometer")}</small></div>
+              ${knob(t("Radio.Line"), "tune", { angle: -70 + lines.indexOf(line) * 35, action: this.viewer ? "" : "tune", title: `${t("Radio.LineHint")} (${esc(line)})` })}
+              <div class="spt-tg-part"><div class="spt-tg-key" aria-hidden="true"><i class="base"></i><i class="lever"></i><i class="knob"></i></div><small>${t("Radio.Key")}</small></div>
+            </div>
+            <div class="spt-tg-plate">${esc(t("Radio.LinePlate", { line }))}</div>
+            <textarea class="spt-radio-postit" name="postit" maxlength="${POSTIT_MAX}" spellcheck="false" ${this.viewer ? "readonly" : `title="${t("Radio.PostitEdit")}"`}>${esc(postit)}</textarea>
+          </div>
+        </div>
+        <div class="spt-radio-paper"><span class="spt-tg-title">${t("Radio.Telegram")}</span>${this._sheetHTML(phone, air, null)}</div>
+      </div>`;
+  }
+
+  /**
+   * The ship's wireless room (1920s): a black panel rimmed with brass on a mahogany bulkhead (aerial
+   * ammeter, tuning dial in metres, spark gap, switches), the key, headphones and a lamp on the desk;
+   * a radiogram form instead of the pad.
+   */
+  _shipHTML(phone, air) {
+    const freq = radioFreq(phone);
+    const channels = radioChannels(phone.postit);
+    const postit = this.postitDraft ?? phone.postit ?? t("Radio.PostitDefault");
+    const bolts = ["l t", "r t", "l b", "r b"].map((c) => `<i class="spt-ship-bolt ${c}"></i>`).join("");
+    return `<div class="spt-radio look-ship ${air ? `air-${air.dir}` : ""}">
+        <div class="spt-radio-set">
+          <div class="spt-ship-bulk">
+            <div class="spt-ship-panel">
+              ${bolts}
+              <div class="spt-ship-plate">${esc(phone.label ?? "")}</div>
+              <div class="spt-ship-row">
+                <div class="spt-ship-part"><div class="spt-ship-meter" aria-hidden="true"><span>0 2 4 6 8</span><i></i></div><small>${t("Radio.Aerial")}</small></div>
+                <div class="spt-ship-part">${knob(t("Radio.Tuning"), "tune", { angle: -70 + channels.indexOf(freq) * 35, action: this.viewer ? "" : "tune", title: `${t("Radio.TuneHint")} (${waveLabel(freq)})` })}<small class="spt-ship-wave">${waveLabel(freq)}</small></div>
+                <div class="spt-ship-part"><div class="spt-ship-gap" aria-hidden="true"></div><small>${t("Radio.SparkGap")}</small></div>
+              </div>
+              <div class="spt-ship-switches" aria-hidden="true">
+                <div class="spt-ship-part"><div class="spt-ship-sw tx"></div><small>${t("Radio.Send")}</small></div>
+                <div class="spt-ship-part"><div class="spt-ship-sw rx"></div><small>${t("Radio.Receive")}</small></div>
+              </div>
+            </div>
+            <div class="spt-ship-desk" aria-hidden="true">
+              <span class="spt-ship-lamp"></span>
+              <span class="spt-ship-key"><i class="base"></i><i class="lever"></i><i class="knob"></i></span>
+              <span class="spt-ship-phones"></span>
+            </div>
+            <textarea class="spt-radio-postit" name="postit" maxlength="${POSTIT_MAX}" spellcheck="false" ${this.viewer ? "readonly" : `title="${t("Radio.PostitEdit")}"`}>${esc(postit)}</textarea>
+          </div>
+        </div>
+        <div class="spt-radio-paper"><span class="spt-ship-title">${t("Radio.Radiogram")}<small>${t("Radio.ShipService")}</small></span>${this._sheetHTML(phone, air, freq)}</div>
+      </div>`;
+  }
+
+  /** The tape of a message coming in: one mark per tone, printed as it sounds (see _tick). */
+  _tapeOf(air) {
+    const out = [];
+    let g = -1;
+    air.sched.tones.forEach((tn, i) => {
+      if (tn.group !== g) {
+        const gap = g < 0 ? "" : air.sched.groups.slice(g + 1, tn.group).some((x) => !x.code) ? "  " : " ";
+        out.push(gap);
+        g = tn.group;
+      }
+      out.push(`<i data-t="${i}" class="${tn.el === "-" ? "dash" : "dot"}">${tn.el === "-" ? "–" : "·"}</i>`);
+    });
+    return out.join("");
+  }
+
   /** The sheet shown: a message of the history, or the blank page to write on. */
   _sheetHTML(phone, air, current) {
     const pages = padLog(phone);
@@ -615,9 +745,11 @@ export class RadioWindow extends CarriedWindow(ApplicationV2) {
       ? `<nav class="spt-radio-nav"><button type="button" data-action="prevPage" ${index > 0 ? "" : "disabled"} title="${t("Radio.Prev")}" aria-label="${t("Radio.Prev")}">‹</button><small>${index + 1}/${total}</small><button type="button" data-action="nextPage" ${index < total - 1 ? "" : "disabled"} title="${t("Radio.Next")}" aria-label="${t("Radio.Next")}">›</button></nav>`
       : "";
     const animated = air && air.entryId === entry?.id;
-    // The frequency, in small at the top of the sheet: the message's, or the one the knob is on.
+    // The frequency (the telegraph's line), in small at the top of the sheet: the message's, or the one the knob is on.
     const f = Number(entry?.freq ?? current);
-    const freq = Number.isFinite(f) ? `<small class="spt-radio-freq">${f.toFixed(3)}</small>` : "";
+    const line = isTelegraph(phone) ? entry?.line ?? telegraphLine(phone) : null;
+    const shown = skinOf(phone) === "ship" ? waveLabel(f) : f.toFixed(3);
+    const freq = line ? `<small class="spt-radio-freq">${esc(line)}</small>` : Number.isFinite(f) && current !== null ? `<small class="spt-radio-freq">${shown}</small>` : "";
     // A discreet trash on a page of the history (not on a copy, not while the message plays).
     const trashLabel = t(this.gm ? "Radio.Delete" : "Radio.Tear");
     const trash = !this.viewer && entry && !pending && !animated
@@ -784,6 +916,13 @@ export class RadioWindow extends CarriedWindow(ApplicationV2) {
     root.classList.toggle("tone-on", on);
     root.classList.toggle("tx-on", on && air.dir === "out");
     root.classList.toggle("rx-on", air.dir === "in" && tones.length > 0 && e < air.sched.total);
+    // The telegraph's tape: each mark printed as it sounds, the tape running to the left.
+    const tape = root.querySelector(".spt-tg-tape");
+    if (tape && air.dir === "in" && !air.replay) {
+      for (const i of tape.querySelectorAll("[data-t]")) i.classList.toggle("todo", Number(i.dataset.t) > tone);
+      const lastMark = tape.querySelector(`[data-t="${Math.max(0, tone)}"]`);
+      if (lastMark) tape.scrollLeft = Math.max(0, lastMark.offsetLeft - tape.clientWidth + 30);
+    }
     const sheet = root.querySelector(".spt-radio-sheet.live");
     if (!sheet) return;
     const groups = air.sched.groups;

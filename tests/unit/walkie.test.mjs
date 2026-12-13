@@ -58,3 +58,16 @@ test("walkies: kept out of the phones, never a carried phone, a hidden id instea
   assert.equal(allPhones({ jammers: true }).length, 1);
   assert.equal(carriedPhone({ character: a }), null);
 });
+
+test("CB base station: an installed walkie look, its channels named by the GM (five at most)", async () => {
+  const { cbChannels, cbChannel } = await load("walkie.js");
+  const { fixedLook, themeFits } = await load("devices.js");
+  assert.equal(fixedLook("walkie", "base"), true);
+  assert.equal(fixedLook("walkie", "military"), false);
+  assert.equal(themeFits("base", "radio"), false);
+  const phone = { lines: "19 Truckers, 9 Emergency , ,27, 4, 14, 33" };
+  assert.deepEqual(cbChannels(phone), ["19 Truckers", "9 Emergency", "27", "4", "14"]);
+  assert.equal(cbChannel(phone), "19 Truckers");
+  assert.equal(cbChannel({ ...phone, cb: "27" }), "27");
+  assert.equal(cbChannel({ ...phone, cb: "99" }), "19 Truckers");
+});

@@ -321,7 +321,8 @@
       "TagNoSignal": "Line cut off",
       "TagNoSignalHint": "Line cut off: the device works but cannot communicate (messages wait, calls fail)",
       "Attachments": "Images and documents",
-      "News": "Show the News"
+      "News": "Show the News",
+      "LinesHint": "Comma separated, five at most. Empty: the default names."
     },
     "Ok": "OK",
     "NewDevice": "New device",
@@ -790,7 +791,10 @@
       "vintage": "Rotary dial",
       "jack": "Neural jack",
       "suitcase": "Suitcase",
-      "station": "Fixed station"
+      "station": "Fixed station",
+      "telegraph": "Telegraph office",
+      "base": "CB base station",
+      "ship": "Ship's wireless room"
     },
     "Sheet": {
       "Label": "Phones & Computers device",
@@ -1242,7 +1246,16 @@
       "GmTalkHint": "Hold to talk on the players' walkie-talkies, as an unnamed voice",
       "SpeaksChannel": "{name} talks on the walkie-talkie (channel {channel})",
       "GmSpeaksChannel": "A voice (GM) talks on the walkie-talkie (channel {channel})",
-      "GmTalkChannel": "Talk · channel {channel}"
+      "GmTalkChannel": "Talk · channel {channel}",
+      "Channels": "Channels",
+      "ChannelsDefault": "19 Truckers, 9 Emergency, 27, 4, 14",
+      "Volume": "Volume",
+      "Squelch": "Squelch",
+      "ChannelKnob": "Channel",
+      "ChannelHint": "Channel: click for the next one, right click for the previous one",
+      "Signal": "Signal",
+      "Microphone": "Hold the bar to talk (or Space)",
+      "SpeaksBase": "{name} talks on the CB ({place})"
     },
     "Bank": {
       "DefaultName": "Bank",
@@ -1328,7 +1341,23 @@
       "TearConfirm": "Tear this sheet off the pad? The message leaves the radio's history.",
       "Torn": "torn off",
       "TornHint": "A player tore this sheet off the pad: it is no longer on the radio.",
-      "GmNotify": "Radio {radio} ({who}): {text}"
+      "GmNotify": "Radio {radio} ({who}): {text}",
+      "Lines": "Lines",
+      "LinesDefault": "Paris, London, Brest, Lyon, Lille",
+      "Line": "Line",
+      "LineHint": "Line selector: click for the next line, right click for the previous one",
+      "LineWord": "LINE",
+      "Galvanometer": "Galvanometer",
+      "Sounder": "Sounder",
+      "Key": "Key",
+      "LinePlate": "Telegraph · line {line}",
+      "Telegram": "TELEGRAM",
+      "Aerial": "Aerial amps",
+      "SparkGap": "Spark gap",
+      "Send": "Send",
+      "Receive": "Receive",
+      "Radiogram": "RADIOGRAM",
+      "ShipService": "Ship's wireless service"
     }
   }
 }

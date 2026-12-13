@@ -1,6 +1,6 @@
 import { feature } from "./features.js";
 import { DialogV2, MODULE_ID, SOCKET } from "./constants.js";
-import { DEFAULT_THEME, MODELS, directoryText, fixedLook, isFixed, saveNpc, createPhone, newTheme, getPhoneData, markPhone, modeOf, modelImg, npcDirectory, npcLabel, phoneUsers, phonesByNumber, randomAddress, shownTheme, themeChoices, themeLabel } from "./devices.js";
+import { DEFAULT_THEME, MODELS, THEMES, themeFits, directoryText, fixedLook, isFixed, saveNpc, createPhone, newTheme, getPhoneData, markPhone, modeOf, modelImg, npcDirectory, npcLabel, phoneUsers, phonesByNumber, randomAddress, shownTheme, themeChoices, themeLabel } from "./devices.js";
 import { modelAllowed, satellitePolicy, universeKey } from "./universes.js";
 import { deviceName } from "./names.js";
 import { esc, isMailAddress, norm, shieldIcon } from "./util.js";
@@ -13,7 +13,7 @@ const isHiddenId = (number) => /^(jam|radio|morse)-/.test(String(number ?? ""));
 /*  Dialogs (GM, and contacts for the player)    */
 /* -------------------------------------------- */
 
-export async function phoneFormDialog({ title, selectHtml = "", label = null, number = null, model = "smartphone", sceneId = null, theme = null, inbox = "on", pub = false, secure = false, satellite = false, calls = true, attachments = false, news = false, postit = null, withModel = true, holder = null, state = null, onGive = null }) {
+export async function phoneFormDialog({ title, selectHtml = "", label = null, number = null, model = "smartphone", sceneId = null, theme = null, inbox = "on", pub = false, secure = false, satellite = false, calls = true, attachments = false, news = false, postit = null, lines = null, withModel = true, holder = null, state = null, onGive = null }) {
   // Default name = a random brand and model, following the model as long as the GM has not changed it.
   const randomName = (m) => deviceName(m) ?? MODELS[m]?.label ?? MODELS.smartphone.label;
   const autoLabel = label === null;
@@ -78,6 +78,8 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         ${newsRow(news)}
         <div class="form-group spt-postit-row"><label>${t("Radio.Postit")}</label>
           <textarea name="postit" rows="2">${esc(postit ?? t("Radio.PostitDefault"))}</textarea><p class="hint">${t("Radio.PostitHint")}</p></div>
+        <div class="form-group spt-lines-row"><label class="spt-lines-label"></label>
+          <input type="text" name="lines" value="${esc(lines ?? "")}"><p class="hint">${t("Form.LinesHint")}</p></div>
         ${secureRow(secure)}
         ${satelliteRow(satellite)}
         ${tagsRow(pub, state)}
@@ -128,6 +130,17 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         root.querySelector(".spt-news-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.newsOption);
         // Post-it: the Morse radio only.
         root.querySelector(".spt-postit-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.morse);
+        // A new radio: the sample note on a suitcase, a blank post-it on an installed set (until written).
+        const note = root.querySelector("[name=postit]");
+        if (note && !note.dataset.touched && postit === null) note.value = landline ? "" : t("Radio.PostitDefault");
+        // Lines of the telegraph, channels of the CB base station: names the GM gives them.
+        const look = THEMES[root.querySelector("[name=theme]")?.value];
+        const named = look?.lines && themeFits(root.querySelector("[name=theme]")?.value, select?.value ?? model) ? look : null;
+        root.querySelector(".spt-lines-row")?.classList.toggle("hidden", !named);
+        if (named) {
+          root.querySelector(".spt-lines-label").textContent = t(named.lines);
+          root.querySelector("[name=lines]").placeholder = t(named.linesDefault);
+        }
         // Tags: none for a jammer or a walkie; an installed device always has a line (no "network cut").
         root.querySelector(".spt-tags-row")?.classList.toggle("hidden", !!MODELS[select?.value ?? model]?.noNumber);
         root.querySelector(".spt-tag-signal")?.classList.toggle("hidden", landline);
@@ -153,6 +166,7 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
       select?.addEventListener("change", sync);
       // The radio's look moves it between carried and installed.
       root.querySelector("[name=theme]")?.addEventListener("change", sync);
+      root.querySelector("[name=postit]")?.addEventListener("input", (ev) => (ev.target.dataset.touched = "1"));
       sync();
     },
     buttons: [
@@ -188,6 +202,7 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
             news: f.news && MODELS[model]?.newsOption ? f.news.checked : undefined,
             satellite: forcedSat(model) ? true : f.satellite ? f.satellite.checked && !!MODELS[model]?.satellite : undefined,
             postit: MODELS[model]?.morse ? f.postit?.value ?? "" : undefined,
+            lines: THEMES[f.theme?.value]?.lines && themeFits(f.theme?.value, model) ? f.lines?.value ?? "" : undefined,
             sceneId: fixedLook(model, f.theme?.value) ? scene?.id ?? null : undefined
           };
         }
@@ -643,6 +658,7 @@ export async function editPhoneDialog(item) {
     attachments: phone.attachments === true,
     news: phone.news === true,
     postit: phone.postit ?? null,
+    lines: phone.lines ?? null,
     satellite: !!phone.satellite,
     holder: item.parent?.name ?? null,
     state: { locked: !!phone.locked, compromised: !!phone.compromised, noSignal: !!phone.noSignal },

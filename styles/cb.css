@@ -1,0 +1,82 @@
+/* Phones & Computers — CB base station (1980s): a walkie-talkie installed on a desk. Pure CSS. */
+
+/* Transparent window and title bar: only the set and its microphone show. Its width zooms the content (--cb-zoom). */
+.application.spt-base-window:not(.minimized) { background: transparent; border: none; box-shadow: none; overflow: visible; }
+.spt-base-window:not(.minimized) > .window-header { background: transparent; border: none; color: #f1ead6; text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,0.8); }
+.spt-base-window:not(.minimized) > .window-header .header-control { text-shadow: inherit; }
+.spt-base-window:not(.minimized) > .window-content { padding: 0; overflow: visible; background: transparent; }
+.spt-base-window .window-resize-handle { filter: drop-shadow(0 0 2px #000); }
+
+.spt-cb { display: flex; gap: 26px; align-items: flex-end; padding: 6px 16px 18px; user-select: none; zoom: var(--cb-zoom, 1); }
+
+/* The set: brushed faceplate between two wooden sides. */
+.spt-cb-set {
+  flex: 0 0 600px; padding: 12px 22px; border-radius: 8px;
+  background:
+    linear-gradient(90deg, #5b3a1f 0 20px, transparent 20px calc(100% - 20px), #5b3a1f calc(100% - 20px)),
+    linear-gradient(180deg, #2e2e30, #19191b);
+  box-shadow: inset 0 0 0 1px #0c0c0d, 0 16px 28px rgba(0,0,0,0.65), inset 22px 0 10px -12px rgba(0,0,0,0.5), inset -22px 0 10px -12px rgba(0,0,0,0.5);
+}
+.spt-cb-face {
+  position: relative; padding: 26px 18px 14px; border-radius: 4px; color: #222;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 3px), linear-gradient(180deg, #dcdcd8, #a7a8a4);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 #777;
+}
+.spt-cb-brand { position: absolute; left: 18px; top: 8px; font: 700 11px/1 sans-serif; letter-spacing: 3px; text-transform: uppercase; }
+.spt-cb-row { display: grid; grid-template-columns: 130px 1fr auto; gap: 18px; align-items: center; }
+.spt-cb-row.low { display: flex; gap: 10px; margin-top: 14px; }
+.spt-cb-row.low small { font: 9px/1 sans-serif; letter-spacing: 1px; }
+
+/* Signal meter: the needle rises while someone talks. */
+.spt-cb-meter { position: relative; height: 84px; border-radius: 4px; overflow: hidden;
+  background: linear-gradient(180deg, #f6e7a7, #e2c86a); box-shadow: inset 0 0 0 2px #333, inset 0 0 14px rgba(255,170,0,0.4); }
+.spt-cb-scale { position: absolute; left: 0; right: 0; top: 10px; display: flex; justify-content: space-around; padding: 0 8px; font: 9px/1 monospace; }
+.spt-cb-scale b { font-weight: normal; }
+.spt-cb-scale i { position: absolute; left: 50%; top: 14px; width: 1px; height: 8px; background: #333; transform-origin: 50% 66px; transform: rotate(var(--a)); }
+.spt-cb-needle { position: absolute; left: calc(50% - 1px); bottom: -8px; width: 2px; height: 68px; background: #b00; transform-origin: 50% 100%; transform: rotate(-44deg); transition: transform 0.25s; }
+.spt-cb.rx .spt-cb-needle, .spt-cb.jam .spt-cb-needle { animation: spt-cb-signal 0.9s ease-in-out infinite alternate; }
+.spt-cb.tx .spt-cb-needle { transform: rotate(28deg); }
+@keyframes spt-cb-signal { 0% { transform: rotate(8deg); } 40% { transform: rotate(30deg); } 70% { transform: rotate(16deg); } 100% { transform: rotate(36deg); } }
+.spt-cb-meter small { position: absolute; bottom: 6px; left: 8px; font: 8px/1 sans-serif; letter-spacing: 1px; }
+
+/* Channel display: two red LED digits and the channel's name. */
+.spt-cb-lcd { height: 60px; border-radius: 4px; background: #110505; box-shadow: inset 0 0 0 2px #333; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 10px; overflow: hidden; }
+.spt-cb-lcd b { font: 700 40px/1 "Courier New", monospace; color: #ff3b2b; text-shadow: 0 0 8px rgba(255,60,40,0.8); letter-spacing: 3px; }
+.spt-cb-lcd span { display: flex; flex-direction: column; font: 12px/1.2 "Courier New", monospace; color: #ff8a7a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+.spt-cb-lcd em { font-style: normal; font-size: 9px; letter-spacing: 2px; color: #b8564a; }
+.spt-cb.off .spt-cb-lcd { background: #1a1212; }
+.spt-cb-status { height: 14px; margin-top: 4px; text-align: center; font: 10px/14px sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #333; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Knobs */
+.spt-cb-knobs { display: flex; gap: 14px; }
+.spt-cb-knob { display: flex; flex-direction: column; align-items: center; }
+.spt-cb-knob span { position: relative; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #6b6b6b, #1b1b1b 70%); box-shadow: 0 3px 5px rgba(0,0,0,0.6), inset 0 0 0 3px #2a2a2a; transform: rotate(var(--rot)); transition: transform 0.2s; }
+.spt-cb-knob span::after { content: ""; position: absolute; left: calc(50% - 1px); top: 4px; width: 2px; height: 12px; border-radius: 1px; background: #ddd; }
+.spt-cb-knob span[data-action] { cursor: pointer; }
+.spt-cb-knob span[data-action]:focus-visible { outline: 2px solid rgba(0,0,0,0.5); outline-offset: 2px; }
+.spt-cb-knob small { margin-top: 5px; font: 9px/1 sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+
+/* Buttons and lamps */
+.spt-cb .spt-cb-power, .spt-cb-btn {
+  flex: none; width: auto; height: auto; min-height: 0; margin: 0; padding: 5px 9px; border: none; border-radius: 3px; line-height: 1;
+  background: linear-gradient(180deg, #333, #111); color: #ddd; font: 10px/1 sans-serif; letter-spacing: 1px; box-shadow: 0 2px 0 #000;
+}
+.spt-cb .spt-cb-power { cursor: pointer; }
+.spt-cb .spt-cb-power.active, .spt-cb-btn.active { color: #7dff8a; }
+.spt-cb-lamp { width: 10px; height: 10px; border-radius: 50%; background: #3a0d0a; box-shadow: inset 0 0 0 1px #000; }
+.spt-cb.rx .spt-cb-lamp.rx { background: #2aff4a; box-shadow: 0 0 8px 2px rgba(40,255,80,0.6); }
+.spt-cb.jam .spt-cb-lamp.rx { background: #ffcc00; box-shadow: 0 0 8px 2px rgba(255,204,0,0.6); }
+.spt-cb.tx .spt-cb-lamp.tx { background: #ff2a1a; box-shadow: 0 0 8px 2px rgba(255,40,20,0.7); }
+.spt-cb-grille { margin-left: auto; width: 150px; height: 32px; border-radius: 3px; background: radial-gradient(circle, #111 1.4px, transparent 1.6px) 0 0 / 6px 6px, #555; }
+
+/* Desk microphone: its bar is held to talk. */
+.spt-cb-mic { display: flex; flex-direction: column; align-items: center; width: 160px; }
+.spt-cb-mic-head { width: 76px; height: 96px; border-radius: 38px 38px 20px 20px; background: radial-gradient(circle, #111 1.4px, transparent 1.6px) 0 0 / 5px 5px, linear-gradient(180deg, #c8c8c4, #8d8d89); box-shadow: inset 0 0 0 4px #6d6d6a, 0 4px 6px rgba(0,0,0,0.6); }
+.spt-cb-mic-stem { width: 14px; height: 54px; background: linear-gradient(90deg, #777, #ddd, #777); }
+.spt-cb-mic-foot { position: relative; width: 150px; height: 42px; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, #444, #1a1a1a); box-shadow: 0 6px 10px rgba(0,0,0,0.6); }
+.spt-cb .spt-cb-ptt {
+  position: absolute; left: 18px; right: 18px; top: -9px; height: 18px; min-height: 0; margin: 0; padding: 0; border: none; border-radius: 4px; cursor: pointer;
+  background: linear-gradient(180deg, #c01d12, #7d0c05); color: #fff; font: 700 10px/18px sans-serif; letter-spacing: 3px; box-shadow: 0 2px 0 #3a0703;
+}
+.spt-cb .spt-cb-ptt:disabled { cursor: default; filter: grayscale(0.8) brightness(0.7); }
+.spt-cb.tx .spt-cb-ptt { transform: translateY(2px); box-shadow: none; background: linear-gradient(180deg, #ff3b2b, #a3170c); }

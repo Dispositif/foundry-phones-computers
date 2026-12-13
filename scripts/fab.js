@@ -1,7 +1,7 @@
 import { MODULE_ID } from "./constants.js";
 import { onRerender } from "./util.js";
 import { t, tn } from "./i18n.js";
-import { allPhones, allRadios, deadZoneScenes, getLog, getPhoneData, holders, isFixed, isJammer, isPager, isRadio, isWalkie, jammedScenes, landlineUsers, isJack, modeOf, modelOf, playerUnread, iconOf } from "./devices.js";
+import { allPhones, allRadios, allWalkies, deadZoneScenes, getLog, getPhoneData, holders, isFixed, isJammer, isPager, isRadio, isWalkie, jammedScenes, landlineUsers, isJack, modeOf, modelOf, playerUnread, iconOf } from "./devices.js";
 import { gmIncoming } from "./gm-actions.js";
 import { elapsed, liveCalls, liveOn } from "./live-call.js";
 import { openPanel, openPhone } from "./main.js";
@@ -85,14 +85,17 @@ export function updateFab() {
   // A jammer switched on gets its own red satellite (click = its window, to switch it off).
   const jammers = myActiveJammers();
   // Walkie-talkies: a satellite each (click = the radio window), lit while receiving.
-  const walkies = myWalkies();
+  // A CB base station (an installed walkie) is a room square instead.
+  const allMyWalkies = myWalkies();
+  const walkies = allMyWalkies.filter((p) => !isFixed(p.phone));
+  const roomWalkies = allMyWalkies.filter((p) => isFixed(p.phone));
   // Morse radios: a carried suitcase is a satellite; a fixed station is a room square, like the other
   // installed devices (anyone in its scene uses it). Both light up while on the air.
   const allMyRadios = myRadios();
   const radios = allMyRadios.filter((p) => !isFixed(p.phone));
   const roomRadios = allMyRadios.filter((p) => isFixed(p.phone));
   // Always shown to a player who has a device to use (no setting), hidden otherwise.
-  const wanted = personal.length + rooms.length + jammers.length + walkies.length + allMyRadios.length > 0;
+  const wanted = personal.length + rooms.length + jammers.length + allMyWalkies.length + allMyRadios.length > 0;
   if (!wanted) return fab?.remove();
   if (!fab) fab = createFab();
   const before = fabPositions(fab);
@@ -129,7 +132,7 @@ export function updateFab() {
   }
 
   satelliteButtons(fab, others, { ringing: ringsHere });
-  roomButtons(fab, [...rooms, ...roomRadios], { unread: (p) => (isRadio(p.phone) ? 0 : fabUnread(p.phone)), ringing: ringsHere, live: onLine });
+  roomButtons(fab, [...rooms, ...roomRadios, ...roomWalkies], { unread: (p) => (isRadio(p.phone) || isWalkie(p.phone) ? 0 : fabUnread(p.phone)), ringing: ringsHere, live: onLine });
   jammerButtons(fab, jammers);
   walkieButtons(fab, walkies);
   radioButtons(fab, radios);
@@ -395,9 +398,11 @@ function roomButtons(fab, rooms, { unread, ringing = () => false, live = () => n
       fab.appendChild(b);
     }
     b.querySelector("i").className = `fas ${iconOf(p.phone)}`;
-    // A fixed Morse station: lit while it transmits or receives.
-    b.classList.toggle("spt-fab-radio-room", isRadio(p.phone));
-    b.classList.toggle("rx", isRadio(p.phone) && onAir(p.item.uuid));
+    // A fixed Morse station, a CB base station: lit while it transmits or receives.
+    const radio = isRadio(p.phone) || isWalkie(p.phone);
+    const air = isRadio(p.phone) ? onAir(p.item.uuid) : isWalkie(p.phone) && modeOf(p.phone) !== "off" && !!airOf(p.item.uuid).state;
+    b.classList.toggle("spt-fab-radio-room", radio);
+    b.classList.toggle("rx", !!air);
     const u = unread(p);
     setFabBadge(b, u);
     b.classList.toggle("ringing", ringing(p));
@@ -461,8 +466,8 @@ function updateGmFab() {
   for (const z of zones) main.title += `\n${t("Gm.DeadZoneChip", { scene: z.name })} (${z.who.join(", ")})`;
   // Devices installed on the scene the GM is viewing: one click opens their GM view.
   const sceneId = canvas?.scene?.id ?? game.user.viewedScene;
-  const rooms = sceneId ? [...allPhones(), ...allRadios()].filter((p) => isFixed(p.phone) && p.phone.sceneId === sceneId) : [];
-  roomButtons(fab, rooms, { unread: (p) => (isRadio(p.phone) ? unseenMorse(p.phone) : gmUnread([p])) });
+  const rooms = sceneId ? [...allPhones(), ...allRadios(), ...allWalkies()].filter((p) => isFixed(p.phone) && p.phone.sceneId === sceneId) : [];
+  roomButtons(fab, rooms, { unread: (p) => (isRadio(p.phone) ? unseenMorse(p.phone) : isWalkie(p.phone) ? 0 : gmUnread([p])) });
   gmRadioButton(fab);
   layoutFab(fab);
   markOpen(fab);

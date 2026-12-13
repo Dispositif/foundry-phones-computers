@@ -244,7 +244,14 @@ export const THEMES = {
   // Morse radio: an open suitcase carried by a PC, or the same set installed in a place (fixed: true).
   // Room is kept for a WWII clandestine suitcase look.
   suitcase: { models: ["radio"] },
-  station: { models: ["radio"], fixed: true }
+  station: { models: ["radio"], fixed: true },
+  // Wired telegraph office (1900-1920): the same Morse, a line selector instead of the tuning.
+  // lines: the device form asks for the names of its lines (or channels), this text's key labels the field.
+  telegraph: { models: ["radio"], fixed: true, lines: "Radio.Lines", linesDefault: "Radio.LinesDefault" },
+  // Ship's wireless room (1920s): the same Morse on a brass-rimmed panel, the wavelength on the dial.
+  ship: { models: ["radio"], fixed: true },
+  // CB base station (1980s): a walkie-talkie installed in a place, on a desk with its microphone.
+  base: { models: ["walkie"], fixed: true, lines: "Walkie.Channels", linesDefault: "Walkie.ChannelsDefault" }
 };
 export const SKINS = [...new Set([...Object.keys(MODELS), ...Object.keys(THEMES), ...Object.values(THEMES).map((x) => x.skin).filter(Boolean)])];
 
@@ -1199,7 +1206,17 @@ export function newSatellite(model, choice) {
   return policy === "forced" || (policy === "option" && !!choice);
 }
 
-export async function createPhone(actor, { label, number, model = "smartphone", sceneId = null, theme = null, secure = false, satellite, pub = false, calls, attachments, postit }) {
+/**
+ * A new Morse radio's post-it: the suitcase starts with the sample note; an installed set (fixed
+ * station, telegraph office, ship's wireless) with a blank one, unless the GM wrote something else.
+ */
+export function newPostit(model, theme, postit = null) {
+  const sample = t("Radio.PostitDefault");
+  if (fixedLook(model, theme)) return postit && postit !== sample ? postit : "";
+  return postit ?? sample;
+}
+
+export async function createPhone(actor, { label, number, model = "smartphone", sceneId = null, theme = null, secure = false, satellite, pub = false, calls, attachments, postit, lines }) {
   satellite = newSatellite(model, satellite);
   label ||= deviceName(model, { satellite }) ?? MODELS[model]?.label ?? MODELS.smartphone.label;
   number ||= randomAddress(model, { name: actor?.name });
@@ -1211,7 +1228,7 @@ export async function createPhone(actor, { label, number, model = "smartphone", 
       img: modelImg(model),
       flags: {
         core: { sheetClass: SHEET_ID },
-        [MODULE_ID]: { phone: { label, number, model, sceneId, theme: cleanTheme(!theme || theme === DEFAULT_THEME ? newTheme(model) : theme, model), mode: "on", contacts: [], log: [], ...(secure ? { secure: true } : {}), ...(satellite ? { satellite: true } : {}), ...(pub ? { pub: true } : {}), ...(calls === false && MODELS[model]?.callOption ? { calls: false } : {}), ...(attachments && MODELS[model]?.attOption ? { attachments: true } : {}), ...(MODELS[model]?.morse ? { postit: postit ?? t("Radio.PostitDefault") } : {}), ...newRing(model) } }
+        [MODULE_ID]: { phone: { label, number, model, sceneId, theme: cleanTheme(!theme || theme === DEFAULT_THEME ? newTheme(model) : theme, model), mode: "on", contacts: [], log: [], ...(secure ? { secure: true } : {}), ...(satellite ? { satellite: true } : {}), ...(pub ? { pub: true } : {}), ...(calls === false && MODELS[model]?.callOption ? { calls: false } : {}), ...(attachments && MODELS[model]?.attOption ? { attachments: true } : {}), ...(MODELS[model]?.morse ? { postit: newPostit(model, theme, postit) } : {}), ...(lines ? { lines: String(lines) } : {}), ...newRing(model) } }
       }
     },
     options
@@ -1227,7 +1244,7 @@ function newRing(model) {
   return ring && MODELS[model]?.ring ? { ring } : {};
 }
 
-export async function markPhone(item, { label, number, model, sceneId, theme, inbox, pub, secure, satellite, calls, attachments, news, postit }) {
+export async function markPhone(item, { label, number, model, sceneId, theme, inbox, pub, secure, satellite, calls, attachments, news, postit, lines }) {
   const prev = getPhoneData(item) ?? { mode: "on", contacts: [], log: [] };
   const next = { ...prev, label, number };
   if (model) next.model = model;
@@ -1244,6 +1261,7 @@ export async function markPhone(item, { label, number, model, sceneId, theme, in
   if (news !== undefined) next.news = !!news;
   // Morse radio: the post-it stuck on the set (written by the GM).
   if (postit !== undefined) next.postit = String(postit);
+  if (lines !== undefined) next.lines = String(lines).trim();
   if (theme !== undefined || !next.theme) next.theme = cleanTheme(theme ?? next.theme, next.model ?? "smartphone");
   const patch = deviceItemPatch(item, next);
   // Device and item share one name.

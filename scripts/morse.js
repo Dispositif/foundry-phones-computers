@@ -11,6 +11,13 @@ import { MODULE_ID } from "./constants.js";
 
 /** The tone: one recorded file, looped for as long as an element lasts. Swap the file to change it. */
 export const TONE_SRC = `modules/${MODULE_ID}/sounds/morse-tone.ogg`;
+/** The telegraph office's practice buzzer (a steady stretch of a recording, looped). */
+export const BUZZER_SRC = `modules/${MODULE_ID}/sounds/morse-buzzer.ogg`;
+/**
+ * The sound each look keys with (a file looped for each dot and dash). The ship's spark set (1920s)
+ * sounded raspy, not a pure tone: the buzzer too.
+ */
+export const LOOK_TONES = Object.freeze({ suitcase: TONE_SRC, station: TONE_SRC, telegraph: BUZZER_SRC, ship: BUZZER_SRC });
 
 /** International Morse code: letters, digits and the punctuation a telegram uses. */
 export const CODE = Object.freeze({
@@ -158,13 +165,15 @@ export function schedule(code, unit = fitUnit(code)) {
 /*  Playback (browser only)                     */
 /* -------------------------------------------- */
 
-let toneBuffer = null;
+const toneBuffers = new Map(); // src -> decoded buffer (a promise)
 
-async function loadTone(ctx) {
-  if (toneBuffer) return toneBuffer;
-  const res = await fetch(TONE_SRC);
-  toneBuffer = await ctx.decodeAudioData(await res.arrayBuffer());
-  return toneBuffer;
+function loadTone(ctx, src = TONE_SRC) {
+  if (!toneBuffers.has(src)) {
+    const p = fetch(src).then((res) => res.arrayBuffer()).then((buf) => ctx.decodeAudioData(buf));
+    p.catch(() => toneBuffers.delete(src));
+    toneBuffers.set(src, p);
+  }
+  return toneBuffers.get(src);
 }
 
 /**
@@ -172,7 +181,7 @@ async function loadTone(ctx) {
  * module's volume. Each tone loops the recorded file, with 5 ms ramps so it never clicks.
  * Returns { stop() }. Silent (but harmless) before the first click in the page.
  */
-export function playMorse(sched, { gain = 0.5, delayMs = 0 } = {}) {
+export function playMorse(sched, { gain = 0.5, delayMs = 0, src = TONE_SRC } = {}) {
   const sources = [];
   let stopped = false;
   const ctx = game.audio?.interface;
@@ -181,7 +190,7 @@ export function playMorse(sched, { gain = 0.5, delayMs = 0 } = {}) {
   try {
     volume *= game.settings.get(MODULE_ID, "volume");
   } catch {}
-  loadTone(ctx)
+  loadTone(ctx, src)
     .then((buffer) => {
       if (stopped) return;
       const out = ctx.createGain();

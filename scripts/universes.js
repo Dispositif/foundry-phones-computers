@@ -47,8 +47,8 @@ export const UNIVERSES = {
     // The smartphone only as the Kestrel flip (a portable device for pictures). No jammer (existing ones keep working).
     models: ["landline", "pager", "mobile", "smartphone", "brick", "desktop", "walkie", "radio"],
     themes: {
-      walkie: ["standard", "military"],
-      radio: ["suitcase", "station"],
+      walkie: ["standard", "military", "base"],
+      radio: ["suitcase", "station", "telegraph", "ship"],
       landline: ["modern", "vintage"],
       mobile: ["standard", "flip"],
       smartphone: ["clamsilver", "clamblack", "clamburgundy"],
@@ -61,7 +61,7 @@ export const UNIVERSES = {
   modern: {
     models: ["smartphone", "mobile", "satphone", "pager", "computer", "desktop", "landline", "walkie", "radio", "jammer"],
     themes: {
-      walkie: ["standard", "military"],
+      walkie: ["standard", "military", "base"],
       radio: ["suitcase", "station"],
       smartphone: ["standard", "military", "clamsilver", "clamblack", "clamburgundy"],
       mobile: ["standard", "flip"],

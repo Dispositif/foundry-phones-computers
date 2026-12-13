@@ -321,7 +321,8 @@
       "TagNoSignal": "Ligne coupée",
       "TagNoSignalHint": "Ligne coupée : l'appareil fonctionne mais ne communique plus (messages en attente, appels impossibles)",
       "Attachments": "Images et documents",
-      "News": "Afficher les News"
+      "News": "Afficher les News",
+      "LinesHint": "Séparés par des virgules, cinq au plus. Vide : les noms par défaut."
     },
     "Ok": "Valider",
     "NewDevice": "Nouvel appareil",
@@ -790,7 +791,10 @@
       "vintage": "Cadran rotatif",
       "jack": "Prise neurale",
       "suitcase": "Valise",
-      "station": "Poste fixe"
+      "station": "Poste fixe",
+      "telegraph": "Bureau télégraphique",
+      "base": "Station de base CB",
+      "ship": "Salle TSF de navire"
     },
     "Sheet": {
       "Label": "Appareil Phones & Computers",
@@ -1242,7 +1246,16 @@
       "GmTalkHint": "Maintenir pour parler dans les talkies des joueurs, voix anonyme",
       "SpeaksChannel": "{name} parle dans son talkie (canal {channel})",
       "GmSpeaksChannel": "Une voix (MJ) parle dans le talkie (canal {channel})",
-      "GmTalkChannel": "Parler · canal {channel}"
+      "GmTalkChannel": "Parler · canal {channel}",
+      "Channels": "Canaux",
+      "ChannelsDefault": "19 Routiers, 9 Urgences, 27, 4, 14",
+      "Volume": "Volume",
+      "Squelch": "Squelch",
+      "ChannelKnob": "Canal",
+      "ChannelHint": "Canal : clic pour le suivant, clic droit pour le précédent",
+      "Signal": "Signal",
+      "Microphone": "Maintenir la barre pour parler (ou Espace)",
+      "SpeaksBase": "{name} parle à la CB ({place})"
     },
     "Bank": {
       "DefaultName": "Banque",
@@ -1328,7 +1341,23 @@
       "TearConfirm": "Arracher cette feuille du bloc ? Le message quitte l'historique de la radio.",
       "Torn": "arrachée",
       "TornHint": "Un joueur a arraché cette feuille du bloc : elle n'est plus sur la radio.",
-      "GmNotify": "Radio {radio} ({who}) : {text}"
+      "GmNotify": "Radio {radio} ({who}) : {text}",
+      "Lines": "Lignes",
+      "LinesDefault": "Paris, Londres, Brest, Lyon, Lille",
+      "Line": "Ligne",
+      "LineHint": "Sélecteur de ligne : clic pour la ligne suivante, clic droit pour la précédente",
+      "LineWord": "LIGNE",
+      "Galvanometer": "Galvanomètre",
+      "Sounder": "Parleur",
+      "Key": "Manipulateur",
+      "LinePlate": "Télégraphe · ligne {line}",
+      "Telegram": "TÉLÉGRAMME",
+      "Aerial": "Ampères ant.",
+      "SparkGap": "Éclateur",
+      "Send": "Émission",
+      "Receive": "Réception",
+      "Radiogram": "RADIOTÉLÉGRAMME",
+      "ShipService": "Service radio de bord"
     }
   }
 }

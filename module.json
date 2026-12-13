@@ -41,7 +41,8 @@
     "styles/scifi.css",
     "styles/catalog.css",
     "styles/bank.css",
-    "styles/radio.css"
+    "styles/radio.css",
+    "styles/cb.css"
   ],
   "socket": true,
   "languages": [
