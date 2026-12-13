@@ -43,7 +43,8 @@
       "pebble": "Pebble",
       "neural": "Neural HUD",
       "shipconsole": "Console",
-      "walkie": "Walkie-talkie"
+      "walkie": "Walkie-talkie",
+      "radio": "Radio"
     },
     "NoPlace": "No location (network access)",
     "NoHolder": "No holder",
@@ -787,7 +788,9 @@
       "Ref": "Ref.",
       "Confidential": "Confidential",
       "vintage": "Rotary dial",
-      "jack": "Neural jack"
+      "jack": "Neural jack",
+      "suitcase": "Suitcase",
+      "station": "Fixed station"
     },
     "Sheet": {
       "Label": "Phones & Computers device",
@@ -908,7 +911,9 @@
         "pebble": "Calls, texts, holo calls",
         "neural": "Calls, messages, images and documents in sight",
         "shipconsole": "Calls, chat, documents",
-        "walkie": "Channel, push to talk"
+        "walkie": "Channel, push to talk",
+        "radio": "Morse messages with the GM",
+        "radiostation": "Morse messages with the GM"
       },
       "Npc": "NPC…",
       "NpcName": "NPC name",
@@ -920,7 +925,8 @@
       "OtherNumber": "Another number",
       "Change": "Change",
       "Create": "Create",
-      "CreateOpen": "Create and open"
+      "CreateOpen": "Create and open",
+      "radiostation": "Radio, fixed station"
     },
     "Live": {
       "Title": "Call in progress",
@@ -1280,6 +1286,49 @@
       "TeamEnable": "Team fund",
       "TeamName": "Fund name",
       "TeamDefault": "Team fund"
+    },
+    "Radio": {
+      "PostitDefault": "23:10, 09:10 - 6.630\nCallsign: KILO7",
+      "Postit": "Post-it",
+      "PostitHint": "Stuck on the set: whoever holds the radio can write on it too.",
+      "Transmit": "TRANSMIT",
+      "Transmitting": "ON THE AIR",
+      "WritePlaceholder": "Write your message…",
+      "Prev": "Previous sheet",
+      "Next": "Next sheet",
+      "Sent": "SENT",
+      "Empty": "Nothing Morse can send.",
+      "Busy": "The set is already on the air.",
+      "NewHint": "No number. The player writes a message and transmits it in Morse: the whole table hears it, only the GM reads it (Messages tab). The GM answers from the Send tab.",
+      "Open": "Open the radio",
+      "Volume": "VOLUME",
+      "Tuning": "TUNING",
+      "GmSend": "Transmit in Morse to {name}",
+      "GmSendShort": "Transmit in Morse",
+      "Decoded": "Decoded",
+      "DecodedHint": "Ticked: the clear text writes itself under the Morse on the player's sheet. Unticked: dots and dashes only, until you reveal it.",
+      "MorsePlaceholder": "Message (sent in capitals, without accents)",
+      "Reply": "Reply in Morse",
+      "Replay": "Replay",
+      "ReplayHint": "Play this message again for the whole table",
+      "Reveal": "Reveal",
+      "RevealHint": "Writes the clear text under the Morse on the player's sheet",
+      "Undecoded": "not decoded",
+      "GmHint": "GM view: what you write here is transmitted to this radio.",
+      "Thread": "Radio",
+      "PostitEdit": "Post-it: click to write on it",
+      "TuneHint": "Tuning: click for the next frequency, right click for the previous one",
+      "MorseTag": "Morse",
+      "Show": "Show to the players",
+      "StopShow": "Stop showing",
+      "ShownBy": "{from} shows you: {name}",
+      "Delete": "Delete this message",
+      "DeleteConfirm": "Delete this message from the radio's history? It cannot be undone.",
+      "Tear": "Tear this sheet off",
+      "TearConfirm": "Tear this sheet off the pad? The message leaves the radio's history.",
+      "Torn": "torn off",
+      "TornHint": "A player tore this sheet off the pad: it is no longer on the radio.",
+      "GmNotify": "Radio {radio} ({who}): {text}"
     }
   }
 }

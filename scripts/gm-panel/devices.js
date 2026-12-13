@@ -1,5 +1,5 @@
 import { DialogV2, MODES, MODULE_ID } from "../constants.js";
-import { allJammers, allWalkies, isWalkie, getPhoneData, iconOf, isFixed, isJammer, isNpcHeld, isSatellite, isSecure, modelLabel, modelOf, modeOf, phoneLabel, sharedUsers, unmarkPhone, unreadCount } from "../devices.js";
+import { allJammers, allRadios, allWalkies, isRadio, isWalkie, getPhoneData, iconOf, isFixed, isJammer, isNpcHeld, isSatellite, isSecure, modelLabel, modelOf, modeOf, phoneLabel, sharedUsers, unmarkPhone, unreadCount } from "../devices.js";
 import { channelOf } from "../walkie.js";
 import { editPhoneDialog, giveDialog } from "../dialogs.js";
 import { esc, norm } from "../util.js";
@@ -96,7 +96,8 @@ export const methods = {
     const byLabel = (a, b) => phoneLabel(a).localeCompare(phoneLabel(b));
     const jammers = allJammers().sort(byLabel);
     const walkies = allWalkies().sort(byLabel);
-    for (const p of [...phones, ...walkies, ...jammers]) {
+    const radios = allRadios().sort(byLabel);
+    for (const p of [...phones, ...walkies, ...radios, ...jammers]) {
       const g = groupOf(p);
       if (!groups.has(g.key)) groups.set(g.key, { ...g, devices: [] });
       const model = modelOf(p.phone);
@@ -126,6 +127,7 @@ export const methods = {
         pub: !!p.phone.pub,
         filter: messagesFilter(p, npcThreadsAll),
         jammer: isJammer(p.phone),
+        radio: isRadio(p.phone),
         noNumber: !!model.noNumber,
         channel: isWalkie(p.phone) ? String(channelOf(p.phone)).padStart(2, "0") : null,
         channelOn: isWalkie(p.phone) && modeOf(p.phone) !== "off",

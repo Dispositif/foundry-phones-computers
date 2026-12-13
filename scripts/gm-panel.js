@@ -1,6 +1,7 @@
 import { ApplicationV2, HandlebarsApplicationMixin, MODULE_ID, moduleVersion } from "./constants.js";
-import { allPhones, deadZoneScenes, getLog, isComputer, jammedScenes, phoneLabel } from "./devices.js";
+import { allPhones, allRadios, deadZoneScenes, getLog, isComputer, jammedScenes, phoneLabel } from "./devices.js";
 import { USE_CHANNELS, gmRadioChannels } from "./walkie.js";
+import { unseenMorse } from "./radio.js";
 import { newPhoneDialog } from "./dialogs.js";
 import { openPhone } from "./main.js";
 import { hangUpAll, pendingCalls } from "./ring.js";
@@ -112,6 +113,7 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
     this._state.filesQuery = el.querySelector("[name=filesQuery]")?.value ?? this._state.filesQuery;
     const box = (name) => el.querySelector(`[name=${name}]`);
     this._state.addToDir = box("addToDir")?.checked ?? this._state.addToDir;
+    this._state.morseDecoded = box("morseDecoded")?.checked ?? this._state.morseDecoded;
     this._state.dirName = box("dirName")?.value ?? this._state.dirName;
     this._state.dirSearch = box("dirSearch")?.value ?? this._state.dirSearch;
     this._state.dirPinNew = box("dirPinNew")?.checked ?? this._state.dirPinNew;
@@ -150,7 +152,7 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
       mode: st.mode,
       ...send,
       ...(tab === "inbox" ? this._inboxContext(phones, threads) : {}),
-      inboxUnread: threads.npc.reduce((n, th) => n + th.unread, 0),
+      inboxUnread: threads.npc.reduce((n, th) => n + th.unread, 0) + allRadios().reduce((n, p) => n + unseenMorse(p.phone), 0),
       ...this._watchContext(phones, threads),
       ...(tab === "devices" ? this._devicesContext(phones, threads) : {}),
       deviceCount: phones.length,

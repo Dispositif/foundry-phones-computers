@@ -1,12 +1,17 @@
 import { attChipHtml } from "../attachments.js";
 import { previewDoc } from "../files.js";
-import { allPhones, callsOn, displayName, findNpc, getLog, getPhoneData, gmName, holderName, iconOf, isMailStyle, isSecure, isUnknownNumber, keyFor, modelLabel, modelOf, npcDirectory, npcId, npcLabel, patchLog, phonesByNumber, sameConv, secureWith, setSecureWith, viaSatellite } from "../devices.js";
+import { allPhones, allRadios, callsOn, isFixed, displayName, findNpc, getLog, getPhoneData, gmName, holderName, iconOf, isMailStyle, isSecure, isUnknownNumber, keyFor, modelLabel, modelOf, npcDirectory, npcId, npcLabel, patchLog, phonesByNumber, sameConv, secureWith, setSecureWith, viaSatellite } from "../devices.js";
 import { sendSms } from "../messages.js";
 import { ring } from "../ring.js";
 import { esc, isMasked, nl2br, norm } from "../util.js";
 import { currentLang, t } from "../i18n.js";
 import { OPERATORS, SAT_OPERATORS } from "../names.js";
 import { bindDrop, THREAD_PAGE, pinnedDevices } from "./shared.js";
+import { deleteMorse, freqLabel, markMorseSeen, morseLog, onAir, replay, reveal, unseenMorse } from "../radio.js";
+import { encode } from "../morse.js";
+
+/** Morse messages shown per radio in the Messages tab. */
+const RADIO_BUBBLES = 8;
 
 /** Between agents: the other end(s) of a thread, each with their device icon. */
 function otherAgents(th) {
@@ -124,6 +129,27 @@ export const actions = {
 
   markAllSeen: async function () {
     for (const p of allPhones()) await patchLog(p.item, (e) => e.dir === "out" && e.seen === false, { seen: true });
+    for (const p of allRadios()) if (unseenMorse(p.phone)) await markMorseSeen(p.item);
+  },
+
+  // Morse radios: answer in Morse (Send tab, this radio as the recipient), play a message again, reveal one.
+  morseReply: function (event, target) {
+    const item = fromUuidSync(target.closest("[data-radio]")?.dataset.radio);
+    const phone = getPhoneData(item);
+    if (!item || !phone) return;
+    markMorseSeen(item);
+    const user = item.parent instanceof Actor ? game.users.find((u) => !u.isGM && u.character === item.parent) : null;
+    const place = isFixed(phone) && phone.sceneId ? phone.sceneId : null;
+    const where = user ? { sendKind: "agent", sendId: user.id } : place ? { sendKind: "place", sendId: place } : { sendKind: "other", sendId: null };
+    this._focusSend = true;
+    this._setState({ tab: "send", ...where, target: `radio:${item.uuid}`, text: "" });
+  },
+  morseReplay: function (event, target) { replay(target.closest("[data-radio]")?.dataset.radio, target.dataset.entry); },
+  morseReveal: function (event, target) { reveal(target.closest("[data-radio]")?.dataset.radio, target.dataset.entry); },
+  morseDelete: function (event, target) { deleteMorse(target.closest("[data-radio]")?.dataset.radio, target.dataset.entry); },
+  morseSeen: function (event, target) {
+    const item = fromUuidSync(target.closest("[data-radio]")?.dataset.radio);
+    if (item) markMorseSeen(item);
   },
 
   openAttDoc: function (event, target) { previewDoc(target.dataset.uuid, target.textContent.trim()); }
@@ -163,9 +189,11 @@ export const methods = {
       npcFocus = { name, number: npc?.name ? npc.number : dev?.number ?? "", sender: npc ? npc.name || npc.number : dev?.number ?? th?.key ?? "", agents: reachable.map((u) => ({ id: u.id, name: u.character.name, img: u.character.img })) };
     }
     const inbox = shown.slice(0, st.inboxLimit).map((th) => this._threadView(th));
-    const inboxUnread = npcThreads.reduce((n, th) => n + th.unread, 0);
+    const radioThreads = st.inboxNpc ? [] : this._radioThreads(st.inboxAgent);
+    const inboxUnread = npcThreads.reduce((n, th) => n + th.unread, 0) + radioThreads.reduce((n, r) => n + r.unread, 0);
     return {
       inbox,
+      radioThreads,
       inboxAgents,
       inboxAllAgents: !st.inboxAgent,
       pinned,
@@ -175,6 +203,46 @@ export const methods = {
       npcThreadCount: npcThreads.length,
       agentThreadCount: agentThreads.length
     };
+  },
+
+  /**
+   * Morse radios with messages: their holder, the messages both ways (clear text, the Morse below),
+   * Replay on the GM's, Reveal on an undecoded one, Reply in Morse. Unread ones first, then by activity.
+   */
+  _radioThreads(agentId = null) {
+    const out = [];
+    for (const p of allRadios()) {
+      if (agentId && p.actor?.id !== agentId) continue;
+      const log = morseLog(p.phone);
+      if (!log.length) continue;
+      const unread = unseenMorse(p.phone);
+      out.push({
+        uuid: p.item.uuid,
+        label: p.phone.label,
+        who: holderName(p.item, p.phone),
+        icon: iconOf(p.phone),
+        unread,
+        t: log.at(-1).t ?? 0,
+        onAir: onAir(p.item.uuid),
+        more: Math.max(0, log.length - RADIO_BUBBLES),
+        bubbles: log.slice(-RADIO_BUBBLES).map((e) => ({
+          id: e.id,
+          dir: e.dir,
+          text: e.text,
+          code: encode(e.text),
+          freq: freqLabel(e.freq),
+          // Replay: only what the GM sent.
+          replay: e.dir === "in",
+          torn: !!e.torn,
+          unseen: e.dir === "out" && e.seen === false,
+          // Sent by the GM without the clear text: a Reveal button.
+          hidden: e.dir === "in" && !e.decoded && !e.revealed,
+          ago: timeAgo(e.t),
+          when: e.t ? new Date(e.t).toLocaleString(currentLang()) : ""
+        }))
+      });
+    }
+    return out.sort((a, b) => (b.unread > 0) - (a.unread > 0) || b.t - a.t);
   },
 
   /** One thread as the Messages and Intel tabs show it. */

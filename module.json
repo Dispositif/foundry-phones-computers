@@ -40,7 +40,8 @@
     "styles/tablet.css",
     "styles/scifi.css",
     "styles/catalog.css",
-    "styles/bank.css"
+    "styles/bank.css",
+    "styles/radio.css"
   ],
   "socket": true,
   "languages": [

@@ -11,10 +11,11 @@
 import { LEGACY_IDS, MODULE_ID, SHEET_ID, SOCKET } from "./constants.js";
 import { DIRECTORY_SAMPLE } from "./directory-sample.js";
 import { ensureDeviceItems, openSystemSheet, registerPhoneSheet } from "./item-sheet.js";
-import { MODELS, allPhones, createPhone, freeNpcNumber, freezeLooks, migrateModelKeys, migrateNeural, migrateSatphones, getPhoneData, isComputer, isFixed, isJammer, isPager, isWalkie, modelOf, markPhone, npcDirectory, randomAddress, saveNpc, sharedUsers } from "./devices.js";
+import { MODELS, allPhones, createPhone, freeNpcNumber, freezeLooks, migrateModelKeys, migrateNeural, migrateSatphones, getPhoneData, isComputer, isFixed, isJammer, isPager, isRadio, isWalkie, modelOf, markPhone, npcDirectory, randomAddress, saveNpc, sharedUsers } from "./devices.js";
 import { openPager } from "./pager.js";
 import { myJammers, openJammer, registerJammerHooks } from "./jammer.js";
 import { myWalkies, openWalkie, registerWalkie } from "./walkie.js";
+import { myRadios, openRadio, registerRadio } from "./radio.js";
 import { editPhoneDialog, giveDialog, newPhoneDialog, transferPhone } from "./dialogs.js";
 import { myPhones, updateFab } from "./fab.js";
 import { PhonePanel } from "./gm-panel.js";
@@ -78,13 +79,15 @@ export function openPhone(phoneUuid = null) {
   if (phoneUuid && isJammer(getPhoneData(fromUuidSync(phoneUuid)))) return openJammer(phoneUuid);
   // A walkie-talkie neither: its radio window.
   if (phoneUuid && isWalkie(getPhoneData(fromUuidSync(phoneUuid)))) return openWalkie(phoneUuid);
+  // A Morse radio: the set and its paper pad.
+  if (phoneUuid && isRadio(getPhoneData(fromUuidSync(phoneUuid)))) return openRadio(phoneUuid);
   if (!game.user.isGM) {
     // A pager has its own window, next to the phone.
     if (phoneUuid && isPager(getPhoneData(fromUuidSync(phoneUuid)))) return openPager(phoneUuid, { latest: true });
     const mine = myPhones();
     if (!phoneUuid && mine.length && mine.every((p) => isPager(p.phone))) return mine.map((p) => openPager(p.item.uuid));
-    if (!phoneUuid && !mine.length && (myJammers().length || myWalkies().length)) {
-      return [...myWalkies().map((p) => openWalkie(p.item.uuid)), ...myJammers().map((p) => openJammer(p.item.uuid))];
+    if (!phoneUuid && !mine.length && (myJammers().length || myWalkies().length || myRadios().length)) {
+      return [...myWalkies().map((p) => openWalkie(p.item.uuid)), ...myRadios().map((p) => openRadio(p.item.uuid)), ...myJammers().map((p) => openJammer(p.item.uuid))];
     }
   }
   const app = PlayerPhone.instance ?? new PlayerPhone();
@@ -113,6 +116,7 @@ Hooks.once("init", () => {
   registerEnrichers();
   registerJammerHooks();
   registerWalkie();
+  registerRadio();
   registerPhoneSheet();
   // Templates: {{spt "Key" var=value}} and {{sptn "Key" n}} use the module's texts (Foundry's language).
   Handlebars.registerHelper("spt", (key, options) => t(key, options?.hash ?? {}));
@@ -608,16 +612,16 @@ function markSceneDevices(root) {
   for (const item of game.items) {
     const phone = getPhoneData(item);
     if (!phone?.sceneId || !isFixed(phone)) continue;
-    // Terminals and ship consoles share the terminal icon.
-    const kind = isComputer(phone) ? "desktop" : "landline";
-    const entry = byScene.get(phone.sceneId) ?? { landline: [], desktop: [] };
+    // Terminals and ship consoles share the terminal icon; a radio station has its own.
+    const kind = isRadio(phone) ? "radio" : isComputer(phone) ? "desktop" : "landline";
+    const entry = byScene.get(phone.sceneId) ?? { landline: [], desktop: [], radio: [] };
     entry[kind].push(phone.label || item.name);
     byScene.set(phone.sceneId, entry);
   }
   for (const li of root?.querySelectorAll("li[data-entry-id], li[data-document-id]") ?? []) {
     const entry = byScene.get(entryId(li));
     if (!entry || li.querySelector(".spt-scene-devs")) continue;
-    const icons = ["landline", "desktop"].filter((k) => entry[k].length)
+    const icons = ["landline", "desktop", "radio"].filter((k) => entry[k].length)
       .map((k) => `<i class="fas ${MODELS[k].icon}" title="${esc(`${MODELS[k].label} — ${entry[k].join(", ")}`)}"></i>`).join("");
     li.insertAdjacentHTML("beforeend", `<span class="spt-scene-devs">${icons}</span>`);
   }

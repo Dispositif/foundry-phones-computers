@@ -1,7 +1,8 @@
 import { attChipHtml, pickImage } from "../attachments.js";
 import { MASKED, MODULE_ID } from "../constants.js";
-import { callsOn, carriedPhone, createPhone, findNpc, getLog, getPhoneData, hasSignal, holders, iconOf, isFixed, isNpcHeld, isSatellite, isSecure, landlineUsers, modelLabel, modelOf, modeOf, msgOn, newTheme, npcDirectory, npcLabel, phoneLabel, randomAddress, saveNpc, userDeadZone, viaSatellite } from "../devices.js";
+import { allRadios, callsOn, carriedPhone, isRadio, createPhone, findNpc, getLog, getPhoneData, hasSignal, holders, iconOf, isFixed, isNpcHeld, isSatellite, isSecure, landlineUsers, modelLabel, modelOf, modeOf, msgOn, newTheme, npcDirectory, npcLabel, phoneLabel, randomAddress, saveNpc, userDeadZone, viaSatellite } from "../devices.js";
 import { startGmTalk, stopGmTalk } from "../walkie.js";
+import { gmTransmit } from "../radio.js";
 import { newPhoneDialog, quickKinds } from "../dialogs.js";
 import { copyJournalLink } from "../journal-links.js";
 import { sendSms } from "../messages.js";
@@ -50,6 +51,7 @@ export const actions = {
   ringSecure: function () { this._doRing(true); },
   smsSecure: function () { this._doSms(true); },
   sms: function () { this._doSms(); },
+  morseSend: function () { this._doMorse(); },
   copyLink: function () {
     this._readForm();
     copyJournalLink(this._state);
@@ -108,10 +110,15 @@ export const methods = {
       const label = ps.length > 1 ? `${n} — ${ps.map((p) => p.actor?.name ?? "?").join(" + ")} (${t("Gm.Cloned")})` : phoneLabel(ps[0]);
       return { value: `phone:${n}`, label, icon: iconOf(ps[0].phone), selected: this._state.target === `phone:${n}` };
     });
+    // Morse radios (no number): reached by their item, the GM transmits to them in Morse.
+    const radios = allRadios().filter((p) => !isNpcHeld(p));
+    for (const p of radios.filter((p) => !onCard(p)).sort((a, b) => rank(a) - rank(b))) {
+      targetDevices.push({ value: `radio:${p.item.uuid}`, label: phoneLabel(p), icon: iconOf(p.phone), selected: this._state.target === `radio:${p.item.uuid}` });
+    }
 
     // Send: an agent, or a place where agents are, then one of its devices.
     const places = new Map();
-    for (const p of phones) {
+    for (const p of [...phones, ...radios]) {
       if (!isFixed(p.phone) || !game.scenes.get(p.phone.sceneId) || !landlineUsers(p.phone).length) continue;
       if (!places.has(p.phone.sceneId)) places.set(p.phone.sceneId, { id: p.phone.sceneId, name: game.scenes.get(p.phone.sceneId).name, devices: [] });
       places.get(p.phone.sceneId).devices.push(p);
@@ -126,9 +133,9 @@ export const methods = {
     if (!validKind) Object.assign(st, reachable.length ? { sendKind: "agent", sendId: reachable[0].id } : { sendKind: "other", sendId: null });
     const sendUser = st.sendKind === "agent" ? game.users.get(st.sendId) : null;
     let tiles = [];
-    if (sendUser) tiles = phones.filter((p) => p.actor?.id === sendUser.character.id && !modelOf(p.phone).fixed);
+    if (sendUser) tiles = [...phones, ...radios].filter((p) => p.actor?.id === sendUser.character.id && !isFixed(p.phone));
     else if (st.sendKind === "place") tiles = places.get(st.sendId).devices;
-    const tileValue = (p) => `phone:${p.phone.number}`;
+    const tileValue = (p) => (isRadio(p.phone) ? `radio:${p.item.uuid}` : `phone:${p.phone.number}`);
     if (st.sendKind === "other") {
       if (!targetDevices.some((d) => d.value === st.target)) st.target = targetDevices[0]?.value ?? "";
     } else if (!tiles.some((p) => tileValue(p) === st.target)) {
@@ -153,7 +160,7 @@ export const methods = {
       label: p.phone.label,
       icon: iconOf(p.phone),
       // An agent's device: its number or address; a place's: who is there.
-      sub: st.sendKind === "place" ? landlineUsers(p.phone).map((u) => u.character?.name ?? u.name).join(", ") : dzOff(p) ? t("Scene.DeadZone") : p.phone.number,
+      sub: st.sendKind === "place" ? landlineUsers(p.phone).map((u) => u.character?.name ?? u.name).join(", ") : isRadio(p.phone) ? modelLabel(p.phone) : dzOff(p) ? t("Scene.DeadZone") : p.phone.number,
       deadZone: dzOff(p),
       // Switched off: a small red "no entry" sign on the tile.
       off: modeOf(p.phone) === "off",
@@ -215,6 +222,9 @@ export const methods = {
     const tpUser = kind === "user" ? carriedPhone(game.users.get(id), this._state.mode === "call" ? "call" : "message") : null;
     const canSecure = [...tp, ...(tpUser ? [tpUser] : [])].some((p) => isSecure(p.phone));
     return {
+      // A Morse radio: a text, "Decoded", and the transmit button (no sender, no call).
+      morse: kind === "radio",
+      morseDecoded: st.morseDecoded !== false,
       messaging,
       canSecure,
       targetDevices,
@@ -362,6 +372,17 @@ export const methods = {
     await sendSms(this._state.target, this._state.text, { sender: this._normSender(), att: this._state.att, secure });
     this._state.text = "";
     this._state.att = null;
+    this._skipRead = true;
+    this.render();
+  },
+
+  /** Morse radio: the text is transmitted in Morse to the radio, for the whole table to hear. */
+  async _doMorse() {
+    this._readForm();
+    const [kind, uuid] = (this._state.target ?? "").split(/:(.*)/s);
+    if (kind !== "radio") return ui.notifications.warn(t("Warn.NoRecipient"));
+    if (!(await gmTransmit(uuid, this._state.text, { decoded: this._state.morseDecoded !== false }))) return;
+    this._state.text = "";
     this._skipRead = true;
     this.render();
   },

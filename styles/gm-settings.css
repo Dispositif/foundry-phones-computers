@@ -127,9 +127,10 @@
 /* Satellite */
 .spt-sat-badge { color: #c98a00; }
 /* Brick and satellite phone icons (no Font Awesome glyph): the drawing as a mask, in the text color */
-.spt-ico-brick::before, .spt-ico-satphone::before { content: ""; display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.15em; background: currentColor; -webkit-mask: var(--spt-ico) center / contain no-repeat; mask: var(--spt-ico) center / contain no-repeat; }
+.spt-ico-brick::before, .spt-ico-satphone::before, .spt-ico-radio::before { content: ""; display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.15em; background: currentColor; -webkit-mask: var(--spt-ico) center / contain no-repeat; mask: var(--spt-ico) center / contain no-repeat; }
 .spt-ico-brick { --spt-ico: url("../icons/brick.svg"); }
 .spt-ico-satphone { --spt-ico: url("../icons/satphone.svg"); }
+.spt-ico-radio { --spt-ico: url("../icons/radio.svg"); }
 /* GM satellite window: establish (green), whole scene (discreet green), not found (red) */
 .spt-sat-dialog .form-footer button[data-action="ok"] { background: #2e9e4f; border-color: #237a3c; color: #fff; }
 .spt-sat-dialog .form-footer button[data-action="scene"] { background: rgba(47,125,62,0.18); border-color: #4c8a5a; color: inherit; }

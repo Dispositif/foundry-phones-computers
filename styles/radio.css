@@ -1,0 +1,242 @@
+/* Phones & Computers — Morse radio: HF set (suitcase or fixed station) and its paper pad. Pure CSS. */
+
+/* Handwriting and typewriter fonts, bundled (fonts/, licences there and in CREDITS.md). */
+@font-face { font-family: "SPT Caveat"; src: url("../fonts/Caveat.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: "SPT Special Elite"; src: url("../fonts/SpecialElite.woff2") format("woff2"); font-display: swap; }
+
+.spt-radio-window {
+  --rd-hand: "SPT Caveat", "Bradley Hand", "Segoe Print", cursive;
+  --rd-type: "SPT Special Elite", "American Typewriter", "Courier New", monospace;
+  --rd-ink: #24346e;
+  --rd-pencil: #5b5b5b;
+  --rd-red: #b3261e;
+}
+/* Transparent window and title bar: only the set and the pad show. Its width zooms the content (--rd-zoom). */
+.application.spt-radio-window:not(.minimized) { background: transparent; border: none; box-shadow: none; overflow: visible; }
+.spt-radio-window:not(.minimized) > .window-header { background: transparent; border: none; color: #f1ead6; text-shadow: 0 1px 3px #000, 0 0 6px rgba(0,0,0,0.8); }
+.spt-radio-window:not(.minimized) > .window-header .header-control { text-shadow: inherit; }
+.spt-radio-window:not(.minimized) > .window-content { padding: 0; overflow: visible; background: transparent; }
+.spt-radio-window .window-resize-handle { filter: drop-shadow(0 0 2px #000); }
+.spt-radio { display: flex; gap: 18px; align-items: flex-start; padding: 6px 16px 16px; user-select: none; zoom: var(--rd-zoom, 1); }
+
+/* ---------- The set ---------- */
+.spt-radio-set { flex: 0 0 430px; display: flex; flex-direction: column; }
+/* Suitcase: two halves of the shell, each with its own rim, a very dark seam between them. */
+.look-suitcase .spt-radio-set { border-radius: 12px; box-shadow: 0 0 0 1px #120f0a, 0 16px 30px rgba(0,0,0,0.6); }
+.look-suitcase .spt-radio-lid, .look-suitcase .spt-radio-face { border: 9px solid #3b3326; }
+.look-suitcase .spt-radio-lid {
+  height: 238px; border-bottom-width: 8px; border-radius: 12px 12px 0 0; border-color: #4a4130 #3b3326 #2c261b;
+  box-shadow: inset 0 0 18px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(0,0,0,0.5);
+}
+.look-suitcase .spt-radio-face { border-top-width: 8px; border-radius: 0 0 12px 12px; border-color: #3f372a #332c21 #241f16; }
+.look-suitcase .spt-radio-face::after { content: ""; position: absolute; left: -9px; right: -9px; top: -11px; height: 3px; background: #050403; box-shadow: 0 1px 0 rgba(255,255,255,0.06); }
+
+/* Lid: olive canvas, the code card glued in, a post-it on it */
+.spt-radio-lid {
+  position: relative; height: 220px; border-radius: 8px 8px 2px 2px;
+  background:
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.035) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(-45deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 5px),
+    linear-gradient(180deg, #5f6640, #474d2f);
+  box-shadow: inset 0 0 18px rgba(0,0,0,0.55);
+}
+.spt-radio-card {
+  position: absolute; left: 18px; top: 14px; width: 250px; padding: 8px 10px 9px;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-flow: column; grid-template-rows: repeat(12, auto); column-gap: 10px;
+  background: linear-gradient(175deg, #efe5c8, #e3d6b2); color: #2b251b; transform: rotate(-1.2deg);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.45), inset 0 0 12px rgba(120,90,40,0.18);
+  font: 11px/14px var(--rd-type);
+}
+.spt-radio-card span { display: flex; gap: 6px; white-space: nowrap; }
+.spt-radio-card b { width: 10px; font-weight: normal; }
+.spt-radio-card i { font-style: normal; letter-spacing: 1px; }
+.spt-radio .spt-radio-postit {
+  position: absolute; right: 16px; top: 34px; width: 128px; height: 118px; min-height: 0; padding: 12px 10px 10px; margin: 0;
+  border: none; border-radius: 0; outline: none; resize: none; overflow: hidden;
+  background: linear-gradient(170deg, #fbe98a, #f2d65a); color: #2d2a1c; transform: rotate(3deg);
+  box-shadow: 0 6px 10px -4px rgba(0,0,0,0.6); font: 19px/21px var(--rd-hand); white-space: pre-wrap; overflow-wrap: anywhere; cursor: text;
+}
+.spt-radio .spt-radio-postit:focus { box-shadow: 0 6px 10px -4px rgba(0,0,0,0.6), 0 0 0 2px rgba(255,255,255,0.35); }
+
+/* Faceplate: brushed metal, screws, meter, dial, knobs */
+.spt-radio-face {
+  position: relative; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 12px; border-radius: 4px;
+  background:
+    radial-gradient(circle at 9px 9px, #2c2e2a 2px, #8d918a 3px, transparent 4px),
+    radial-gradient(circle at calc(100% - 9px) 9px, #2c2e2a 2px, #8d918a 3px, transparent 4px),
+    radial-gradient(circle at 9px calc(100% - 9px), #2c2e2a 2px, #8d918a 3px, transparent 4px),
+    radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), #2c2e2a 2px, #8d918a 3px, transparent 4px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #6d7266, #4d5248);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -2px 4px rgba(0,0,0,0.4);
+  color: #e4e6dc; font: bold 9px/1 sans-serif; letter-spacing: 0.08em;
+}
+.spt-radio-top { display: flex; align-items: center; gap: 16px; }
+.spt-radio-meter {
+  position: relative; flex: 0 0 150px; height: 74px; border-radius: 6px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 120%, #f3ecd2, #dccfa6); box-shadow: inset 0 0 0 2px #1d1e1b, inset 0 3px 8px rgba(0,0,0,0.45);
+}
+.spt-radio-meter-scale i { position: absolute; left: 50%; bottom: -46px; width: 1px; height: 104px; transform-origin: 50% 100%; transform: rotate(var(--a)); }
+.spt-radio-meter-scale i::before { content: ""; position: absolute; top: 0; left: 0; width: 1px; height: 9px; background: #3b3426; }
+.spt-radio-meter-scale i:nth-child(n+9)::before { background: var(--rd-red); width: 2px; }
+.spt-radio-needle {
+  position: absolute; left: calc(50% - 1px); bottom: -46px; width: 2px; height: 108px; background: linear-gradient(#111 60%, transparent 60%);
+  transform-origin: 50% 100%; transform: rotate(-46deg); transition: transform 120ms ease-out;
+}
+.spt-radio-meter small { position: absolute; left: 8px; bottom: 6px; color: #3b3426; font: bold 10px/1 var(--rd-type); }
+.spt-radio.tone-on .spt-radio-needle { transform: rotate(28deg); transition-duration: 45ms; }
+.spt-radio.air-in .spt-radio-needle, .spt-radio.air-out .spt-radio-needle { transform: rotate(-30deg); }
+.spt-radio.air-in.tone-on .spt-radio-needle, .spt-radio.air-out.tone-on .spt-radio-needle { transform: rotate(30deg); }
+.spt-radio-lamps { display: grid; grid-template-columns: auto auto; align-items: center; gap: 8px 6px; }
+.spt-radio-lamp { width: 15px; height: 15px; border-radius: 50%; box-shadow: inset 0 2px 3px rgba(0,0,0,0.7), 0 0 0 2px #26281f; }
+.spt-radio-lamp.tx { background: #4a1210; }
+.spt-radio-lamp.rx { background: #123a1b; }
+.spt-radio.tx-on .spt-radio-lamp.tx { background: #ff4a3a; box-shadow: 0 0 12px #ff4a3a, 0 0 0 2px #26281f; }
+.spt-radio.rx-on .spt-radio-lamp.rx { background: #45e06a; box-shadow: 0 0 12px #45e06a, 0 0 0 2px #26281f; }
+.spt-radio-dial { display: flex; align-items: center; gap: 8px; }
+.spt-radio-dial-scale {
+  position: relative; flex: 1; height: 30px; margin: 0 6px; border-radius: 3px;
+  background: linear-gradient(#141612, #262a22); box-shadow: inset 0 2px 5px #000, 0 1px 0 rgba(255,255,255,0.15);
+  background-image: repeating-linear-gradient(90deg, rgba(240,230,190,0.55) 0 1px, transparent 1px 7.6%), linear-gradient(#141612, #262a22);
+  background-size: 100% 7px, auto; background-repeat: no-repeat; background-position: 0 100%, 0 0;
+}
+.spt-radio-dial-scale span { position: absolute; top: 5px; transform: translateX(-50%); color: #efe4bf; font: 11px/1 var(--rd-type); }
+.spt-radio-pointer { position: absolute; top: 2px; bottom: 2px; width: 2px; margin-left: -1px; background: #ff3b2b; box-shadow: 0 0 4px rgba(255,59,43,0.8); transition: left 400ms ease-in-out; }
+.spt-radio-controls { display: flex; align-items: flex-end; gap: 22px; }
+.spt-radio-knob { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.spt-radio-knob span {
+  position: relative; width: 42px; height: 42px; border-radius: 50%; transform: rotate(var(--rot, 0deg)); transition: transform 300ms ease-in-out;
+  background: repeating-conic-gradient(#2a2a27 0 8deg, #121211 8deg 16deg); box-shadow: 0 3px 4px rgba(0,0,0,0.6), inset 0 0 0 6px #1b1b19;
+}
+.spt-radio-knob span[data-action] { cursor: pointer; }
+.spt-radio-knob span[data-action]:focus-visible { outline: 2px solid rgba(255,255,255,0.5); outline-offset: 2px; }
+.spt-radio-knob span::after { content: ""; position: absolute; left: calc(50% - 1px); top: 4px; width: 2px; height: 11px; border-radius: 1px; background: #e8e2cc; }
+
+/* ---------- Fixed station: a rack set, the card and the post-it pinned beside it ---------- */
+.look-station .spt-radio-lid {
+  height: 200px; margin-bottom: 12px; border-radius: 3px;
+  background: radial-gradient(circle, rgba(60,35,10,0.35) 1px, transparent 1.5px) 0 0 / 7px 7px, linear-gradient(160deg, #b88d5a, #9a7244);
+  box-shadow: 0 0 0 6px #5a4128, 0 8px 18px rgba(0,0,0,0.5), inset 0 0 14px rgba(0,0,0,0.35);
+}
+.look-station .spt-radio-card::before, .look-station .spt-radio-postit::before {
+  content: ""; position: absolute; top: -4px; left: 50%; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff8a7a, #a3170c); box-shadow: 0 2px 2px rgba(0,0,0,0.5);
+}
+.look-station .spt-radio-card { top: 22px; }
+.look-station .spt-radio-postit { top: 30px; transform: rotate(-2deg); }
+.look-station .spt-radio-face {
+  border-left: 18px solid #2c2f31; border-right: 18px solid #2c2f31; border-radius: 2px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #4a4f53, #33373a);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 14px 26px rgba(0,0,0,0.55), -18px 0 0 -9px #1a1c1d, 18px 0 0 -9px #1a1c1d;
+}
+.look-station .spt-radio-face::before, .look-station .spt-radio-face::after {
+  content: ""; position: absolute; top: 14px; bottom: 14px; width: 6px;
+  background: radial-gradient(circle, #0c0d0e 2.5px, transparent 3px) 0 0 / 6px 28px;
+}
+.look-station .spt-radio-face::before { left: -12px; }
+.look-station .spt-radio-face::after { right: -12px; }
+
+/* ---------- The paper pad ---------- */
+/* The pad: as tall as the set; the sheet inside scrolls when a message is too long even in small writing. */
+.spt-radio-paper {
+  position: relative; flex: 1; align-self: stretch; min-height: 380px; border-radius: 2px;
+  background:
+    linear-gradient(90deg, transparent 34px, rgba(200,60,60,0.45) 34px 35px, transparent 35px),
+    repeating-linear-gradient(180deg, transparent 0 25px, rgba(90,120,170,0.35) 25px 26px),
+    linear-gradient(170deg, #fbf6e4, #efe6c9);
+  background-position: 0 0, 0 4px, 0 0;
+  box-shadow: 0 10px 22px rgba(0,0,0,0.55), inset 0 0 30px rgba(140,110,50,0.15);
+  transform: rotate(1.8deg); user-select: text;
+}
+.spt-radio-freq { position: absolute; top: 6px; right: 18px; color: var(--rd-ink); opacity: 0.75; font: 17px/1 var(--rd-hand); }
+.spt-radio-sheet {
+  position: absolute; inset: 30px 12px 40px 46px; padding-right: 6px; overflow-y: auto; overflow-x: hidden;
+  scrollbar-width: thin; scrollbar-color: rgba(110,90,55,0.35) transparent;
+}
+.spt-radio-sheet::-webkit-scrollbar { width: 5px; }
+.spt-radio-sheet::-webkit-scrollbar-thumb { border-radius: 3px; background: rgba(110,90,55,0.35); }
+.spt-radio-sheet.blank { overflow: visible; }
+.spt-radio-hand, .spt-radio-pencil { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.spt-radio-hand { font: calc(25px * var(--rd-fs, 1))/calc(26px * var(--rd-fs, 1)) var(--rd-hand); color: var(--rd-ink); }
+.spt-radio-pencil { margin-bottom: 26px; font: 700 calc(23px * var(--rd-fs, 1))/calc(26px * var(--rd-fs, 1)) var(--rd-hand); color: var(--rd-pencil); letter-spacing: 1px; }
+/* Received: one column per character, the Morse above, the letter under it; words stay on one line. */
+.spt-radio-sheet.in .spt-radio-pencil { display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 10px; row-gap: 8px; margin-bottom: 0; }
+.spt-radio-word { display: inline-flex; gap: 7px; white-space: nowrap; }
+.spt-radio-ch { display: inline-flex; flex-direction: column; align-items: center; min-width: 12px; }
+.spt-radio-grp { white-space: nowrap; }
+.spt-radio-grp i { font-style: normal; }
+.spt-radio-ltr { font: 400 calc(25px * var(--rd-fs, 1))/calc(24px * var(--rd-fs, 1)) var(--rd-hand); color: var(--rd-ink); }
+.spt-radio-sep { opacity: 0.45; }
+.spt-radio-sheet .todo { visibility: hidden; }
+.spt-radio-sheet.live .cur { background: linear-gradient(transparent 35%, rgba(255,214,64,0.75) 35% 85%, transparent 85%); }
+.spt-radio-sheet.out.live .done { opacity: 0.35; }
+.spt-radio-sheet textarea {
+  width: 100%; height: calc(100% - 44px); padding: 0; border: none; outline: none; resize: none; background: transparent; box-shadow: none;
+  font: calc(25px * var(--rd-fs, 1))/calc(26px * var(--rd-fs, 1)) var(--rd-hand); color: var(--rd-ink);
+  scrollbar-width: thin; scrollbar-color: rgba(110,90,55,0.35) transparent;
+}
+.spt-radio-sheet textarea::placeholder { color: rgba(36,52,110,0.35); }
+.spt-radio-sheet textarea:focus { box-shadow: none; }
+/* The SENT mark, a stamp in red ink */
+.spt-radio-stamp {
+  display: inline-block; width: auto; min-height: 0; padding: 4px 12px; border: 3px double var(--rd-red); border-radius: 4px;
+  background: transparent; color: var(--rd-red); font: 20px/1.1 var(--rd-type); letter-spacing: 0.12em; transform: rotate(-4deg);
+}
+/* Transmit: the Morse key lying at the foot of the page (the radio's icon), grey and discreet. */
+.spt-radio .spt-radio-transmit {
+  position: absolute; right: 0; bottom: -6px; width: 96px; height: 52px; min-height: 0; padding: 0; border: none; border-radius: 4px;
+  background: transparent; box-shadow: none; transform: rotate(-3deg); cursor: pointer;
+}
+.spt-radio-keyimg {
+  display: block; width: 100%; height: 100%;
+  background: linear-gradient(170deg, #8d8f91, #4f5254 55%, #3a3c3e);
+  -webkit-mask: url("../icons/radio.svg") center / contain no-repeat; mask: url("../icons/radio.svg") center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.35)); opacity: 0.75; transition: opacity 150ms, transform 150ms;
+}
+.spt-radio .spt-radio-transmit:hover:not(:disabled) { background: transparent; box-shadow: none; }
+.spt-radio .spt-radio-transmit:hover:not(:disabled) .spt-radio-keyimg, .spt-radio .spt-radio-transmit:focus-visible .spt-radio-keyimg { opacity: 1; transform: translateY(1px); }
+.spt-radio .spt-radio-transmit:focus-visible { outline: 1px dashed rgba(60,60,60,0.5); }
+.spt-radio .spt-radio-transmit:disabled { opacity: 0.6; cursor: default; animation: spt-radio-blink 0.9s steps(2, start) infinite; }
+.spt-radio-stamp { position: absolute; right: 8px; bottom: 6px; opacity: 0.7; transform: rotate(-9deg); pointer-events: none; }
+@keyframes spt-radio-blink { 50% { opacity: 0.25; } }
+/* A copy shown by someone else: read only, its page follows theirs. */
+.spt-radio-viewer .spt-radio-nav button { visibility: hidden; }
+.spt-radio-viewer .spt-radio-postit { cursor: default; }
+.spt-radio-window .window-header .spt-radio-show.active { color: #ffd34a; }
+.spt-radio .spt-radio-del {
+  position: absolute; top: 4px; left: 8px; width: 22px; height: 22px; min-height: 0; padding: 0; border: none; background: transparent; box-shadow: none;
+  color: rgba(60,50,30,0.35); font-size: 12px; cursor: pointer;
+}
+.spt-radio .spt-radio-del:hover { color: var(--rd-red); background: transparent; }
+.spt-radio-count { position: absolute; left: 0; bottom: 6px; color: var(--rd-pencil); opacity: 0.8; font: 700 17px/1 var(--rd-hand); }
+.spt-radio-decoded { position: absolute; left: 0; bottom: 12px; display: flex; align-items: center; gap: 4px; color: #4b3f2a; font: 14px/1 var(--rd-type); }
+/* GM view: the hint at the head of the pad, the sheet they write to the radio on in light pink. */
+.spt-radio-gmhint { position: absolute; left: 0; top: -24px; max-width: 72%; margin: 0; color: rgba(90,40,50,0.7); font: 11px/1.2 sans-serif; }
+.spt-radio-paper:has(.spt-radio-sheet.blank .spt-radio-gmhint) {
+  background:
+    linear-gradient(90deg, transparent 34px, rgba(200,60,60,0.45) 34px 35px, transparent 35px),
+    repeating-linear-gradient(180deg, transparent 0 25px, rgba(150,90,120,0.3) 25px 26px),
+    linear-gradient(170deg, #fdeef0, #f6dde2);
+  background-position: 0 0, 0 4px, 0 0;
+}
+.spt-radio-nav { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; align-items: center; gap: 10px; color: rgba(60,50,30,0.55); font: 13px/1 var(--rd-type); }
+.spt-radio-nav button { width: 22px; height: 22px; min-height: 0; padding: 0; border: none; background: transparent; color: rgba(60,50,30,0.6); font: 20px/1 serif; box-shadow: none; cursor: pointer; }
+.spt-radio-nav button:hover:not(:disabled) { color: #2b2418; background: transparent; }
+.spt-radio-nav button:disabled { opacity: 0.25; cursor: default; }
+
+/* ---------- Floating button and GM panel ---------- */
+#spt-phone-fab .spt-fab-radio.rx, #spt-phone-fab .spt-fab-room.spt-fab-radio-room.rx { background: #1f7a35 !important; color: #fff; animation: spt-fab-jam 1.2s ease-out infinite; }
+.spt-gm .spt-radio-thread .spt-morse-bb { max-width: 92%; }
+.spt-gm .spt-morse-label { display: inline-block; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: 0.72em; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.6; vertical-align: 1px; }
+.spt-gm .spt-morse-freq { opacity: 0.6; font-family: monospace; }
+.spt-gm .spt-morse-acts { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-size: 0.85em; }
+.spt-gm .spt-morse-acts a { cursor: pointer; }
+.spt-gm .spt-morse-acts .spt-morse-del { opacity: 0.45; }
+.spt-gm .spt-morse-acts .spt-morse-del:hover { opacity: 1; color: #e06a5c; }
+.spt-gm .spt-morse-bb.undecoded { border-style: dashed; }
+.spt-gm .spt-morse-tag { opacity: 0.7; font-style: italic; }
+.spt-gm .spt-radio-onair { color: #45e06a; animation: spt-radio-blink 0.9s steps(2, start) infinite; }
+.spt-gm .spt-morse-send textarea { width: 100%; }
+.spt-gm .spt-morse-decoded { display: flex; align-items: center; gap: 4px; white-space: nowrap; }

@@ -54,6 +54,12 @@ const BRANDS = {
       Kenwood: ["TK-%#0", "TH-%#"],
       Uniden: ["Bearcat %#0"],
       Realistic: ["TRC-%#"]
+    },
+    radio: {
+      Corvane: ["CV-%#", "Courier %0"],
+      Telvar: ["TV %#0"],
+      Brennick: ["BR-%#"],
+      Ostrand: ["Sentinel %"]
     }
   },
   modern: {
@@ -109,6 +115,11 @@ const BRANDS = {
       Midland: ["G%#", "XT%0"],
       Cobra: ["ACX%#0"],
       Kenwood: ["PKT-%#"]
+    },
+    radio: {
+      Halvik: ["HX-%#0", "Nomad %#"],
+      Arvenna: ["AV %#0"],
+      Quillon: ["Q-%#"]
     }
   },
   cyberpunk: {

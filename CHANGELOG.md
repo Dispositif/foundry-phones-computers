@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **Radio**: a Morse radio set (suitcase or fixed station) to exchange coded messages with the GM.
+
 ## 1.8.0 - On Air
 - **News app**: press articles from a GM journal, published on smartphones, pads and laptops (option on terminals).
 - **Notes app**: one note per device.

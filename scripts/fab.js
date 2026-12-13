@@ -1,7 +1,7 @@
 import { MODULE_ID } from "./constants.js";
 import { onRerender } from "./util.js";
 import { t, tn } from "./i18n.js";
-import { allPhones, deadZoneScenes, getLog, getPhoneData, holders, isFixed, isJammer, isPager, isWalkie, jammedScenes, landlineUsers, isJack, modeOf, modelOf, playerUnread, iconOf } from "./devices.js";
+import { allPhones, allRadios, deadZoneScenes, getLog, getPhoneData, holders, isFixed, isJammer, isPager, isRadio, isWalkie, jammedScenes, landlineUsers, isJack, modeOf, modelOf, playerUnread, iconOf } from "./devices.js";
 import { gmIncoming } from "./gm-actions.js";
 import { elapsed, liveCalls, liveOn } from "./live-call.js";
 import { openPanel, openPhone } from "./main.js";
@@ -10,6 +10,7 @@ import { hideDevice, shownDevice } from "./player-phone.js";
 import { JammerWindow, myActiveJammers } from "./jammer.js";
 import { airOf, gmRadioChannels, myWalkies, playersOnAir, startGmTalk, stopGmTalk, WalkieWindow } from "./walkie.js";
 import { frameKind } from "./frames.js";
+import { RadioWindow, myRadios, onAir, unseenMorse } from "./radio.js";
 import { gmIcon } from "./universes.js";
 /* -------------------------------------------- */
 /*  Floating button (players, and GM network)   */
@@ -85,8 +86,13 @@ export function updateFab() {
   const jammers = myActiveJammers();
   // Walkie-talkies: a satellite each (click = the radio window), lit while receiving.
   const walkies = myWalkies();
+  // Morse radios: a carried suitcase is a satellite; a fixed station is a room square, like the other
+  // installed devices (anyone in its scene uses it). Both light up while on the air.
+  const allMyRadios = myRadios();
+  const radios = allMyRadios.filter((p) => !isFixed(p.phone));
+  const roomRadios = allMyRadios.filter((p) => isFixed(p.phone));
   // Always shown to a player who has a device to use (no setting), hidden otherwise.
-  const wanted = personal.length + rooms.length + jammers.length + walkies.length > 0;
+  const wanted = personal.length + rooms.length + jammers.length + walkies.length + allMyRadios.length > 0;
   if (!wanted) return fab?.remove();
   if (!fab) fab = createFab();
   const before = fabPositions(fab);
@@ -123,9 +129,10 @@ export function updateFab() {
   }
 
   satelliteButtons(fab, others, { ringing: ringsHere });
-  roomButtons(fab, rooms, { unread: (p) => fabUnread(p.phone), ringing: ringsHere, live: onLine });
+  roomButtons(fab, [...rooms, ...roomRadios], { unread: (p) => (isRadio(p.phone) ? 0 : fabUnread(p.phone)), ringing: ringsHere, live: onLine });
   jammerButtons(fab, jammers);
   walkieButtons(fab, walkies);
+  radioButtons(fab, radios);
   layoutFab(fab);
   markOpen(fab);
   markNew(fab, mine);
@@ -289,6 +296,23 @@ function walkieButtons(fab, walkies) {
     b.title = p.phone.label;
   }
 }
+/** Small round button per Morse radio, lit while it transmits or receives. */
+function radioButtons(fab, radios) {
+  const keep = new Set(radios.map((p) => p.item.uuid));
+  for (const b of fab.querySelectorAll(".spt-fab-radio")) if (!keep.has(b.dataset.uuid)) b.remove();
+  for (const p of radios) {
+    let b = [...fab.querySelectorAll(".spt-fab-radio")].find((x) => x.dataset.uuid === p.item.uuid);
+    if (!b) {
+      b = fabButton("spt-fab-sat spt-fab-extra spt-fab-radio");
+      b.dataset.uuid = p.item.uuid;
+      b.querySelector("i").className = `fas ${iconOf(p.phone)}`;
+      fab.appendChild(b);
+    }
+    b.classList.toggle("rx", onAir(p.item.uuid));
+    b.title = p.phone.label;
+  }
+}
+
 // A transmission starts or stops: the walkie buttons light up or go dark.
 Hooks.on("sptWalkieAir", () => updateFab());
 
@@ -371,6 +395,9 @@ function roomButtons(fab, rooms, { unread, ringing = () => false, live = () => n
       fab.appendChild(b);
     }
     b.querySelector("i").className = `fas ${iconOf(p.phone)}`;
+    // A fixed Morse station: lit while it transmits or receives.
+    b.classList.toggle("spt-fab-radio-room", isRadio(p.phone));
+    b.classList.toggle("rx", isRadio(p.phone) && onAir(p.item.uuid));
     const u = unread(p);
     setFabBadge(b, u);
     b.classList.toggle("ringing", ringing(p));
@@ -400,6 +427,8 @@ function gmUnread(phones = allPhones()) {
   for (const p of phones) {
     for (const e of getLog(p.phone)) if (e.kind === "sms" && e.dir === "out" && !e.pj && !e.prep && e.seen === false) n++;
   }
+  // Morse messages from the radios, not read yet.
+  for (const p of allRadios()) n += unseenMorse(p.phone);
   return n;
 }
 
@@ -432,8 +461,8 @@ function updateGmFab() {
   for (const z of zones) main.title += `\n${t("Gm.DeadZoneChip", { scene: z.name })} (${z.who.join(", ")})`;
   // Devices installed on the scene the GM is viewing: one click opens their GM view.
   const sceneId = canvas?.scene?.id ?? game.user.viewedScene;
-  const rooms = sceneId ? allPhones().filter((p) => isFixed(p.phone) && p.phone.sceneId === sceneId) : [];
-  roomButtons(fab, rooms, { unread: (p) => gmUnread([p]) });
+  const rooms = sceneId ? [...allPhones(), ...allRadios()].filter((p) => isFixed(p.phone) && p.phone.sceneId === sceneId) : [];
+  roomButtons(fab, rooms, { unread: (p) => (isRadio(p.phone) ? unseenMorse(p.phone) : gmUnread([p])) });
   gmRadioButton(fab);
   layoutFab(fab);
   markOpen(fab);
@@ -521,7 +550,7 @@ export function createFab() {
         uuid = mainDevice(personal)?.item.uuid;
       }
       // A walkie-talkie's or a jammer's window: a second click closes it.
-      const walkie = uuid ? (WalkieWindow.windows.get(uuid) ?? JammerWindow.windows.get(uuid)) : null;
+      const walkie = uuid ? (WalkieWindow.windows.get(uuid) ?? JammerWindow.windows.get(uuid) ?? RadioWindow.windows.get(uuid)) : null;
       if (walkie?.rendered && !walkie.minimized) {
         walkie.close();
         uuid = null;
@@ -533,7 +562,7 @@ export function createFab() {
       }
       if (uuid) {
         const ph = getPhoneData(fromUuidSync(uuid));
-        if (!game.user.isGM && !isPager(ph) && !isJammer(ph) && !isWalkie(ph) && !isFixed(ph)) saveLastDevice(uuid);
+        if (!game.user.isGM && !isPager(ph) && !isJammer(ph) && !isWalkie(ph) && !isRadio(ph) && !isFixed(ph)) saveLastDevice(uuid);
         openPhone(uuid);
       }
     }

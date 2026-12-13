@@ -1,19 +1,19 @@
 import { feature } from "./features.js";
 import { DialogV2, MODULE_ID, SOCKET } from "./constants.js";
-import { DEFAULT_THEME, MODELS, directoryText, saveNpc, createPhone, newTheme, getPhoneData, markPhone, modeOf, modelImg, npcDirectory, npcLabel, phoneUsers, phonesByNumber, randomAddress, shownTheme, themeChoices, themeLabel } from "./devices.js";
+import { DEFAULT_THEME, MODELS, directoryText, fixedLook, isFixed, saveNpc, createPhone, newTheme, getPhoneData, markPhone, modeOf, modelImg, npcDirectory, npcLabel, phoneUsers, phonesByNumber, randomAddress, shownTheme, themeChoices, themeLabel } from "./devices.js";
 import { modelAllowed, satellitePolicy, universeKey } from "./universes.js";
 import { deviceName } from "./names.js";
 import { esc, isMailAddress, norm, shieldIcon } from "./util.js";
 import { t } from "./i18n.js";
 
-// Jammers and walkie-talkies have no number: a hidden id keeps them unique.
-const hiddenPrefix = (model) => (MODELS[model]?.jammer ? "jam-" : MODELS[model]?.radio ? "radio-" : null);
-const isHiddenId = (number) => /^(jam|radio)-/.test(String(number ?? ""));
+// Jammers, walkie-talkies and Morse radios have no number: a hidden id keeps them unique.
+const hiddenPrefix = (model) => (MODELS[model]?.jammer ? "jam-" : MODELS[model]?.radio ? "radio-" : MODELS[model]?.morse ? "morse-" : null);
+const isHiddenId = (number) => /^(jam|radio|morse)-/.test(String(number ?? ""));
 /* -------------------------------------------- */
 /*  Dialogs (GM, and contacts for the player)    */
 /* -------------------------------------------- */
 
-export async function phoneFormDialog({ title, selectHtml = "", label = null, number = null, model = "smartphone", sceneId = null, theme = null, inbox = "on", pub = false, secure = false, satellite = false, calls = true, attachments = false, news = false, withModel = true, holder = null, state = null, onGive = null }) {
+export async function phoneFormDialog({ title, selectHtml = "", label = null, number = null, model = "smartphone", sceneId = null, theme = null, inbox = "on", pub = false, secure = false, satellite = false, calls = true, attachments = false, news = false, postit = null, withModel = true, holder = null, state = null, onGive = null }) {
   // Default name = a random brand and model, following the model as long as the GM has not changed it.
   const randomName = (m) => deviceName(m) ?? MODELS[m]?.label ?? MODELS.smartphone.label;
   const autoLabel = label === null;
@@ -45,7 +45,7 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
     .join("");
   const scenes = game.scenes.map((sc) => `<option value="${esc(sc.name)}">`).join("");
   // An installed device without a place keeps none; a device becoming installed defaults to the current scene.
-  const sceneName = sceneId ? game.scenes.get(sceneId)?.name ?? "" : MODELS[model]?.fixed ? "" : canvas?.scene?.name ?? "";
+  const sceneName = sceneId ? game.scenes.get(sceneId)?.name ?? "" : fixedLook(model, theme) ? "" : canvas?.scene?.name ?? "";
   // Edit device: "Give…" in the window menu (⋮); it closes this form (unsaved changes dropped) and opens the Give window.
   const controls = onGive
     ? [{ icon: "fas fa-hand-holding-hand", label: `${t("Give.Give")}…`, action: "sptGive", onClick: (event) => {
@@ -76,6 +76,8 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         ${callsRow(calls)}
         ${attRow(attachments)}
         ${newsRow(news)}
+        <div class="form-group spt-postit-row"><label>${t("Radio.Postit")}</label>
+          <textarea name="postit" rows="2">${esc(postit ?? t("Radio.PostitDefault"))}</textarea><p class="hint">${t("Radio.PostitHint")}</p></div>
         ${secureRow(secure)}
         ${satelliteRow(satellite)}
         ${tagsRow(pub, state)}
@@ -110,7 +112,8 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         numberInput.value = randomAddress(select?.value ?? model, { name: holder });
       });
       const sync = () => {
-        const landline = !!MODELS[select?.value ?? model]?.fixed;
+        // Installed: by its model (landline, terminal) or by its look (the radio's fixed station).
+        const landline = fixedLook(select?.value ?? model, root.querySelector("[name=theme]")?.value);
         root.querySelector(".spt-if-landline")?.classList.toggle("hidden", !landline);
         root.querySelector(".spt-if-mobile")?.classList.toggle("hidden", landline);
         root.querySelector(".spt-if-computer")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.mail);
@@ -123,6 +126,8 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         root.querySelector(".spt-att-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.attOption);
         // News: an option of the terminal, outside Vintage.
         root.querySelector(".spt-news-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.newsOption);
+        // Post-it: the Morse radio only.
+        root.querySelector(".spt-postit-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.morse);
         // Tags: none for a jammer or a walkie; an installed device always has a line (no "network cut").
         root.querySelector(".spt-tags-row")?.classList.toggle("hidden", !!MODELS[select?.value ?? model]?.noNumber);
         root.querySelector(".spt-tag-signal")?.classList.toggle("hidden", landline);
@@ -146,6 +151,8 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         root.querySelector(".spt-if-themes")?.classList.toggle("hidden", (choices[m]?.length ?? 0) < 2);
       };
       select?.addEventListener("change", sync);
+      // The radio's look moves it between carried and installed.
+      root.querySelector("[name=theme]")?.addEventListener("change", sync);
       sync();
     },
     buttons: [
@@ -174,13 +181,14 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
             pub: f.pub && !MODELS[model]?.noNumber ? f.pub.checked : undefined,
             locked: f.locked ? f.locked.checked : undefined,
             compromised: f.compromised ? f.compromised.checked : undefined,
-            noSignal: f.noSignal && !MODELS[model]?.fixed ? f.noSignal.checked : undefined,
+            noSignal: f.noSignal && !fixedLook(model, f.theme?.value) ? f.noSignal.checked : undefined,
             secure: f.secure ? f.secure.checked : undefined,
             calls: f.calls && MODELS[model]?.callOption ? f.calls.checked : undefined,
             attachments: f.attachments && MODELS[model]?.attOption ? f.attachments.checked : undefined,
             news: f.news && MODELS[model]?.newsOption ? f.news.checked : undefined,
             satellite: forcedSat(model) ? true : f.satellite ? f.satellite.checked && !!MODELS[model]?.satellite : undefined,
-            sceneId: MODELS[model]?.fixed ? scene?.id ?? null : undefined
+            postit: MODELS[model]?.morse ? f.postit?.value ?? "" : undefined,
+            sceneId: fixedLook(model, f.theme?.value) ? scene?.id ?? null : undefined
           };
         }
       },
@@ -275,13 +283,15 @@ const NEW_KINDS = [
   { key: "pebble", model: "pebble", carried: true },
   { key: "neural", model: "neural", carried: true },
   { key: "walkie", model: "walkie", carried: true },
+  { key: "radio", model: "radio", theme: "suitcase", carried: true, icon: "radio" },
   { key: "jammer", model: "jammer", carried: true },
   { key: "landline", model: "landline", theme: "modern" },
   { key: "rotary", model: "landline", theme: "vintage", icon: "rotary" },
   { key: "desktop", model: "desktop" },
-  { key: "shipconsole", model: "shipconsole" }
+  { key: "shipconsole", model: "shipconsole" },
+  { key: "radiostation", model: "radio", theme: "station", icon: "radio" }
 ];
-const kindLabel = (k) => (k.key === "landline" || k.key === "rotary" ? t(`NewDev.${k.key}`) : MODELS[k.model].label);
+const kindLabel = (k) => (["landline", "rotary", "radiostation"].includes(k.key) ? t(`NewDev.${k.key}`) : MODELS[k.model].label);
 const kindCaps = (k) => t(`NewDev.Caps.${k.key}`);
 const kindIcon = (k) => `modules/${MODULE_ID}/icons/${k.icon ?? k.model}.svg`;
 
@@ -333,7 +343,7 @@ async function pickKind() {
 /** Step 2: short form for the chosen kind. Resolves with { ...data, open } or "back" or false. */
 function kindForm(kind, { actor = null } = {}) {
   const model = MODELS[kind.model];
-  const fixed = !!model.fixed;
+  const fixed = fixedLook(kind.model, kind.theme);
   const pcs = playerActors();
   const npcs = game.actors.filter((a) => !pcs.includes(a)).sort((a, b) => a.name.localeCompare(b.name));
   const first = (actor && pcs.includes(actor) ? actor : pcs[0]) ?? null;
@@ -402,6 +412,7 @@ function kindForm(kind, { actor = null } = {}) {
           <button type="button" class="spt-dice" data-dice="number" title="${t("NewDev.OtherNumber")}"><i class="fas fa-dice"></i></button></div><p class="hint">${t("Form.NumberHint")}</p></div>
         ${model.jammer ? `<p class="hint">${t("Jammer.NewHint")}</p>` : ""}
         ${model.radio ? `<p class="hint">${t("Walkie.NewHint")}</p>` : ""}
+        ${model.morse ? `<p class="hint">${t("Radio.NewHint")}</p>` : ""}
         ${lookRow}
         ${model.callOption ? callsRow(true) : ""}
         ${model.attOption ? attRow(false) : ""}
@@ -487,7 +498,7 @@ export async function newPhoneDialog({ actor = null, kind: preset = null } = {})
     if (!res || typeof res !== "object") return;
     if (res.actor === undefined) return ui.notifications.warn(t("Warn.ActorNotFound", { name: res.npcName }));
     if (numberTaken(res.number)) return;
-    if (MODELS[res.model]?.fixed) {
+    if (fixedLook(res.model, res.theme)) {
       // No scene: a device reached over the network only (shared from the Items sidebar).
       const item = await createPhone(null, res);
       ui.notifications.info(`📍 ${t("Info.Installed", { model: kindLabel(kind), label: res.label })}`);
@@ -542,7 +553,7 @@ function announceGiven(created, actor) {
 /** A player may give a personal device they hold (never an installed one). */
 export function playerCanGive(item) {
   const phone = getPhoneData(item);
-  return !!phone && !MODELS[phone.model ?? "smartphone"]?.fixed && item.parent instanceof Actor && item.isOwner;
+  return !!phone && !isFixed(phone) && item.parent instanceof Actor && item.isOwner;
 }
 
 /**
@@ -580,7 +591,7 @@ export async function playerGiveDialog(item) {
 export async function onPlayerGive({ itemUuid, actorId, userId }) {
   const item = fromUuidSync(itemUuid);
   const phone = getPhoneData(item);
-  if (!phone || MODELS[phone.model ?? "smartphone"]?.fixed || !(item.parent instanceof Actor)) return;
+  if (!phone || isFixed(phone) || !(item.parent instanceof Actor)) return;
   const user = game.users.get(userId);
   if (!user || !item.testUserPermission(user, "OWNER")) return;
   const actor = actorId ? game.actors.get(actorId) : null;
@@ -631,15 +642,16 @@ export async function editPhoneDialog(item) {
     calls: phone.calls !== false,
     attachments: phone.attachments === true,
     news: phone.news === true,
+    postit: phone.postit ?? null,
     satellite: !!phone.satellite,
     holder: item.parent?.name ?? null,
     state: { locked: !!phone.locked, compromised: !!phone.compromised, noSignal: !!phone.noSignal },
-    onGive: MODELS[phone.model ?? "smartphone"]?.fixed ? null : () => giveDialog(item)
+    onGive: isFixed(phone) ? null : () => giveDialog(item)
   });
   if (!res) return;
   if (numberTaken(res.number, item)) return;
   // An empty place is allowed (network access only); a name that matches no scene is not.
-  if (MODELS[res.model]?.fixed && !res.sceneId && res.sceneName) return ui.notifications.warn(t("Warn.SceneNotFound", { name: res.sceneName }));
+  if (fixedLook(res.model, res.theme) && !res.sceneId && res.sceneName) return ui.notifications.warn(t("Warn.SceneNotFound", { name: res.sceneName }));
   await markPhone(item, res);
   // State tags (as the Devices tab's buttons): only what changed.
   const patch = {};

@@ -116,6 +116,15 @@
           <button type="button" class="spt-primary" data-action="quickLine"><i class="fas fa-plus"></i> {{spt "Gm.InstallLine"}}</button>
         </div>
       </div>
+      {{else if morse}}
+      <div class="spt-morse-send">
+        <textarea name="text" rows="4" placeholder="{{spt "Radio.MorsePlaceholder"}}">{{text}}</textarea>
+        <div class="spt-phone-row">
+          <label class="spt-morse-decoded" title="{{spt "Radio.DecodedHint"}}"><input type="checkbox" name="morseDecoded" {{#if morseDecoded}}checked{{/if}}> {{spt "Radio.Decoded"}}</label>
+          <button type="button" class="spt-primary" data-action="morseSend"><i class="fas spt-ico-radio"></i> {{#if targetName}}{{spt "Radio.GmSend" name=targetName}}{{else}}{{spt "Radio.GmSendShort"}}{{/if}}</button>
+        </div>
+        <p class="hint">{{spt "Radio.DecodedHint"}}</p>
+      </div>
       {{else}}
       <div class="form-group">
         <label>{{spt "Gm.Sender"}}</label>
@@ -181,6 +190,29 @@
         </div>
       </div>
       {{/if}}
+      {{#if radioThreads.length}}
+      <div class="spt-gthreads spt-radio-threads">
+        {{#each radioThreads}}
+        <div class="spt-gthread spt-radio-thread {{#if unread}}unread{{/if}}" data-radio="{{uuid}}">
+          <div class="spt-gthread-head"><i class="fas {{icon}} spt-dim spt-channel" title="{{spt "Radio.Thread"}}"></i> <strong>{{who}}</strong> <small class="spt-dim">{{label}}</small>{{#if onAir}} <i class="fas fa-tower-broadcast spt-radio-onair" title="{{spt "Radio.Transmitting"}}"></i>{{/if}}{{#if unread}} <span class="spt-badge">{{unread}}</span>{{/if}}</div>
+          {{#if more}}<div class="spt-gthread-more">…</div>{{/if}}
+          {{#each bubbles}}
+          <div class="spt-bb {{dir}} spt-morse-bb {{#if hidden}}undecoded{{/if}}" data-entry="{{id}}">
+            <div><small class="spt-morse-label" title="{{code}}">{{spt "Radio.MorseTag"}}</small> {{text}}{{#if hidden}} <small class="spt-morse-tag">({{spt "Radio.Undecoded"}})</small>{{/if}}{{#if torn}} <small class="spt-morse-tag" title="{{spt "Radio.TornHint"}}">({{spt "Radio.Torn"}})</small>{{/if}}</div>
+            <span class="spt-morse-acts">
+              {{#if hidden}}<a class="spt-text-btn" data-action="morseReveal" data-entry="{{id}}" title="{{spt "Radio.RevealHint"}}"><i class="fas fa-eye"></i> {{spt "Radio.Reveal"}}</a>{{/if}}
+              {{#if replay}}<a class="spt-text-btn" data-action="morseReplay" data-entry="{{id}}" title="{{spt "Radio.ReplayHint"}}"><i class="fas fa-rotate-left"></i> {{spt "Radio.Replay"}}</a>{{/if}}
+              <a class="spt-text-btn spt-morse-del" data-action="morseDelete" data-entry="{{id}}" title="{{spt "Radio.Delete"}}" aria-label="{{spt "Radio.Delete"}}"><i class="fas fa-trash"></i></a>
+              {{#if freq}}<small class="spt-morse-freq">{{freq}}</small>{{/if}}
+              {{#if ago}}<small class="spt-bb-ago" title="{{when}}">{{ago}}</small>{{/if}}
+            </span>
+          </div>
+          {{/each}}
+          <div class="spt-gthread-reply"><button type="button" class="spt-text-btn" data-action="morseReply"><i class="fas spt-ico-radio"></i> {{spt "Radio.Reply"}}</button></div>
+        </div>
+        {{/each}}
+      </div>
+      {{/if}}
       {{#if inbox.length}}
       <div class="spt-gthreads">
         {{#each inbox}}
@@ -215,7 +247,7 @@
       </div>
       {{#if moreThreads}}<a class="spt-mark-all" data-action="moreThreads">{{spt "Gm.ShowMore"}}</a>{{/if}}
       {{else}}
-      <p class="spt-phone-status">{{spt "Gm.NoInbox"}}</p>
+      {{#unless radioThreads.length}}<p class="spt-phone-status">{{spt "Gm.NoInbox"}}</p>{{/unless}}
       {{/if}}
     </section>
   {{/if}}
@@ -397,7 +429,7 @@
           {{#each devices}}
           <li class="spt-dev">
             {{#if noNumber}}
-            <a class="spt-dev-main" data-action="openPhone" data-uuid="{{uuid}}" title="{{#if jammer}}{{spt "Jammer.Open"}}{{else}}{{spt "Walkie.Open"}}{{/if}}">
+            <a class="spt-dev-main" data-action="openPhone" data-uuid="{{uuid}}" title="{{#if jammer}}{{spt "Jammer.Open"}}{{else if radio}}{{spt "Radio.Open"}}{{else}}{{spt "Walkie.Open"}}{{/if}}">
               <i class="fas {{icon}} {{#if jamOn}}spt-jamming{{/if}}" title="{{modelLabel}}"></i>
               <span class="spt-dev-label">{{label}}</span>
               {{#if jamOn}}<span class="spt-jam-state on">{{spt "Jammer.StateOn"}}</span>{{/if}}

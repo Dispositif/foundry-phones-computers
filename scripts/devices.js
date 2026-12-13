@@ -52,12 +52,20 @@ export const MODELS = {
   // No screen, no number: an on/off switch that cuts the network on the carrier's scene.
   jammer: { get label() { return t("Model.jammer"); }, icon: "fa-tower-broadcast", jammer: true, noNumber: true, sms: false, noCalls: true, callerId: false, attachments: false },
   // Walkie-talkie: a channel instead of a number, push to talk, range of one scene.
-  walkie: { get label() { return t("Model.walkie"); }, icon: "fa-walkie-talkie", radio: true, noNumber: true, sms: false, noCalls: true, callerId: false, attachments: false }
+  walkie: { get label() { return t("Model.walkie"); }, icon: "fa-walkie-talkie", radio: true, noNumber: true, sms: false, noCalls: true, callerId: false, attachments: false },
+  // Morse radio set (HF transmitter): exchanges coded messages with the GM. Carried (suitcase) or
+  // installed (fixed station): its look decides (see THEMES). Stores a post-it, and its messages in the log.
+  radio: { get label() { return t("Model.radio"); }, icon: "spt-ico-radio", morse: true, newLook: "suitcase", defaultLook: "suitcase", noNumber: true, sms: false, noCalls: true, callerId: false, attachments: false }
 };
 
 /** Jammer: not a phone, never listed as a recipient or in the directory. */
 export function isJammer(phone) {
   return !!modelOf(phone).jammer;
+}
+
+/** Morse radio: not a phone (no number, no texts), it has its own window. */
+export function isRadio(phone) {
+  return !!modelOf(phone).morse;
 }
 
 /** Walkie-talkie: not a phone either (no number, no messages), it has its own window. */
@@ -232,7 +240,11 @@ export const THEMES = {
   clamblack: { models: ["smartphone"], skin: "clam" },
   clamburgundy: { models: ["smartphone"], skin: "clam" },
   // Military satellite phone: khaki brick with a hooded antenna. Same LCD screen.
-  satmil: { models: ["satphone"], skin: "mobile" }
+  satmil: { models: ["satphone"], skin: "mobile" },
+  // Morse radio: an open suitcase carried by a PC, or the same set installed in a place (fixed: true).
+  // Room is kept for a WWII clandestine suitcase look.
+  suitcase: { models: ["radio"] },
+  station: { models: ["radio"], fixed: true }
 };
 export const SKINS = [...new Set([...Object.keys(MODELS), ...Object.keys(THEMES), ...Object.values(THEMES).map((x) => x.skin).filter(Boolean)])];
 
@@ -419,7 +431,13 @@ export function isLandline(phone) {
 
 /** Device installed in a place (landline, terminal) rather than carried. */
 export function isFixed(phone) {
-  return !!modelOf(phone).fixed;
+  return fixedLook(phone?.model, phone?.theme);
+}
+
+/** Is a device of this model and look installed? The model says so, or its look (the radio's fixed station). */
+export function fixedLook(model, theme) {
+  if (MODELS[model]?.fixed) return true;
+  return !!THEMES[theme]?.fixed && themeFits(theme, model);
 }
 
 /**
@@ -556,7 +574,7 @@ export function contactsOf(phone) {
  * kept until a document changes. Built only once the world is ready (before, the collections are not filled).
  * The device caches below (jammed scenes, team) are forgotten at the same time.
  */
-let deviceIndex = null; // { all, phones, jammers, walkies, byNumber: Map<norm number, entries> }
+let deviceIndex = null; // { all, phones, jammers, walkies, radios, byNumber: Map<norm number, entries> }
 export function forgetDevices() {
   deviceIndex = null;
   jamCache = null;
@@ -574,7 +592,7 @@ function devices() {
   };
   for (const actor of game.actors) for (const item of actor.items) push(item);
   for (const item of game.items) push(item);
-  const phones = all.filter((p) => !isJammer(p.phone) && !isWalkie(p.phone));
+  const phones = all.filter((p) => !isJammer(p.phone) && !isWalkie(p.phone) && !isRadio(p.phone));
   const byNumber = new Map();
   for (const p of phones) {
     const n = norm(p.phone.number);
@@ -582,7 +600,7 @@ function devices() {
     if (!byNumber.has(n)) byNumber.set(n, []);
     byNumber.get(n).push(p);
   }
-  const index = { all, phones, jammers: all.filter((p) => isJammer(p.phone)), walkies: all.filter((p) => isWalkie(p.phone)), byNumber };
+  const index = { all, phones, jammers: all.filter((p) => isJammer(p.phone)), walkies: all.filter((p) => isWalkie(p.phone)), radios: all.filter((p) => isRadio(p.phone)), byNumber };
   if (game.ready) deviceIndex = index;
   return index;
 }
@@ -598,6 +616,10 @@ export function allJammers() {
 
 export function allWalkies() {
   return [...devices().walkies];
+}
+
+export function allRadios() {
+  return [...devices().radios];
 }
 
 export function phonesByNumber(number) {
@@ -618,9 +640,11 @@ export function phoneUsers(actor, { activeOnly = false } = {}) {
 }
 
 export function phoneLabel({ item, actor, phone }) {
-  if (isFixed(phone)) return `📍 ${game.scenes.get(phone.sceneId)?.name ?? t("NoPlace")} — ${phone.label} (${phone.number})`;
+  // A Morse radio's hidden id means nothing to the GM.
+  const num = isRadio(phone) ? "" : ` (${phone.number})`;
+  if (isFixed(phone)) return `📍 ${game.scenes.get(phone.sceneId)?.name ?? t("NoPlace")} — ${phone.label}${num}`;
   const who = actor?.name ?? (sharedUsers(item).length ? t("Gm.Shared") : t("NoHolder"));
-  return `${who} — ${phone.label} (${phone.number})`;
+  return `${who} — ${phone.label}${num}`;
 }
 
 export function findContact(phone, str) {
@@ -1121,6 +1145,7 @@ export function randomAddress(model, { name } = {}) {
   // A jammer has no number: a hidden id keeps it unique (an item dragged to another character moves).
   if (MODELS[model]?.jammer) return `jam-${foundry.utils.randomID(8)}`;
   if (MODELS[model]?.radio) return `radio-${foundry.utils.randomID(8)}`;
+  if (MODELS[model]?.morse) return `morse-${foundry.utils.randomID(8)}`;
   const used = usedAddresses();
   const mail = MODELS[model]?.mail;
   let address;
@@ -1174,7 +1199,7 @@ export function newSatellite(model, choice) {
   return policy === "forced" || (policy === "option" && !!choice);
 }
 
-export async function createPhone(actor, { label, number, model = "smartphone", sceneId = null, theme = null, secure = false, satellite, pub = false, calls, attachments }) {
+export async function createPhone(actor, { label, number, model = "smartphone", sceneId = null, theme = null, secure = false, satellite, pub = false, calls, attachments, postit }) {
   satellite = newSatellite(model, satellite);
   label ||= deviceName(model, { satellite }) ?? MODELS[model]?.label ?? MODELS.smartphone.label;
   number ||= randomAddress(model, { name: actor?.name });
@@ -1186,7 +1211,7 @@ export async function createPhone(actor, { label, number, model = "smartphone", 
       img: modelImg(model),
       flags: {
         core: { sheetClass: SHEET_ID },
-        [MODULE_ID]: { phone: { label, number, model, sceneId, theme: cleanTheme(!theme || theme === DEFAULT_THEME ? newTheme(model) : theme, model), mode: "on", contacts: [], log: [], ...(secure ? { secure: true } : {}), ...(satellite ? { satellite: true } : {}), ...(pub ? { pub: true } : {}), ...(calls === false && MODELS[model]?.callOption ? { calls: false } : {}), ...(attachments && MODELS[model]?.attOption ? { attachments: true } : {}), ...newRing(model) } }
+        [MODULE_ID]: { phone: { label, number, model, sceneId, theme: cleanTheme(!theme || theme === DEFAULT_THEME ? newTheme(model) : theme, model), mode: "on", contacts: [], log: [], ...(secure ? { secure: true } : {}), ...(satellite ? { satellite: true } : {}), ...(pub ? { pub: true } : {}), ...(calls === false && MODELS[model]?.callOption ? { calls: false } : {}), ...(attachments && MODELS[model]?.attOption ? { attachments: true } : {}), ...(MODELS[model]?.morse ? { postit: postit ?? t("Radio.PostitDefault") } : {}), ...newRing(model) } }
       }
     },
     options
@@ -1202,7 +1227,7 @@ function newRing(model) {
   return ring && MODELS[model]?.ring ? { ring } : {};
 }
 
-export async function markPhone(item, { label, number, model, sceneId, theme, inbox, pub, secure, satellite, calls, attachments, news }) {
+export async function markPhone(item, { label, number, model, sceneId, theme, inbox, pub, secure, satellite, calls, attachments, news, postit }) {
   const prev = getPhoneData(item) ?? { mode: "on", contacts: [], log: [] };
   const next = { ...prev, label, number };
   if (model) next.model = model;
@@ -1217,6 +1242,8 @@ export async function markPhone(item, { label, number, model, sceneId, theme, in
   if (attachments !== undefined) next.attachments = !!attachments;
   // News: an option of the terminal (off by default).
   if (news !== undefined) next.news = !!news;
+  // Morse radio: the post-it stuck on the set (written by the GM).
+  if (postit !== undefined) next.postit = String(postit);
   if (theme !== undefined || !next.theme) next.theme = cleanTheme(theme ?? next.theme, next.model ?? "smartphone");
   const patch = deviceItemPatch(item, next);
   // Device and item share one name.
