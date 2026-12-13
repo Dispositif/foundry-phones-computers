@@ -58,11 +58,19 @@ export const CarriedWindow = (Base) =>
 
     _preClose(options) {
       rememberPlace(this);
+      // Forgotten as soon as it starts closing: opening the device again meanwhile (a message coming
+      // in) makes a new window instead of rendering this one, which is going away.
+      this._forget();
       return super._preClose?.(options);
     }
 
     _onClose(options) {
       super._onClose?.(options);
-      this.constructor.windows?.delete(this.uuid);
+      this._forget();
+    }
+
+    _forget() {
+      const map = this.constructor.windows;
+      if (map?.get(this.uuid) === this) map.delete(this.uuid);
     }
   };
