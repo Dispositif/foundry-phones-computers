@@ -230,7 +230,7 @@ export const methods = {
           dir: e.dir,
           text: e.text,
           code: encode(e.text),
-          freq: e.line ?? freqLabel(e.freq),
+          freq: freqLabel(e.freq),
           // Replay: only what the GM sent.
           replay: e.dir === "in",
           torn: !!e.torn,

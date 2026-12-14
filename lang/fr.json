@@ -792,9 +792,7 @@
       "jack": "Prise neurale",
       "suitcase": "Valise",
       "station": "Poste fixe",
-      "telegraph": "Bureau télégraphique",
-      "base": "Station de base CB",
-      "ship": "Salle TSF de navire"
+      "base": "Station de base CB"
     },
     "Sheet": {
       "Label": "Appareil Phones & Computers",
@@ -1341,23 +1339,7 @@
       "TearConfirm": "Arracher cette feuille du bloc ? Le message quitte l'historique de la radio.",
       "Torn": "arrachée",
       "TornHint": "Un joueur a arraché cette feuille du bloc : elle n'est plus sur la radio.",
-      "GmNotify": "Radio {radio} ({who}) : {text}",
-      "Lines": "Lignes",
-      "LinesDefault": "Paris, Londres, Brest, Lyon, Lille",
-      "Line": "Ligne",
-      "LineHint": "Sélecteur de ligne : clic pour la ligne suivante, clic droit pour la précédente",
-      "LineWord": "LIGNE",
-      "Galvanometer": "Galvanomètre",
-      "Sounder": "Parleur",
-      "Key": "Manipulateur",
-      "LinePlate": "Télégraphe · ligne {line}",
-      "Telegram": "TÉLÉGRAMME",
-      "Aerial": "Ampères ant.",
-      "SparkGap": "Éclateur",
-      "Send": "Émission",
-      "Receive": "Réception",
-      "Radiogram": "RADIOTÉLÉGRAMME",
-      "ShipService": "Service radio de bord"
+      "GmNotify": "Radio {radio} ({who}) : {text}"
     }
   }
 }

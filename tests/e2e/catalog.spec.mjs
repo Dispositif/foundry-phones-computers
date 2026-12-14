@@ -9,6 +9,14 @@ test.describe.serial("Soren catalog journal", () => {
 
   test.beforeAll(async ({ browser }) => {
     s = await freshSession(browser);
+    // The world keeps the journal between runs, written for this same version: rewrite it from the
+    // current catalog, as a new version would.
+    await expect.poll(() => s.gm.evaluate(() => !!game.settings.get("soren-phones-computers", "catalog")?.stamp), { timeout: 15_000 }).toBe(true);
+    await s.gm.evaluate(async () => {
+      const st = game.settings.get("soren-phones-computers", "catalog");
+      await game.settings.set("soren-phones-computers", "catalog", { ...st, stamp: "0.0.0|en" });
+      await (await window.spt("catalog.js")).syncCatalog();
+    });
   });
 
   test.afterAll(async () => {

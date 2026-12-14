@@ -792,9 +792,7 @@
       "jack": "Neural jack",
       "suitcase": "Suitcase",
       "station": "Fixed station",
-      "telegraph": "Telegraph office",
-      "base": "CB base station",
-      "ship": "Ship's wireless room"
+      "base": "CB base station"
     },
     "Sheet": {
       "Label": "Phones & Computers device",
@@ -1341,23 +1339,7 @@
       "TearConfirm": "Tear this sheet off the pad? The message leaves the radio's history.",
       "Torn": "torn off",
       "TornHint": "A player tore this sheet off the pad: it is no longer on the radio.",
-      "GmNotify": "Radio {radio} ({who}): {text}",
-      "Lines": "Lines",
-      "LinesDefault": "Paris, London, Brest, Lyon, Lille",
-      "Line": "Line",
-      "LineHint": "Line selector: click for the next line, right click for the previous one",
-      "LineWord": "LINE",
-      "Galvanometer": "Galvanometer",
-      "Sounder": "Sounder",
-      "Key": "Key",
-      "LinePlate": "Telegraph · line {line}",
-      "Telegram": "TELEGRAM",
-      "Aerial": "Aerial amps",
-      "SparkGap": "Spark gap",
-      "Send": "Send",
-      "Receive": "Receive",
-      "Radiogram": "RADIOGRAM",
-      "ShipService": "Ship's wireless service"
+      "GmNotify": "Radio {radio} ({who}): {text}"
     }
   }
 }

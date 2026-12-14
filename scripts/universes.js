@@ -48,7 +48,7 @@ export const UNIVERSES = {
     models: ["landline", "pager", "mobile", "smartphone", "brick", "desktop", "walkie", "radio"],
     themes: {
       walkie: ["standard", "military", "base"],
-      radio: ["suitcase", "station", "telegraph", "ship"],
+      radio: ["suitcase", "station"],
       landline: ["modern", "vintage"],
       mobile: ["standard", "flip"],
       smartphone: ["clamsilver", "clamblack", "clamburgundy"],

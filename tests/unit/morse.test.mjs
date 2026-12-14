@@ -97,28 +97,18 @@ test("normalize: one full stop per sentence end, sent as .-.-.-; STOP kept for a
   assert.equal(normalize("Fin. Vraiment.", { stop: "telegram" }), "FIN STOP VRAIMENT STOP");
 });
 
-test("telegraph: an installed radio look; each look keys with its own sound", async () => {
-  const { fixedLook } = await load("devices.js");
-  assert.equal(fixedLook("radio", "telegraph"), true);
-  assert.equal(fixedLook("radio", "ship"), true);
+test("radio looks: the suitcase and the fixed station; the CB base station in Vintage and Modern", async () => {
   const { UNIVERSES } = await load("universes.js");
-  // The telegraph and the ship's wireless: Vintage only; the CB base station: Vintage and Modern.
-  for (const look of ["telegraph", "ship"]) {
-    assert.ok(UNIVERSES.retro.themes.radio.includes(look), look);
-    assert.ok(!UNIVERSES.modern.themes.radio.includes(look), look);
+  for (const u of ["retro", "modern"]) {
+    assert.deepEqual(UNIVERSES[u].themes.radio, ["suitcase", "station"], u);
+    assert.ok(UNIVERSES[u].themes.walkie.includes("base"), u);
   }
-  for (const u of ["retro", "modern"]) assert.ok(UNIVERSES[u].themes.walkie.includes("base"), u);
-  assert.equal(fixedLook("walkie", "telegraph"), false);
-  for (const look of ["suitcase", "station", "telegraph", "ship"]) assert.match(M.LOOK_TONES[look], /\.ogg$/);
-  assert.match(M.LOOK_TONES.telegraph, /morse-buzzer\.ogg$/);
-  assert.match(M.LOOK_TONES.ship, /morse-buzzer\.ogg$/);
-  assert.equal(M.LOOK_TONES.suitcase, M.TONE_SRC);
 });
 
 test("post-it: the suitcase starts with the sample note, an installed set with a blank one", async () => {
   const { newPostit } = await load("devices.js");
   assert.notEqual(newPostit("radio", "suitcase"), "");
-  for (const look of ["station", "telegraph", "ship"]) {
+  for (const look of ["station"]) {
     assert.equal(newPostit("radio", look), "", look);
     assert.equal(newPostit("radio", look, "Line 4 at noon"), "Line 4 at noon", look);
   }

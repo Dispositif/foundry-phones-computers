@@ -133,7 +133,7 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         // A new radio: the sample note on a suitcase, a blank post-it on an installed set (until written).
         const note = root.querySelector("[name=postit]");
         if (note && !note.dataset.touched && postit === null) note.value = landline ? "" : t("Radio.PostitDefault");
-        // Lines of the telegraph, channels of the CB base station: names the GM gives them.
+        // Channels of the CB base station: names the GM gives them.
         const look = THEMES[root.querySelector("[name=theme]")?.value];
         const named = look?.lines && themeFits(root.querySelector("[name=theme]")?.value, select?.value ?? model) ? look : null;
         root.querySelector(".spt-lines-row")?.classList.toggle("hidden", !named);

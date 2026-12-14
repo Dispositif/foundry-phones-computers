@@ -245,12 +245,8 @@ export const THEMES = {
   // Room is kept for a WWII clandestine suitcase look.
   suitcase: { models: ["radio"] },
   station: { models: ["radio"], fixed: true },
-  // Wired telegraph office (1900-1920): the same Morse, a line selector instead of the tuning.
-  // lines: the device form asks for the names of its lines (or channels), this text's key labels the field.
-  telegraph: { models: ["radio"], fixed: true, lines: "Radio.Lines", linesDefault: "Radio.LinesDefault" },
-  // Ship's wireless room (1920s): the same Morse on a brass-rimmed panel, the wavelength on the dial.
-  ship: { models: ["radio"], fixed: true },
   // CB base station (1980s): a walkie-talkie installed in a place, on a desk with its microphone.
+  // lines: the device form asks for the names of its channels, this text's key labels the field.
   base: { models: ["walkie"], fixed: true, lines: "Walkie.Channels", linesDefault: "Walkie.ChannelsDefault" }
 };
 export const SKINS = [...new Set([...Object.keys(MODELS), ...Object.keys(THEMES), ...Object.values(THEMES).map((x) => x.skin).filter(Boolean)])];
@@ -1208,7 +1204,7 @@ export function newSatellite(model, choice) {
 
 /**
  * A new Morse radio's post-it: the suitcase starts with the sample note; an installed set (fixed
- * station, telegraph office, ship's wireless) with a blank one, unless the GM wrote something else.
+ * station) with a blank one, unless the GM wrote something else.
  */
 export function newPostit(model, theme, postit = null) {
   const sample = t("Radio.PostitDefault");

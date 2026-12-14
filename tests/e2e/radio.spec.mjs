@@ -55,29 +55,7 @@ test.describe("Morse radio", () => {
     await bob.locator(`#spt-phone-fab .spt-fab-room[data-uuid="${station}"]`).click();
     await expect(radioWin(bob).locator(".spt-radio.look-station")).toHaveCount(1);
     await shot(radioWin(bob), "station");
-    // Catalog pictures (lineup), about 1200 px high.
-    if (process.env.SHOTS) {
-      for (const [page, name] of [[alice, "catalog-suitcase"], [bob, "catalog-station"]]) {
-        const viewport = page.viewportSize();
-        await page.setViewportSize({ width: 2000, height: 1800 });
-        // A style sheet (it survives re-renders): only the set shows, twice and a half its size, on a transparent background.
-        const style = (on) => page.evaluate((on) => {
-          document.getElementById("spt-shot-style")?.remove();
-          if (!on) return;
-          const css = document.createElement("style");
-          css.id = "spt-shot-style";
-          css.textContent = `body { visibility: hidden !important; } .spt-radio-paper { opacity: 0 !important; }
-            .spt-radio-window, .spt-radio-window .window-content { overflow: visible !important; background: transparent !important; }
-            .spt-radio-set { visibility: visible !important; transform: scale(2.65); transform-origin: 0 0; }`;
-          document.head.append(css);
-        }, on);
-        await style(true);
-        const r = await radioWin(page).locator(".spt-radio-set").evaluate((el) => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width, height: b.height }; });
-        await page.screenshot({ path: `_shots/radio-${name}.png`, omitBackground: true, clip: r });
-        await style(false);
-        await page.setViewportSize(viewport);
-      }
-    }
+    // Catalog pictures: see stations.spec.mjs (SHOTS=1).
     // Only the GM writes the post-it (device form): players read the new one.
     await gm.evaluate(async (uuid) => {
       const d = await window.spt("devices.js");
