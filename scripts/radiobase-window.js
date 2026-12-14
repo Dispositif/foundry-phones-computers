@@ -1,8 +1,7 @@
-import { MODULE_ID } from "./constants.js";
 import { getPhoneData, skinOf } from "./devices.js";
 import { esc } from "./util.js";
 import { t } from "./i18n.js";
-import { placeOnce } from "./window-pos.js";
+import { ZoomedWidth, placeOnce } from "./window-pos.js";
 import { HF_FREQS, baseBand, baseTuning, vhfChannel, vhfChannels, hfFreq } from "./radiobase.js";
 import { WalkieWindow, airOf, setWalkie } from "./walkie.js";
 /* -------------------------------------------- */
@@ -10,34 +9,12 @@ import { WalkieWindow, airOf, setWalkie } from "./walkie.js";
 /*  desk, its microphone held to talk           */
 /* -------------------------------------------- */
 
-/** Width the base station is drawn at; a wider (or narrower) window zooms it. */
-const BASE_WIDTH = 640;
-const BASE_HEIGHT = 290;
-// "baseWidth2": the sizes saved before the base was made a third smaller are left behind.
-const baseSizeKey = () => `${MODULE_ID}.baseWidth2.${game.world?.id}.${game.user?.id}`;
-
-function baseSaved(uuid) {
-  try {
-    const w = JSON.parse(localStorage.getItem(baseSizeKey()) ?? "{}")?.[uuid];
-    return Number.isFinite(w) ? w : null;
-  } catch {
-    return null;
-  }
-}
-
-function baseSave(uuid, width) {
-  try {
-    const all = JSON.parse(localStorage.getItem(baseSizeKey()) ?? "{}");
-    all[uuid] = Math.round(width);
-    localStorage.setItem(baseSizeKey(), JSON.stringify(all));
-  } catch {}
-}
-
-/** First shown: two thirds of "big" (about 70% of the screen's width, within its height). */
-function baseFirstWidth() {
-  const byHeight = ((window.innerHeight - 90) / BASE_HEIGHT) * BASE_WIDTH;
-  return Math.round(Math.max(BASE_WIDTH * 0.45, (Math.min(window.innerWidth * 0.7, byHeight) * 2) / 3));
-}
+/*
+ * Drawn 640 x 290 and zoomed to the window's width. First shown: two thirds of "big" (about 70% of the
+ * screen's width, within its height). "baseWidth2": the sizes saved before the base was made a third
+ * smaller are left behind.
+ */
+const SIZE = new ZoomedWidth({ key: "baseWidth2", width: 640, height: 290, share: 0.7, scale: 2 / 3, least: 0.45, minZoom: 0.45, cssVar: "--radiobase-zoom" });
 
 const baseKnob = (label, cls, { angle = 0, action = "", title = "" } = {}) => {
   const attrs = action ? `data-action="${action}" role="button" tabindex="0" title="${esc(title)}" aria-label="${esc(title)}"` : `aria-hidden="true"`;
@@ -61,7 +38,7 @@ export function baseStationWindow() {
         const out = super._initializeApplicationOptions(options);
         out.classes = [...out.classes.filter((c) => c !== "spt-framed"), "spt-base-window"];
         out.window = { ...out.window, resizable: true, icon: "fas fa-tower-broadcast" };
-        out.position = { ...out.position, width: BASE_WIDTH, height: "auto" };
+        out.position = { ...out.position, width: SIZE.width, height: "auto" };
         return out;
       }
 
@@ -172,34 +149,14 @@ export function baseStationWindow() {
         for (const k of ["tx", "rx", "jam"]) el.classList.toggle(`spt-walkie-${k}`, air === k);
         el.classList.toggle(this.constructor.PLAYER_CLASS, !game.user.isGM);
         // First shown: the width it was left at, else big and in the middle of the screen.
-        if (!this._sptPlaced) {
-          const saved = baseSaved(this.uuid);
-          this._sizing = true;
-          this.setPosition({ width: saved ?? baseFirstWidth() });
-          if (!saved) {
-            const { width } = this.position;
-            this.setPosition({ left: Math.max(0, (window.innerWidth - width) / 2), top: Math.max(0, (window.innerHeight - el.offsetHeight) / 2) });
-            this._sptPlaced = true;
-          }
-          this._sizing = false;
-        }
-        this._zoom(this.position.width);
+        SIZE.place(this);
+        SIZE.zoom(this, this.position.width);
         placeOnce(this);
       }
 
       /** The window's width zooms its content; its height follows. */
       setPosition(position = {}) {
-        if (position.width) {
-          this._zoom(position.width);
-          position = { ...position, height: "auto" };
-          if (this.rendered && !this._sizing) baseSave(this.uuid, position.width);
-        }
-        return super.setPosition(position);
-      }
-
-      _zoom(width) {
-        const z = Math.max(0.45, Math.min(2.5, width / BASE_WIDTH));
-        this.element?.style.setProperty("--radiobase-zoom", z.toFixed(3));
+        return super.setPosition(SIZE.position(this, position));
       }
     }
     return BaseStationWindow;

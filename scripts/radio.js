@@ -5,7 +5,7 @@ import { esc, rerenderAll } from "./util.js";
 import { CarriedWindow } from "./carried-window.js";
 import { t } from "./i18n.js";
 import { editPhoneDialog } from "./dialogs.js";
-import { placeOnce } from "./window-pos.js";
+import { ZoomedWidth, placeOnce } from "./window-pos.js";
 import { POSTIT_MAX, deleteMorse, findEntry, freqLabel, gmTransmit, padLog, radioChannels, radioEntry, radioFreq, setRadio, tearMorse, transmit } from "./radio-transmit.js";
 /* -------------------------------------------- */
 /*  Morse radio: the window (the set, the pad)  */
@@ -94,42 +94,12 @@ function tick() {
 /*  Window: the set and the paper pad           */
 /* -------------------------------------------- */
 
-/** Width the window's content is drawn at; a wider (or narrower) window zooms it. */
-const BASE_WIDTH = 900;
-/** Content height at that width (the set and the pad), for the first size. */
-const BASE_HEIGHT = 540;
-/** First shown: a big window, about 80% of the screen's width, within its height. */
-const FIRST_SHARE = 0.8;
-
 /*
- * The width a player left the radio window at, by radio, in this browser. Its own key (v2): a size
+ * Drawn 900 x 540 and zoomed to the window's width. First shown: a big window, about 80% of the
+ * screen's width, within its height. The width a player left it at has its own key (v2): a size
  * remembered before the window opened this big does not hold the new default back.
  */
-const sizeKey = () => `${MODULE_ID}.radioWidth.v2.${game.world?.id}.${game.user?.id}`;
-
-function savedWidth(uuid) {
-  try {
-    const w = JSON.parse(localStorage.getItem(sizeKey()) ?? "{}")?.[uuid];
-    return Number.isFinite(w) ? w : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveWidth(uuid, width) {
-  if (!Number.isFinite(width)) return;
-  try {
-    const all = JSON.parse(localStorage.getItem(sizeKey()) ?? "{}") ?? {};
-    all[uuid] = Math.round(width);
-    localStorage.setItem(sizeKey(), JSON.stringify(all));
-  } catch {}
-}
-
-function firstWidth() {
-  const byWidth = window.innerWidth * FIRST_SHARE;
-  const byHeight = ((window.innerHeight - 90) / BASE_HEIGHT) * BASE_WIDTH;
-  return Math.round(Math.max(BASE_WIDTH * 0.6, Math.min(byWidth, byHeight)));
-}
+const SIZE = new ZoomedWidth({ key: "radioWidth.v2", width: 900, height: 540, share: 0.8, least: 0.6, minZoom: 0.5, cssVar: "--rd-zoom" });
 
 /** Writing sizes of a sheet (--rd-fs): full size, then smaller steps down to a readable minimum. */
 const FIT_STEPS = [1, 0.9, 0.8, 0.72, 0.65];
@@ -154,7 +124,7 @@ export class RadioWindow extends CarriedWindow(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     classes: ["spt-radio-window"],
     window: { title: "Radio", icon: "fas spt-ico-radio", resizable: true },
-    position: { width: BASE_WIDTH, height: "auto" },
+    position: { width: SIZE.width, height: "auto" },
     actions: {
       prevPage: function () {
         this._turn(-1);
@@ -280,18 +250,8 @@ export class RadioWindow extends CarriedWindow(ApplicationV2) {
 
   /** The window's width zooms its content; its height follows. */
   setPosition(position = {}) {
-    if (position.width) {
-      this._zoom(position.width);
-      position = { ...position, height: "auto" };
-      // Resized by the player (not the first size given here): remembered.
-      if (this.rendered && !this._sizing && !this.viewer) saveWidth(this.uuid, position.width);
-    }
-    return super.setPosition(position);
-  }
-
-  _zoom(width) {
-    const z = Math.max(0.5, Math.min(2.5, width / BASE_WIDTH));
-    this.element?.style.setProperty("--rd-zoom", z.toFixed(3));
+    // Resized by the player (not the first size given here, nor a copy shown to them): remembered.
+    return super.setPosition(SIZE.position(this, position, { remember: !this.viewer }));
   }
 
   async _transmit() {
@@ -479,20 +439,8 @@ export class RadioWindow extends CarriedWindow(ApplicationV2) {
     const air = live.get(this.uuid);
     if (air) this._tick(air, performance.now());
     // First shown: the size and the place it was left at, else big and in the middle of the screen.
-    if (!this._sptPlaced) {
-      const saved = this.viewer ? null : savedWidth(this.uuid);
-      this._sizing = true;
-      this.setPosition({ width: saved ?? firstWidth() });
-      if (!saved) {
-        // New size: in the middle of the screen (a place remembered for a smaller window would not fit).
-        const { width } = this.position;
-        const height = this.element.offsetHeight;
-        this.setPosition({ left: Math.max(0, (window.innerWidth - width) / 2), top: Math.max(0, (window.innerHeight - height) / 2) });
-        this._sptPlaced = true;
-      }
-      this._sizing = false;
-    }
-    this._zoom(this.position.width);
+    SIZE.place(this, { remember: !this.viewer });
+    SIZE.zoom(this, this.position.width);
     placeOnce(this);
     // Shown to the players: their copies turn to the same page.
     if (this.showing && this._sentPage !== this.page) {

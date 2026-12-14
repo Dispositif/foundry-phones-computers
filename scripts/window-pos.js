@@ -78,3 +78,69 @@ export function dragByBody(app, { screen = false } = {}) {
     window.addEventListener("pointercancel", up);
   });
 }
+
+/**
+ * A window drawn at a fixed width and zoomed to its own (the Morse radio, the radio base): the width a
+ * player left it at (by device, in this browser), its first size, and the zoom of its content (cssVar).
+ * First width: the screen's width share (or what its height allows) times scale, at least least x width.
+ */
+export class ZoomedWidth {
+  constructor({ key, width, height, share, scale = 1, least, minZoom, cssVar }) {
+    Object.assign(this, { key, width, height, share, scale, least, minZoom, cssVar });
+  }
+
+  storeKey() {
+    return `${MODULE_ID}.${this.key}.${game.world?.id}.${game.user?.id}`;
+  }
+
+  saved(uuid) {
+    try {
+      const w = JSON.parse(localStorage.getItem(this.storeKey()) ?? "{}")?.[uuid];
+      return Number.isFinite(w) ? w : null;
+    } catch {
+      return null;
+    }
+  }
+
+  save(uuid, width) {
+    if (!Number.isFinite(width)) return;
+    try {
+      const all = JSON.parse(localStorage.getItem(this.storeKey()) ?? "{}") ?? {};
+      all[uuid] = Math.round(width);
+      localStorage.setItem(this.storeKey(), JSON.stringify(all));
+    } catch {}
+  }
+
+  firstWidth() {
+    const byHeight = ((window.innerHeight - 90) / this.height) * this.width;
+    return Math.round(Math.max(this.width * this.least, Math.min(window.innerWidth * this.share, byHeight) * this.scale));
+  }
+
+  zoom(app, width) {
+    const z = Math.max(this.minZoom, Math.min(2.5, width / this.width));
+    app.element?.style.setProperty(this.cssVar, z.toFixed(3));
+  }
+
+  /** First render: the width it was left at, else the first width, in the middle of the screen. */
+  place(app, { remember = true } = {}) {
+    if (app._sptPlaced) return;
+    const saved = remember ? this.saved(app.uuid) : null;
+    app._sizing = true;
+    app.setPosition({ width: saved ?? this.firstWidth() });
+    if (!saved) {
+      // New size: centred (a place remembered for a smaller window would not fit).
+      const { width } = app.position;
+      app.setPosition({ left: Math.max(0, (window.innerWidth - width) / 2), top: Math.max(0, (window.innerHeight - app.element.offsetHeight) / 2) });
+      app._sptPlaced = true;
+    }
+    app._sizing = false;
+  }
+
+  /** In setPosition: a new width zooms the content, the height follows, a player's resize is remembered. */
+  position(app, position, { remember = true } = {}) {
+    if (!position.width) return position;
+    this.zoom(app, position.width);
+    if (remember && app.rendered && !app._sizing) this.save(app.uuid, position.width);
+    return { ...position, height: "auto" };
+  }
+}
