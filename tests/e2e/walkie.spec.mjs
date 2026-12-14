@@ -17,6 +17,9 @@ test.describe("Walkie-talkie", () => {
       return item.uuid;
     }, { actor, channel });
   const air = (page, uuid) => page.evaluate(async (uuid) => (await window.spt("walkie.js")).airOf(uuid), uuid);
+  /** A press shown on that page since then (its "who talks" notice, new or renewed). */
+  const pressSeen = (page, since) =>
+    expect.poll(() => page.locator(".spt-walkie-toast").evaluateAll((els, since) => els.some((e) => Number(e.dataset.start) >= since), since)).toBe(true);
   const talk = (page, uuid, on) => page.evaluate(async ({ uuid, on }) => (await window.spt("walkie.js"))[on ? "startTalk" : "stopTalk"](uuid), { uuid, on });
 
   test.beforeAll(async ({ browser }) => {
@@ -51,9 +54,10 @@ test.describe("Walkie-talkie", () => {
       // The whole table sees who talks, on which channel; not the one talking.
       for (const page of [bob, s.gm]) await expect(page.locator(".spt-walkie-toast")).toHaveText(/Agent Alice/);
       await expect(alice.locator(".spt-walkie-toast")).toHaveCount(0);
-      // Still there while the key is held, past its minimum time.
-      await bob.waitForTimeout(3500);
-      await expect(bob.locator(".spt-walkie-toast")).toBeVisible();
+      // Still there while the key is held, past its minimum time (3 s since it showed).
+      const toast = bob.locator(".spt-walkie-toast");
+      await expect.poll(() => toast.evaluate((el) => Date.now() - Number(el.dataset.start)), { timeout: 6000 }).toBeGreaterThan(3200);
+      await expect(toast).toBeVisible();
     } finally {
       await alice.mouse.up();
     }
@@ -67,8 +71,10 @@ test.describe("Walkie-talkie", () => {
     const { gm, alice, bob } = s;
     await viewScene(gm, bob, scenes.Warehouse);
     try {
+      const since = await bob.evaluate(() => Date.now());
       await talk(alice, aw, true);
-      await alice.waitForTimeout(400);
+      // The press has reached Bob (the table sees who talks), yet his walkie hears nothing.
+      await pressSeen(bob, since);
       expect(await air(bob, bw)).toEqual({ state: "" });
       await talk(alice, aw, false);
     } finally {
@@ -91,8 +97,10 @@ test.describe("Walkie-talkie", () => {
     await bob.evaluate(async (uuid) => (await window.spt("walkie.js")).setWalkie(fromUuidSync(uuid), { mode: "off" }), bw);
     await expect.poll(() => alice.evaluate(async (uuid) => (await window.spt("devices.js")).getPhoneData(fromUuidSync(uuid)).mode, bw)).toBe("off");
     try {
+      const since = await bob.evaluate(() => Date.now());
       await talk(alice, aw, true);
-      await alice.waitForTimeout(400);
+      // The press has reached Bob (the table sees who talks), yet his walkie hears nothing.
+      await pressSeen(bob, since);
       expect(await air(bob, bw)).toEqual({ state: "" });
       await talk(alice, aw, false);
     } finally {

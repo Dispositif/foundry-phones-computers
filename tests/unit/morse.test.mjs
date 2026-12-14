@@ -113,3 +113,42 @@ test("post-it: the suitcase starts with the sample note, an installed set with a
     assert.equal(newPostit("radio", look, "Line 4 at noon"), "Line 4 at noon", look);
   }
 });
+
+test("GM replay: a sheet a player tore off comes back last on the pad, untorn, with no copy; another stays as it is", async () => {
+  const { FakeActor, carry, setWorld } = await import("./shim.mjs");
+  const { replay, padLog, morseLog } = await load("radio-transmit.js");
+  const { stopLive } = await load("radio.js");
+  const alice = new FakeActor({ id: "alice", name: "Alice", owners: ["u1"] });
+  const old = (id, t, more = {}) => ({ id, t, kind: "morse", dir: "in", text: "QRV", freq: 6.42, decoded: true, ...more });
+  const radio = carry(alice, "r1", { model: "radio", theme: "suitcase", log: [old("a", 1000), old("b", 2000, { torn: true }), old("c", 3000)] });
+  let updates = 0;
+  radio.update = async (patch) => {
+    updates++;
+    for (const [k, v] of Object.entries(patch)) radio.phone[k.split(".").pop()] = v;
+  };
+  setWorld({ users: [{ id: "u1", isGM: false, active: true }], actors: [alice] });
+  // No screen here: the floating buttons, redrawn after a transmission, wait for a ready game.
+  game.ready = false;
+  try {
+    assert.deepEqual(padLog(radio.phone).map((e) => e.id), ["a", "c"]);
+    const before = Date.now();
+    await replay(radio.uuid, "b");
+    const b = morseLog(radio.phone).filter((e) => e.id === "b");
+    assert.equal(b.length, 1, "no copy");
+    assert.equal(b[0].torn, undefined);
+    assert.ok(b[0].t >= before, "dated now");
+    assert.deepEqual(padLog(radio.phone).map((e) => e.id), ["a", "c", "b"]);
+    assert.equal(morseLog(radio.phone).length, 3);
+    // A sheet still on the pad: played again, nothing written.
+    stopLive(radio.uuid);
+    const n = updates;
+    await replay(radio.uuid, "a");
+    assert.equal(updates, n);
+    assert.deepEqual(padLog(radio.phone).map((e) => e.id), ["a", "c", "b"]);
+  } finally {
+    stopLive(radio.uuid);
+    await new Promise((r) => setTimeout(r, 120)); // the redraw and the transmission's ticker end
+    game.ready = true;
+    setWorld();
+  }
+});

@@ -117,3 +117,59 @@ test("who talks: the radio, what it is tuned to; the GM also sees the player", a
   assert.ok(gm.endsWith("· VHF · Police · 155.475"), gm);
   assert.ok(!talkNotice({ gm: true }, { gmView: false }).includes("·"));
 });
+
+/** A device whose update() writes into its flag, as Foundry would. */
+function writable(item) {
+  item.update = async (patch) => {
+    for (const [k, v] of Object.entries(patch)) item.phone[k.split(".").pop()] = v;
+  };
+  return item;
+}
+
+test("GM call channel: the radio bases that are on switch to it (VHF by position, shortwave, a station's own name)", async () => {
+  const { tuneBasesForGmCall, setGmCallChannel, gmCallOptions, gmCallTune, HF_FREQS } = await load("radiobase.js");
+  const { FakeItem } = await import("./shim.mjs");
+  const store = new Map();
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
+  const station = (id, phone) => writable(new FakeItem({ id, phone: { model: "radiobase", theme: "base", sceneId: "s1", log: [], ...phone } }));
+  const world = () => {
+    const items = { plain: station("plain", { lines: "Alpha, Bravo, Charlie" }), port: station("port", { lines: "Ops, Port, Tower", cb: "Ops" }), off: station("off", { mode: "off", lines: "Ops, Port, Tower", cb: "Ops" }) };
+    setWorld({ items: Object.values(items) });
+    return items;
+  };
+  try {
+    // VHF by position: each station takes its own second channel; one switched off is left alone.
+    let w = world();
+    await tuneBasesForGmCall("vhf:1");
+    assert.equal(w.plain.phone.cb, "Bravo");
+    assert.equal(w.plain.phone.band, "vhf");
+    assert.equal(w.port.phone.cb, "Port");
+    assert.equal(w.off.phone.cb, "Ops");
+    // Shortwave: the frequency itself.
+    w = world();
+    await tuneBasesForGmCall("hf:2");
+    assert.deepEqual([w.plain.phone.band, w.plain.phone.hf], ["hf", HF_FREQS[2]]);
+    assert.deepEqual([w.port.phone.band, w.port.phone.hf], ["hf", HF_FREQS[2]]);
+    assert.equal(w.off.phone.band, undefined);
+    // A station's own channel name: only the stations that have it.
+    w = world();
+    await tuneBasesForGmCall("ch:Tower");
+    assert.equal(w.port.phone.cb, "Tower");
+    assert.equal(w.plain.phone.cb, undefined);
+    // No change chosen: nothing moves.
+    w = world();
+    await tuneBasesForGmCall("");
+    assert.deepEqual([w.plain.phone.cb, w.port.phone.cb], [undefined, "Ops"]);
+    // The stations' own names are offered; the choice is remembered and named in the notice.
+    assert.ok(["ch:Ops", "ch:Port", "ch:Tower"].every((v) => gmCallOptions().some((o) => o.value === v)));
+    assert.equal(gmCallTune(), "");
+    setGmCallChannel("hf:2");
+    assert.equal(gmCallOptions().find((o) => o.selected).value, "hf:2");
+    assert.equal(gmCallTune(), `SPT.Walkie.BandHf · ${HF_FREQS[2].toFixed(3)} MHz`);
+    setGmCallChannel("");
+    assert.equal(store.size, 0);
+  } finally {
+    delete globalThis.localStorage;
+    setWorld();
+  }
+});

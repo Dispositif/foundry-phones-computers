@@ -203,7 +203,12 @@ test.describe("Installed stations", () => {
       await open(bob, uuid);
       const el = bob.locator(root).first();
       await expect(el).toBeVisible();
-      await bob.waitForTimeout(600);
+      // Drawn: the fonts loaded, the opening transitions over (the blinking lamps loop on).
+      await el.evaluate(async (e) => {
+        await document.fonts.ready;
+        const finite = e.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations !== Infinity);
+        await Promise.all(finite.map((a) => a.finished.catch(() => {})));
+      });
       const viewport = bob.viewportSize();
       await bob.setViewportSize({ width: 6400, height: 2400 });
       const h = await el.evaluate((e) => e.getBoundingClientRect().height);
