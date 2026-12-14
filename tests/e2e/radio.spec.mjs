@@ -147,6 +147,11 @@ test.describe("Morse radio", () => {
     await thread.locator('.spt-morse-bb.in [data-action="morseReplay"]').first().click();
     await expect.poll(() => alice.evaluate(async (uuid) => (await window.spt("radio.js")).onAir(uuid), radio)).toBe(true);
     expect((await morseLog(gm, radio)).length).toBe(3);
+    // The replayed message is an old one (not the last page): Alice's pad turns back to its page.
+    const replayed = (await morseLog(gm, radio)).findIndex((e) => e.dir === "in");
+    expect(replayed).toBeLessThan(2);
+    await expect(win.locator(".spt-radio-nav small")).toHaveText(`${replayed + 1}/4`);
+    await expect(win.locator(".spt-radio-sheet.in.live")).toHaveCount(1);
     // Reply in Morse: the Send tab, this radio as the recipient; the message is read.
     await thread.locator('[data-action="morseReply"]').click();
     await expect(gm.locator(`.spt-tile.active[data-target="radio:${radio}"]`)).toBeVisible();
@@ -351,6 +356,14 @@ test.describe("Morse radio", () => {
     await gm.evaluate(async () => (await window.spt("main.js")).openPanel({ tab: "inbox" }));
     const bubble = gm.locator(`.spt-radio-thread[data-radio="${radio}"] .spt-morse-bb[data-entry="${first}"]`);
     await expect(bubble.locator(".spt-morse-tag")).toBeVisible();
+    // The GM replays the torn message: it comes back on a new sheet at the end of Alice's pad, decoded live
+    // again (the same message: no copy in Messages, no longer marked torn).
+    await bubble.locator('[data-action="morseReplay"]').click();
+    await expect.poll(() => ids(alice)).toEqual([...pages.slice(1), first]);
+    await expect(mine.locator(".spt-radio-nav small")).toHaveText(`${pages.length}/${pages.length + 1}`);
+    await expect(mine.locator(".spt-radio-sheet.in.live")).toHaveCount(1);
+    await expect(bubble.locator(".spt-morse-tag")).toHaveCount(0);
+    expect((await morseLog(gm, radio)).filter((e) => e.id === first).length).toBe(1);
     // The GM deletes it for good from Messages.
     await bubble.locator('[data-action="morseDelete"]').click();
     await yes(gm);

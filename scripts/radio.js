@@ -110,11 +110,12 @@ function startLive(uuid, { entryId, dir, code = "", unit, write = false, replay 
   if (sound && sched.tones.length) entry.sound = playMorse(sched);
   entry.end = entry.t0 + sched.total + (write ? WRITE_DELAY_MS + writeLength(uuid, entry) * WRITE_MS : 0) + 300;
   live.set(uuid, entry);
-  // A message received: the holder's window opens on it (a replay neither opens nor moves anything).
+  // A message received, or one the GM replays: the holder's window opens on it.
   const p = radioEntry(uuid);
-  if (dir === "in" && !replay && !game.user.isGM && p && holders(p).some((u) => u.id === game.user.id)) openRadio(uuid);
-  // Every window on it turns to that message (one just opened too, before its first render).
-  if (!replay) for (const w of [RadioWindow.windows.get(uuid), RadioWindow.viewers.get(uuid)]) if (w) w.page = entryId;
+  if ((dir === "in" || replay) && !game.user.isGM && p && holders(p).some((u) => u.id === game.user.id)) openRadio(uuid);
+  // Every window on it turns to that message, an old one too for a replay (one just opened too, before
+  // its first render). The draft being written stays.
+  for (const w of [RadioWindow.windows.get(uuid), RadioWindow.viewers.get(uuid)]) if (w) w.page = entryId;
   rerenderRadio(uuid);
   if (!ticker) ticker = setInterval(tick, TICK_MS);
 }
@@ -288,10 +289,24 @@ export async function gmTransmit(uuid, raw, { decoded = true } = {}) {
   return true;
 }
 
-/** GM: plays a message again for the whole table (the pads highlight it, nothing changes). */
-export function replay(uuid, entryId) {
+/**
+ * GM: plays a message again for the whole table; the pads open on its page. A sheet a player had torn off
+ * comes back on a new sheet at the end of the pad, as a fresh reception: the same message (no copy in
+ * Messages), no longer torn, dated now (the pad and Messages sort by date).
+ */
+export async function replay(uuid, entryId) {
   const e = findEntry(uuid, entryId);
   if (!e || !game.user.isGM) return;
+  const p = radioEntry(uuid);
+  if (e.torn && p) {
+    await mutateLog(p.item, (log) =>
+      log.map((x) => {
+        if (x.kind !== "morse" || x.id !== entryId) return x;
+        const { torn, ...back } = x;
+        return { ...back, t: Date.now() };
+      })
+    );
+  }
   const code = encode(e.text);
   broadcast(uuid, { entryId, dir: e.dir, code, unit: fitUnit(code), replay: true });
 }
