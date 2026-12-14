@@ -21,25 +21,8 @@
 
 /* ---------- The set ---------- */
 .spt-radio-set { flex: 0 0 430px; display: flex; flex-direction: column; }
-/* Suitcase: two halves of the shell, each with its own rim, a very dark seam between them. */
-.look-suitcase .spt-radio-set { border-radius: 12px; box-shadow: 0 0 0 1px #120f0a, 0 16px 30px rgba(0,0,0,0.6); }
-.look-suitcase .spt-radio-lid, .look-suitcase .spt-radio-face { border: 9px solid #3b3326; }
-.look-suitcase .spt-radio-lid {
-  height: 238px; border-bottom-width: 8px; border-radius: 12px 12px 0 0; border-color: #4a4130 #3b3326 #2c261b;
-  box-shadow: inset 0 0 18px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(0,0,0,0.5);
-}
-.look-suitcase .spt-radio-face { border-top-width: 8px; border-radius: 0 0 12px 12px; border-color: #3f372a #332c21 #241f16; }
-.look-suitcase .spt-radio-face::after { content: ""; position: absolute; left: -9px; right: -9px; top: -11px; height: 3px; background: #050403; box-shadow: 0 1px 0 rgba(255,255,255,0.06); }
-
-/* Lid: olive canvas, the code card glued in, a post-it on it */
-.spt-radio-lid {
-  position: relative; height: 220px; border-radius: 8px 8px 2px 2px;
-  background:
-    repeating-linear-gradient(45deg, rgba(255,255,255,0.035) 0 2px, transparent 2px 5px),
-    repeating-linear-gradient(-45deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 5px),
-    linear-gradient(180deg, #5f6640, #474d2f);
-  box-shadow: inset 0 0 18px rgba(0,0,0,0.55);
-}
+/* The code card and the post-it lie on the desk above the box (their own size, readable). */
+.spt-radio-lid { position: relative; height: 214px; }
 .spt-radio-card {
   position: absolute; left: 18px; top: 14px; width: 250px; padding: 8px 10px 9px;
   display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-flow: column; grid-template-rows: repeat(12, auto); column-gap: 10px;
@@ -112,36 +95,26 @@
 .spt-radio-knob span[data-action]:focus-visible { outline: 2px solid rgba(255,255,255,0.5); outline-offset: 2px; }
 .spt-radio-knob span::after { content: ""; position: absolute; left: calc(50% - 1px); top: 4px; width: 2px; height: 11px; border-radius: 1px; background: #e8e2cc; }
 
-/* ---------- Fixed station: a rack set, the card and the post-it pinned beside it ---------- */
-.look-station .spt-radio-lid {
-  height: 200px; margin-bottom: 12px; border-radius: 3px;
-  background: radial-gradient(circle, rgba(60,35,10,0.35) 1px, transparent 1.5px) 0 0 / 7px 7px, linear-gradient(160deg, #b88d5a, #9a7244);
-  box-shadow: 0 0 0 6px #5a4128, 0 8px 18px rgba(0,0,0,0.5), inset 0 0 14px rgba(0,0,0,0.35);
+/* ---------- The box: a cigar-box sized spy set (1960s-80s), the carried one and the fixed one alike ----------
+   The faceplate drawn at its usual size, shrunk as a whole (zoom) and set in a dark wooden box. */
+.spt-radio-face {
+  align-self: flex-start; margin-left: 24px; zoom: 0.6;
+  border: 16px solid #3a2516; border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -2px 4px rgba(0,0,0,0.4),
+    0 0 0 2px #1a0f08, 0 3px 0 4px #24160c, 0 22px 30px rgba(0,0,0,0.6);
+  border-image: repeating-linear-gradient(100deg, #4a2f1b 0 7px, #3b2414 7px 11px, #523520 11px 16px) 16;
 }
-.look-station .spt-radio-card::before, .look-station .spt-radio-postit::before {
-  content: ""; position: absolute; top: -4px; left: 50%; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ff8a7a, #a3170c); box-shadow: 0 2px 2px rgba(0,0,0,0.5);
+/* The box's brass catch, on its front edge. */
+.spt-radio-face::after {
+  content: ""; position: absolute; left: calc(50% - 16px); bottom: -14px; width: 32px; height: 10px; border-radius: 2px;
+  background: linear-gradient(180deg, #e2c46e, #9a7a2c); box-shadow: 0 1px 2px rgba(0,0,0,0.6);
 }
-.look-station .spt-radio-card { top: 22px; }
-.look-station .spt-radio-postit { top: 30px; transform: rotate(-2deg); }
-.look-station .spt-radio-face {
-  border-left: 18px solid #2c2f31; border-right: 18px solid #2c2f31; border-radius: 2px;
-  background:
-    repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px),
-    linear-gradient(180deg, #4a4f53, #33373a);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), 0 14px 26px rgba(0,0,0,0.55), -18px 0 0 -9px #1a1c1d, 18px 0 0 -9px #1a1c1d;
-}
-.look-station .spt-radio-face::before, .look-station .spt-radio-face::after {
-  content: ""; position: absolute; top: 14px; bottom: 14px; width: 6px;
-  background: radial-gradient(circle, #0c0d0e 2.5px, transparent 3px) 0 0 / 6px 28px;
-}
-.look-station .spt-radio-face::before { left: -12px; }
-.look-station .spt-radio-face::after { right: -12px; }
+.look-station .spt-radio-card, .look-station .spt-radio-postit { box-shadow: 0 1px 3px rgba(0,0,0,0.45), 0 6px 10px -4px rgba(0,0,0,0.6); }
 
 /* ---------- The paper pad ---------- */
-/* The pad: as tall as the set; the sheet inside scrolls when a message is too long even in small writing. */
+/* The pad: its own height (the box beside it is small); the sheet inside scrolls when a message is too long even in small writing. */
 .spt-radio-paper {
-  position: relative; flex: 1; align-self: stretch; min-height: 380px; border-radius: 2px;
+  position: relative; flex: 1; align-self: stretch; min-height: 460px; border-radius: 2px;
   background:
     linear-gradient(90deg, transparent 34px, rgba(200,60,60,0.45) 34px 35px, transparent 35px),
     repeating-linear-gradient(180deg, transparent 0 25px, rgba(90,120,170,0.35) 25px 26px),
