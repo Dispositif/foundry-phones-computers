@@ -42,7 +42,7 @@
     "styles/catalog.css",
     "styles/bank.css",
     "styles/radio.css",
-    "styles/cb.css"
+    "styles/radiobase.css"
   ],
   "socket": true,
   "languages": [

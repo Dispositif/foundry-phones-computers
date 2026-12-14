@@ -60,19 +60,19 @@ test("walkies: kept out of the phones, never a carried phone, a hidden id instea
 });
 
 test("VHF base station (base radio): two installed looks; VHF channels (renamed by the GM if he likes) and shortwave", async () => {
-  const { cbChannels, cbChannel, baseTuning, VHF_FREQS, HF_FREQS } = await load("radiobase.js");
+  const { vhfChannels, vhfChannel, baseTuning, VHF_FREQS, HF_FREQS } = await load("radiobase.js");
   const { fixedLook, themeFits } = await load("devices.js");
   for (const look of ["base", "basemil"]) assert.equal(fixedLook("radiobase", look), true, look);
   assert.equal(fixedLook("walkie", "military"), false);
   assert.equal(themeFits("base", "radio"), false);
   assert.equal(themeFits("base", "walkie"), false);
   const phone = { lines: "Ops 1, Relay , ,Police, Rescue, Weather, Extra" };
-  assert.deepEqual(cbChannels(phone), ["Ops 1", "Relay", "Police", "Rescue", "Weather"]);
-  assert.equal(cbChannel(phone), "Ops 1");
-  assert.equal(cbChannel({ ...phone, cb: "Police" }), "Police");
-  assert.equal(cbChannel({ ...phone, cb: "Nowhere" }), "Ops 1");
+  assert.deepEqual(vhfChannels(phone), ["Ops 1", "Relay", "Police", "Rescue", "Weather"]);
+  assert.equal(vhfChannel(phone), "Ops 1");
+  assert.equal(vhfChannel({ ...phone, vhf: "Police" }), "Police");
+  assert.equal(vhfChannel({ ...phone, vhf: "Nowhere" }), "Ops 1");
   // VHF by default, each channel on its frequency; shortwave: a frequency in MHz.
-  assert.deepEqual(baseTuning({ ...phone, cb: "Police" }), { band: "vhf", name: "Police", freq: VHF_FREQS[2] });
+  assert.deepEqual(baseTuning({ ...phone, vhf: "Police" }), { band: "vhf", name: "Police", freq: VHF_FREQS[2] });
   assert.deepEqual(baseTuning({ ...phone, band: "hf" }), { band: "hf", name: "", freq: HF_FREQS[0] });
   assert.deepEqual(baseTuning({ ...phone, band: "hf", hf: 6.63 }), { band: "hf", name: "", freq: 6.63 });
   assert.equal(baseTuning({ ...phone, band: "hf", hf: 99 }).freq, HF_FREQS[0]);
@@ -100,10 +100,10 @@ test("looks keep a device carried or installed: the radio's suitcase vs its fixe
 });
 
 test("GM call channel: the stations switch to it (VHF channel by position, shortwave, none)", async () => {
-  const { gmCallOptions, cbChannels } = await load("radiobase.js");
+  const { gmCallOptions, vhfChannels } = await load("radiobase.js");
   const opts = gmCallOptions();
   assert.equal(opts[0].value, "");
-  const vhf = cbChannels({}).map((_, i) => `vhf:${i}`);
+  const vhf = vhfChannels({}).map((_, i) => `vhf:${i}`);
   assert.deepEqual(opts.slice(1).map((o) => o.value), [...vhf, "hf:0", "hf:1", "hf:2", "hf:3", "hf:4"]);
 });
 
@@ -133,7 +133,7 @@ test("GM call channel: the radio bases that are on switch to it (VHF by position
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
   const station = (id, phone) => writable(new FakeItem({ id, phone: { model: "radiobase", theme: "base", sceneId: "s1", log: [], ...phone } }));
   const world = () => {
-    const items = { plain: station("plain", { lines: "Alpha, Bravo, Charlie" }), port: station("port", { lines: "Ops, Port, Tower", cb: "Ops" }), off: station("off", { mode: "off", lines: "Ops, Port, Tower", cb: "Ops" }) };
+    const items = { plain: station("plain", { lines: "Alpha, Bravo, Charlie" }), port: station("port", { lines: "Ops, Port, Tower", vhf: "Ops" }), off: station("off", { mode: "off", lines: "Ops, Port, Tower", vhf: "Ops" }) };
     setWorld({ items: Object.values(items) });
     return items;
   };
@@ -141,10 +141,10 @@ test("GM call channel: the radio bases that are on switch to it (VHF by position
     // VHF by position: each station takes its own second channel; one switched off is left alone.
     let w = world();
     await tuneBasesForGmCall("vhf:1");
-    assert.equal(w.plain.phone.cb, "Bravo");
+    assert.equal(w.plain.phone.vhf, "Bravo");
     assert.equal(w.plain.phone.band, "vhf");
-    assert.equal(w.port.phone.cb, "Port");
-    assert.equal(w.off.phone.cb, "Ops");
+    assert.equal(w.port.phone.vhf, "Port");
+    assert.equal(w.off.phone.vhf, "Ops");
     // Shortwave: the frequency itself.
     w = world();
     await tuneBasesForGmCall("hf:2");
@@ -154,12 +154,12 @@ test("GM call channel: the radio bases that are on switch to it (VHF by position
     // A station's own channel name: only the stations that have it.
     w = world();
     await tuneBasesForGmCall("ch:Tower");
-    assert.equal(w.port.phone.cb, "Tower");
-    assert.equal(w.plain.phone.cb, undefined);
+    assert.equal(w.port.phone.vhf, "Tower");
+    assert.equal(w.plain.phone.vhf, undefined);
     // No change chosen: nothing moves.
     w = world();
     await tuneBasesForGmCall("");
-    assert.deepEqual([w.plain.phone.cb, w.port.phone.cb], [undefined, "Ops"]);
+    assert.deepEqual([w.plain.phone.vhf, w.port.phone.vhf], [undefined, "Ops"]);
     // The stations' own names are offered; the choice is remembered and named in the notice.
     assert.ok(["ch:Ops", "ch:Port", "ch:Tower"].every((v) => gmCallOptions().some((o) => o.value === v)));
     assert.equal(gmCallTune(), "");

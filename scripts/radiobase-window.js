@@ -3,7 +3,7 @@ import { getPhoneData, skinOf } from "./devices.js";
 import { esc } from "./util.js";
 import { t } from "./i18n.js";
 import { placeOnce } from "./window-pos.js";
-import { HF_FREQS, baseBand, baseTuning, cbChannel, cbChannels, hfFreq } from "./radiobase.js";
+import { HF_FREQS, baseBand, baseTuning, vhfChannel, vhfChannels, hfFreq } from "./radiobase.js";
 import { WalkieWindow, airOf, setWalkie } from "./walkie.js";
 /* -------------------------------------------- */
 /*  VHF base station: a walkie installed on a   */
@@ -41,7 +41,7 @@ function baseFirstWidth() {
 
 const baseKnob = (label, cls, { angle = 0, action = "", title = "" } = {}) => {
   const attrs = action ? `data-action="${action}" role="button" tabindex="0" title="${esc(title)}" aria-label="${esc(title)}"` : `aria-hidden="true"`;
-  return `<div class="spt-cb-knob ${cls}"><span ${attrs} style="--rot:${angle}deg"></span><small>${label}</small></div>`;
+  return `<div class="spt-radiobase-knob ${cls}"><span ${attrs} style="--rot:${angle}deg"></span><small>${label}</small></div>`;
 };
 
 /**
@@ -71,7 +71,7 @@ export function baseStationWindow() {
       }
 
       /** CHANNEL knob: the next channel of the band (or the previous one, right click). */
-      _cb(step) {
+      _channelStep(step) {
         const item = this.item;
         const phone = getPhoneData(item);
         if (!phone || !this.on) return;
@@ -79,9 +79,9 @@ export function baseStationWindow() {
           const i = HF_FREQS.indexOf(hfFreq(phone));
           return setWalkie(item, { hf: HF_FREQS[(i + step + HF_FREQS.length) % HF_FREQS.length] });
         }
-        const list = cbChannels(phone);
-        const i = list.indexOf(cbChannel(phone));
-        setWalkie(item, { cb: list[(i + step + list.length) % list.length] });
+        const list = vhfChannels(phone);
+        const i = list.indexOf(vhfChannel(phone));
+        setWalkie(item, { vhf: list[(i + step + list.length) % list.length] });
       }
 
       /** VHF / HF keys. */
@@ -91,65 +91,65 @@ export function baseStationWindow() {
 
       async _renderHTML() {
         const phone = getPhoneData(this.item);
-        if (!phone) return `<div class="spt-cb"></div>`;
+        if (!phone) return `<div class="spt-radiobase"></div>`;
         const on = this.on;
         const air = on ? airOf(this.uuid) : { state: "" };
         const mil = skinOf(phone) === "basemil";
         const tune = baseTuning(phone);
-        const list = tune.band === "hf" ? HF_FREQS.map(String) : cbChannels(phone);
+        const list = tune.band === "hf" ? HF_FREQS.map(String) : vhfChannels(phone);
         const at = tune.band === "hf" ? HF_FREQS.indexOf(tune.freq) : list.indexOf(tune.name);
         const shown = tune.band === "hf" ? `${tune.freq.toFixed(3)} MHz` : `${tune.name} · ${tune.freq.toFixed(3)}`;
-        const bandKey = (b) => `<button type="button" class="spt-cb-btn ${on && tune.band === b ? "active" : ""}" data-action="band" data-band="${b}" ${on ? "" : "disabled"}>${b.toUpperCase()}</button>`;
+        const bandKey = (b) => `<button type="button" class="spt-radiobase-btn ${on && tune.band === b ? "active" : ""}" data-action="band" data-band="${b}" ${on ? "" : "disabled"}>${b.toUpperCase()}</button>`;
         const status = { tx: t("Walkie.Tx"), rx: t("Walkie.Rx"), jam: t("Walkie.Jammed") }[air.state] ?? "";
         const who = air.state === "rx" && air.name ? ` · ${esc(air.name)}` : "";
         const ticks = Array.from({ length: 9 }, (_, i) => `<i style="--a:${-48 + i * 12}deg"></i>`).join("");
-        return `<div class="spt-cb look-${mil ? "basemil" : "base"} band-${tune.band} ${on ? "on" : "off"} ${air.state}">
-            <div class="spt-cb-set">
-              <div class="spt-cb-face">
-                <div class="spt-cb-brand">${esc(phone.label ?? "")}</div>
-                <div class="spt-cb-row">
-                  <div class="spt-cb-meter" aria-hidden="true"><div class="spt-cb-scale">${ticks}<b>1</b><b>3</b><b>5</b><b>7</b><b>9</b><b>+20</b></div><div class="spt-cb-needle"></div><small>${t("Walkie.Signal")}</small></div>
-                  <div class="spt-cb-display">
-                    <div class="spt-cb-lcd" aria-live="polite">${on ? `<b>${tune.freq.toFixed(3)}</b><span><em>${tune.band === "hf" ? t("Walkie.BandHf") : t("Walkie.BandVhf")}</em>${tune.band === "hf" ? "MHz" : esc(tune.name)}</span>` : ""}</div>
-                    <div class="spt-cb-status">${on ? `${status}${who}` : ""}</div>
+        return `<div class="spt-radiobase look-${mil ? "basemil" : "base"} band-${tune.band} ${on ? "on" : "off"} ${air.state}">
+            <div class="spt-radiobase-set">
+              <div class="spt-radiobase-face">
+                <div class="spt-radiobase-brand">${esc(phone.label ?? "")}</div>
+                <div class="spt-radiobase-row">
+                  <div class="spt-radiobase-meter" aria-hidden="true"><div class="spt-radiobase-scale">${ticks}<b>1</b><b>3</b><b>5</b><b>7</b><b>9</b><b>+20</b></div><div class="spt-radiobase-needle"></div><small>${t("Walkie.Signal")}</small></div>
+                  <div class="spt-radiobase-display">
+                    <div class="spt-radiobase-lcd" aria-live="polite">${on ? `<b>${tune.freq.toFixed(3)}</b><span><em>${tune.band === "hf" ? t("Walkie.BandHf") : t("Walkie.BandVhf")}</em>${tune.band === "hf" ? "MHz" : esc(tune.name)}</span>` : ""}</div>
+                    <div class="spt-radiobase-status">${on ? `${status}${who}` : ""}</div>
                   </div>
-                  <div class="spt-cb-knobs">
+                  <div class="spt-radiobase-knobs">
                     ${baseKnob(t("Walkie.Volume"), "vol", { angle: 30 })}
                     ${baseKnob(t("Walkie.Squelch"), "sq", { angle: -20 })}
-                    ${baseKnob(t("Walkie.ChannelKnob"), "ch", { angle: -60 + at * 30, action: on ? "cbNext" : "", title: `${t("Walkie.ChannelHint")} (${shown})` })}
+                    ${baseKnob(t("Walkie.ChannelKnob"), "ch", { angle: -60 + at * 30, action: on ? "channelNext" : "", title: `${t("Walkie.ChannelHint")} (${shown})` })}
                   </div>
                 </div>
-                <div class="spt-cb-row low">
-                  <button type="button" class="spt-cb-power ${on ? "active" : ""}" data-action="power" title="${on ? t("PowerOff") : t("PowerOn")}">PWR</button>
+                <div class="spt-radiobase-row low">
+                  <button type="button" class="spt-radiobase-power ${on ? "active" : ""}" data-action="power" title="${on ? t("PowerOff") : t("PowerOn")}">PWR</button>
                   ${bandKey("vhf")}${bandKey("hf")}
-                  <span class="spt-cb-lamp rx" title="RX"></span><small>RX</small>
-                  <span class="spt-cb-lamp tx" title="TX"></span><small>TX</small>
-                  <div class="spt-cb-grille" aria-hidden="true"></div>
+                  <span class="spt-radiobase-lamp rx" title="RX"></span><small>RX</small>
+                  <span class="spt-radiobase-lamp tx" title="TX"></span><small>TX</small>
+                  <div class="spt-radiobase-grille" aria-hidden="true"></div>
                 </div>
               </div>
             </div>
-            ${mil ? `<div class="spt-cb-handset">
-              <div class="spt-cb-cord" aria-hidden="true"></div>
-              <div class="spt-cb-handset-body"><span class="ear" aria-hidden="true"></span><button type="button" class="spt-cb-ptt" data-spt-ptt ${on ? "" : "disabled"} title="${t("Walkie.Handset")}">PTT</button><span class="mouth" aria-hidden="true"></span></div>
-            </div>` : `<div class="spt-cb-mic">
-              <div class="spt-cb-mic-head" aria-hidden="true"></div>
-              <div class="spt-cb-mic-stem" aria-hidden="true"></div>
-              <div class="spt-cb-mic-foot"><button type="button" class="spt-cb-ptt" data-spt-ptt ${on ? "" : "disabled"} title="${t("Walkie.Microphone")}">PTT</button></div>
+            ${mil ? `<div class="spt-radiobase-handset">
+              <div class="spt-radiobase-cord" aria-hidden="true"></div>
+              <div class="spt-radiobase-handset-body"><span class="ear" aria-hidden="true"></span><button type="button" class="spt-radiobase-ptt" data-spt-ptt ${on ? "" : "disabled"} title="${t("Walkie.Handset")}">PTT</button><span class="mouth" aria-hidden="true"></span></div>
+            </div>` : `<div class="spt-radiobase-mic">
+              <div class="spt-radiobase-mic-head" aria-hidden="true"></div>
+              <div class="spt-radiobase-mic-stem" aria-hidden="true"></div>
+              <div class="spt-radiobase-mic-foot"><button type="button" class="spt-radiobase-ptt" data-spt-ptt ${on ? "" : "disabled"} title="${t("Walkie.Microphone")}">PTT</button></div>
             </div>`}
           </div>`;
       }
 
       _replaceHTML(result, content) {
         content.innerHTML = result;
-        const ch = content.querySelector("[data-action=cbNext]");
+        const ch = content.querySelector("[data-action=channelNext]");
         ch?.addEventListener("contextmenu", (ev) => {
           ev.preventDefault();
-          this._cb(-1);
+          this._channelStep(-1);
         });
         ch?.addEventListener("keydown", (ev) => {
           if (ev.key === "Enter" || ev.key === " ") {
             ev.preventDefault();
-            this._cb(1);
+            this._channelStep(1);
           }
         });
       }
@@ -164,7 +164,7 @@ export function baseStationWindow() {
           el.querySelector(".window-header")?.insertAdjacentHTML("afterbegin", `<span class="spt-walkie-led" aria-hidden="true"></span>`);
           if (game.user.isGM) {
             const label = t("EditDevice");
-            el.querySelector('.window-header [data-action="close"]')?.insertAdjacentHTML("beforebegin", `<button type="button" class="header-control icon fa-solid fa-gear spt-cb-edit" data-action="editDevice" data-tooltip="${esc(label)}" aria-label="${esc(label)}"></button>`);
+            el.querySelector('.window-header [data-action="close"]')?.insertAdjacentHTML("beforebegin", `<button type="button" class="header-control icon fa-solid fa-gear spt-radiobase-edit" data-action="editDevice" data-tooltip="${esc(label)}" aria-label="${esc(label)}"></button>`);
           }
         }
         const air = this.on ? airOf(this.uuid).state : "";
@@ -199,7 +199,7 @@ export function baseStationWindow() {
 
       _zoom(width) {
         const z = Math.max(0.45, Math.min(2.5, width / BASE_WIDTH));
-        this.element?.style.setProperty("--cb-zoom", z.toFixed(3));
+        this.element?.style.setProperty("--radiobase-zoom", z.toFixed(3));
       }
     }
     return BaseStationWindow;

@@ -345,7 +345,7 @@ export function setWalkie(item, patch) {
   if (patch.mode === "on" || patch.mode === "off") clean.mode = patch.mode;
   Object.assign(clean, cleanBase(getPhoneData(item), patch));
   if (!Object.keys(clean).length) return;
-  if (clean.mode === "off" || clean.channel !== undefined || clean.cb !== undefined || clean.band !== undefined || clean.hf !== undefined) stopTalk(item.uuid);
+  if (clean.mode === "off" || clean.channel !== undefined || clean.vhf !== undefined || clean.band !== undefined || clean.hf !== undefined) stopTalk(item.uuid);
   if (item.isOwner) return item.update(flagPatch(clean));
   if (game.users.activeGM) game.socket.emit(SOCKET, { type: "walkieSet", itemUuid: item.uuid, patch: clean, userId: game.user.id });
 }
@@ -385,8 +385,8 @@ export class WalkieWindow extends CarriedWindow(ApplicationV2) {
         toggleMonitor(this.uuid, !monitors.has(this.uuid));
         this.render();
       },
-      cbNext: function () {
-        this._cb?.(1);
+      channelNext: function () {
+        this._channelStep?.(1);
       },
       band: function (event, target) {
         this._band?.(target.dataset.band);

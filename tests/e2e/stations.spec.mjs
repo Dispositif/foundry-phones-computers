@@ -38,7 +38,7 @@ test.describe("Installed stations", () => {
     await expect(bob.locator(`#spt-phone-fab .spt-fab-room[data-uuid="${base}"] i`).first()).toHaveClass(/fa-microphone-lines/);
     await bob.locator(`#spt-phone-fab .spt-fab-room[data-uuid="${base}"]`).click();
     const win = bob.locator(".spt-base-window");
-    await expect(win.locator(".spt-cb")).toBeVisible();
+    await expect(win.locator(".spt-radiobase")).toBeVisible();
     // Big by default, resizable; no handheld frame.
     expect((await win.boundingBox()).width).toBeGreaterThan(500);
     await expect(win).not.toHaveClass(/spt-framed/);
@@ -47,41 +47,41 @@ test.describe("Installed stations", () => {
     await bob.locator(`#spt-phone-fab .spt-fab-room[data-uuid="${base}"]`).click();
     await expect(win).toHaveCount(0);
     await bob.locator(`#spt-phone-fab .spt-fab-room[data-uuid="${base}"]`).click();
-    await expect(win.locator(".spt-cb")).toBeVisible();
+    await expect(win.locator(".spt-radiobase")).toBeVisible();
     // No setup: VHF, the first default channel and its frequency.
-    await expect(win.locator(".spt-cb-lcd b")).toHaveText("155.160");
-    await expect(win.locator(".spt-cb-lcd span")).toContainText("Ops 1");
+    await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("155.160");
+    await expect(win.locator(".spt-radiobase-lcd span")).toContainText("Ops 1");
     // Switched off, the signal meter goes dark (no backlight); on again, it lights.
-    const meterLight = () => win.locator(".spt-cb-meter").evaluate((el) => getComputedStyle(el).backgroundImage);
+    const meterLight = () => win.locator(".spt-radiobase-meter").evaluate((el) => getComputedStyle(el).backgroundImage);
     const lit = await meterLight();
-    await win.locator('.spt-cb [data-action="power"]').click();
-    await expect(win.locator(".spt-cb.off")).toHaveCount(1);
+    await win.locator('.spt-radiobase [data-action="power"]').click();
+    await expect(win.locator(".spt-radiobase.off")).toHaveCount(1);
     expect(await meterLight()).not.toBe(lit);
     // Off: no key looks active (neither PWR nor the band key).
-    await expect(win.locator(".spt-cb .spt-cb-btn.active, .spt-cb .spt-cb-power.active")).toHaveCount(0);
-    await win.locator('.spt-cb [data-action="power"]').click();
-    await expect(win.locator(".spt-cb.on")).toHaveCount(1);
+    await expect(win.locator(".spt-radiobase .spt-radiobase-btn.active, .spt-radiobase .spt-radiobase-power.active")).toHaveCount(0);
+    await win.locator('.spt-radiobase [data-action="power"]').click();
+    await expect(win.locator(".spt-radiobase.on")).toHaveCount(1);
     expect(await meterLight()).toBe(lit);
     // CHANNEL: the next named channel (through the GM).
-    await win.locator('[data-action="cbNext"]').click();
-    await expect.poll(async () => (await flag(gm, base)).cb).toBe("Relais");
-    await expect(win.locator(".spt-cb-lcd b")).toHaveText("155.700");
+    await win.locator('[data-action="channelNext"]').click();
+    await expect.poll(async () => (await flag(gm, base)).vhf).toBe("Relais");
+    await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("155.700");
     // HF key: shortwave, a frequency in MHz; CHANNEL steps the frequencies; back to VHF on its channel.
     await win.locator('[data-action="band"][data-band="hf"]').click();
-    await expect(win.locator(".spt-cb.band-hf")).toHaveCount(1);
-    await expect(win.locator(".spt-cb-lcd b")).toHaveText("4.630");
-    await expect(win.locator(".spt-cb-lcd span")).toContainText("Ondes courtes");
-    await win.locator('[data-action="cbNext"]').click();
-    await expect(win.locator(".spt-cb-lcd b")).toHaveText("6.630");
+    await expect(win.locator(".spt-radiobase.band-hf")).toHaveCount(1);
+    await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("4.630");
+    await expect(win.locator(".spt-radiobase-lcd span")).toContainText("Ondes courtes");
+    await win.locator('[data-action="channelNext"]').click();
+    await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("6.630");
     await win.locator('[data-action="band"][data-band="vhf"]').click();
-    await expect(win.locator(".spt-cb-lcd span")).toContainText("Relais");
+    await expect(win.locator(".spt-radiobase-lcd span")).toContainText("Relais");
     // Held down: Bob talks; the table sees who and where; Alice's walkie in the room hears him.
-    const ptt = win.locator(".spt-cb-ptt");
+    const ptt = win.locator(".spt-radiobase-ptt");
     const box = await ptt.boundingBox();
     await bob.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await bob.mouse.down();
     try {
-      await expect(win.locator(".spt-cb.tx")).toHaveCount(1);
+      await expect(win.locator(".spt-radiobase.tx")).toHaveCount(1);
       // Who talks, on which radio, tuned to what; the GM also sees which player holds the key.
       await expect(gm.locator(".spt-walkie-toast")).toHaveText(/Agent Bob .*Halvik HX-800 \(Bunker\) · VHF · Relais · 155\.700 — /);
       await expect(alice.locator(".spt-walkie-toast")).toHaveText(/Agent Bob .*Halvik HX-800 \(Bunker\) · VHF · Relais · 155\.700$/);
@@ -89,7 +89,7 @@ test.describe("Installed stations", () => {
     } finally {
       await bob.mouse.up();
     }
-    await expect(win.locator(".spt-cb.tx")).toHaveCount(0);
+    await expect(win.locator(".spt-radiobase.tx")).toHaveCount(0);
   });
 
   test("VHF base station: Alice talks on her walkie, the base station hears her (needle, RX lamp); the GM can talk to it", async () => {
@@ -97,20 +97,20 @@ test.describe("Installed stations", () => {
     const win = bob.locator(".spt-base-window");
     await alice.evaluate(async (uuid) => (await window.spt("walkie.js")).startTalk(uuid), walkie);
     try {
-      await expect(win.locator(".spt-cb.rx")).toHaveCount(1);
-      await expect(win.locator(".spt-cb-status")).toContainText("Agent Alice");
+      await expect(win.locator(".spt-radiobase.rx")).toHaveCount(1);
+      await expect(win.locator(".spt-radiobase-status")).toContainText("Agent Alice");
       await expect(bob.locator(`#spt-phone-fab .spt-fab-room[data-uuid="${base}"].rx`)).toHaveCount(1);
     } finally {
       await alice.evaluate(async (uuid) => (await window.spt("walkie.js")).stopTalk(uuid), walkie);
     }
-    await expect(win.locator(".spt-cb.rx")).toHaveCount(0);
+    await expect(win.locator(".spt-radiobase.rx")).toHaveCount(0);
     // The GM's radio reaches the base station (listed with its place).
     const names = await gm.evaluate(async () => (await window.spt("walkie.js")).gmRadioChannels().map((c) => c.names).join(", "));
     expect(names).toContain("Halvik HX-800 (Bunker)");
     // GM view: the gear opens the device form, the channels row named "Canaux".
     await open(gm, base);
     const gmWin = gm.locator(".spt-base-window");
-    await gmWin.locator(".spt-cb-edit").click();
+    await gmWin.locator(".spt-radiobase-edit").click();
     const dlg = gm.locator(".application").filter({ has: gm.locator('input[name="lines"]') });
     await expect(dlg.locator(".spt-lines-row label")).toHaveText("Canaux VHF");
     // Type and looks: a base radio offers only the installed looks (no walkie-talkie look).
@@ -136,33 +136,33 @@ test.describe("Installed stations", () => {
       } finally {
         await gm.mouse.up();
       }
-      await expect(win.locator(".spt-cb.rx")).toHaveCount(0);
+      await expect(win.locator(".spt-radiobase.rx")).toHaveCount(0);
     };
     try {
       // VHF "Police": the station shows the call's channel while the GM talks, and stays on it.
       await pick.selectOption("vhf:2");
       await hold(async () => {
-        await expect(win.locator(".spt-cb.rx")).toHaveCount(1);
-        await expect(win.locator(".spt-cb-lcd span")).toContainText("Police");
-        await expect(win.locator(".spt-cb-lcd b")).toHaveText("155.475");
+        await expect(win.locator(".spt-radiobase.rx")).toHaveCount(1);
+        await expect(win.locator(".spt-radiobase-lcd span")).toContainText("Police");
+        await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("155.475");
         // The notice says which channel the GM's call is on.
         await expect(bob.locator(".spt-walkie-toast").last()).toContainText("Police · 155.475");
       });
-      await expect(win.locator(".spt-cb-lcd span")).toContainText("Police");
-      expect((await flag(gm, mil)).cb).toBe("Police");
+      await expect(win.locator(".spt-radiobase-lcd span")).toContainText("Police");
+      expect((await flag(gm, mil)).vhf).toBe("Police");
       // Shortwave: the band switches too.
       await gm.evaluate(async () => (await window.spt("main.js")).openPanel({ tab: "send" }));
       await pick.selectOption("hf:1");
       await hold(async () => {
-        await expect(win.locator(".spt-cb.band-hf")).toHaveCount(1);
-        await expect(win.locator(".spt-cb-lcd b")).toHaveText("6.630");
+        await expect(win.locator(".spt-radiobase.band-hf")).toHaveCount(1);
+        await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("6.630");
       });
       // No change: the station stays where it is.
       await gm.evaluate(async () => (await window.spt("main.js")).openPanel({ tab: "send" }));
       await pick.selectOption("");
       await hold(async () => {
-        await expect(win.locator(".spt-cb.rx")).toHaveCount(1);
-        await expect(win.locator(".spt-cb-lcd b")).toHaveText("6.630");
+        await expect(win.locator(".spt-radiobase.rx")).toHaveCount(1);
+        await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("6.630");
       });
     } finally {
       await gm.evaluate(async () => {
@@ -171,7 +171,7 @@ test.describe("Installed stations", () => {
         await w.tuneBasesForGmCall("vhf:0");
       });
     }
-    await expect(win.locator(".spt-cb-lcd b")).toHaveText("155.160");
+    await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("155.160");
   });
 
   test("VHF base station, military look: an olive set with its handset, the same radio", async () => {
@@ -180,10 +180,10 @@ test.describe("Installed stations", () => {
     await expect(bob.locator(`#spt-phone-fab .spt-fab-room[data-uuid="${mil}"] i`).first()).toHaveClass(/fa-microphone-lines/);
     await open(bob, mil);
     const win = bob.locator(".spt-base-window").filter({ has: bob.locator(".look-basemil") });
-    await expect(win.locator(".spt-cb.look-basemil")).toBeVisible();
-    await expect(win.locator(".spt-cb-handset .spt-cb-ptt")).toHaveCount(1);
-    await expect(win.locator(".spt-cb-mic")).toHaveCount(0);
-    await expect(win.locator(".spt-cb-lcd b")).toHaveText("155.160");
+    await expect(win.locator(".spt-radiobase.look-basemil")).toBeVisible();
+    await expect(win.locator(".spt-radiobase-handset .spt-radiobase-ptt")).toHaveCount(1);
+    await expect(win.locator(".spt-radiobase-mic")).toHaveCount(0);
+    await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("155.160");
     await bob.evaluate(() => [...Object.values(ui.windows), ...foundry.applications.instances.values()].forEach((w) => w.close?.()));
   });
 
@@ -229,7 +229,7 @@ test.describe("Installed stations", () => {
     };
     await shoot(suitcase, ".spt-radio.look-suitcase .spt-radio-face", "radio-default");
     await shoot(station, ".spt-radio.look-station .spt-radio-face", "radio-station");
-    await shoot(base, ".spt-base-window .spt-cb", "radiobase-base");
-    await shoot(mil, ".spt-base-window .spt-cb", "radiobase-basemil");
+    await shoot(base, ".spt-base-window .spt-radiobase", "radiobase-base");
+    await shoot(mil, ".spt-base-window .spt-radiobase", "radiobase-basemil");
   });
 });

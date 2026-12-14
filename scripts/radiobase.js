@@ -20,15 +20,15 @@ export function isBaseStation(phone) {
 }
 
 /** The VHF channels' names: the GM's list (comma separated, five at most), else the defaults. */
-export function cbChannels(phone) {
+export function vhfChannels(phone) {
   const list = String(phone?.lines || t("Walkie.ChannelsDefault")).split(",").map((s) => s.trim()).filter(Boolean).slice(0, 5);
   return list.length ? list : ["1"];
 }
 
 /** The VHF channel the base is on: its name. */
-export function cbChannel(phone) {
-  const list = cbChannels(phone);
-  return list.includes(phone?.cb) ? phone.cb : list[0];
+export function vhfChannel(phone) {
+  const list = vhfChannels(phone);
+  return list.includes(phone?.vhf) ? phone.vhf : list[0];
 }
 
 /** The band: "vhf" (default) or "hf". */
@@ -45,8 +45,8 @@ export function hfFreq(phone) {
 /** What the base is tuned to: { band, name, freq } ("Ops 1", 155.160 on VHF; "", 6.630 on HF). */
 export function baseTuning(phone) {
   if (baseBand(phone) === "hf") return { band: "hf", name: "", freq: hfFreq(phone) };
-  const list = cbChannels(phone);
-  const name = cbChannel(phone);
+  const list = vhfChannels(phone);
+  const name = vhfChannel(phone);
   return { band: "vhf", name, freq: VHF_FREQS[list.indexOf(name)] ?? VHF_FREQS[0] };
 }
 
@@ -59,7 +59,7 @@ export function baseTuneLabel(phone) {
 /** A base station's band, VHF channel and shortwave frequency, as allowed. */
 export function cleanBase(phone, patch) {
   const clean = {};
-  if (patch.cb !== undefined && cbChannels(phone).includes(patch.cb)) clean.cb = patch.cb;
+  if (patch.vhf !== undefined && vhfChannels(phone).includes(patch.vhf)) clean.vhf = patch.vhf;
   if (patch.band === "vhf" || patch.band === "hf") clean.band = patch.band;
   if (patch.hf !== undefined && HF_FREQS.includes(Number(patch.hf))) clean.hf = Number(patch.hf);
   return clean;
@@ -82,12 +82,12 @@ export function setGmCallChannel(v) {
 
 /** The choices: no change, the default VHF channels, the shortwave frequencies, the stations' own names. */
 export function gmCallOptions() {
-  const defaults = cbChannels({});
+  const defaults = vhfChannels({});
   const opts = [{ value: "", label: t("Walkie.GmCallNone") }];
   defaults.forEach((n, i) => opts.push({ value: `vhf:${i}`, label: `VHF · ${n} · ${VHF_FREQS[i].toFixed(3)}` }));
   HF_FREQS.forEach((f, i) => opts.push({ value: `hf:${i}`, label: `${t("Walkie.BandHf")} · ${f.toFixed(3)} MHz` }));
   const own = new Set();
-  for (const p of allWalkies()) if (isBaseStation(p.phone) && p.phone.lines) cbChannels(p.phone).forEach((n) => own.add(n));
+  for (const p of allWalkies()) if (isBaseStation(p.phone) && p.phone.lines) vhfChannels(p.phone).forEach((n) => own.add(n));
   for (const n of own) if (!defaults.includes(n)) opts.push({ value: `ch:${n}`, label: `VHF · ${n}` });
   const cur = gmCallChannel();
   return opts.map((o) => ({ ...o, selected: o.value === cur }));
@@ -130,8 +130,8 @@ export function tuneBasesForGmCall(choice = gmCallChannel()) {
       const f = HF_FREQS[Number(arg)];
       if (f !== undefined && !(baseBand(p.phone) === "hf" && hfFreq(p.phone) === f)) patch = { band: "hf", hf: f };
     } else {
-      const name = kind === "vhf" ? cbChannels(p.phone)[Number(arg)] : (cbChannels(p.phone).includes(arg) ? arg : null);
-      if (name && !(baseBand(p.phone) === "vhf" && cbChannel(p.phone) === name)) patch = { band: "vhf", cb: name };
+      const name = kind === "vhf" ? vhfChannels(p.phone)[Number(arg)] : (vhfChannels(p.phone).includes(arg) ? arg : null);
+      if (name && !(baseBand(p.phone) === "vhf" && vhfChannel(p.phone) === name)) patch = { band: "vhf", vhf: name };
     }
     if (patch) jobs.push(p.item.update(flagPatch(patch)).catch(() => {}));
   }
