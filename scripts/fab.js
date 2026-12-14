@@ -513,11 +513,13 @@ export function createFab() {
   // Click = open the button's device; drag = move the group (position remembered).
   let drag = null;
   fab.addEventListener("pointerdown", (ev) => {
+    // Left button only: a right click is the GM radio's call channel (no drag, no click after it).
+    if (ev.button !== 0) return;
     const r = fab.getBoundingClientRect();
     drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, moved: false, btn: ev.target.closest(".spt-fab") };
     fab.setPointerCapture(ev.pointerId);
     // GM radio: held down to talk in the players' walkies (no drag from it).
-    if (drag.btn?.classList.contains("spt-fab-gmradio") && ev.button === 0) {
+    if (drag.btn?.classList.contains("spt-fab-gmradio")) {
       drag.talk = true;
       drag.btn.classList.add("tx");
       startGmTalk(1);

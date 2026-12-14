@@ -187,6 +187,121 @@ test.describe("Installed stations", () => {
     await bob.evaluate(() => [...Object.values(ui.windows), ...foundry.applications.instances.values()].forEach((w) => w.close?.()));
   });
 
+  test("Radio base, military look, on shortwave: the band key, the channel knob both ways, and the notice says the frequency", async () => {
+    const { gm, bob } = s;
+    await bob.evaluate(() => [...Object.values(ui.windows), ...foundry.applications.instances.values()].forEach((w) => w.close?.()));
+    // From the first shortwave frequency (an earlier GM call may have left it on another).
+    await gm.evaluate(async (uuid) => (await window.spt("walkie.js")).setWalkie(fromUuidSync(uuid), { hf: 4.63 }), mil);
+    await expect.poll(async () => (await flag(gm, mil)).hf).toBe(4.63);
+    await open(bob, mil);
+    const win = bob.locator(".spt-base-window").filter({ has: bob.locator(".look-basemil") });
+    try {
+      await win.locator('[data-action="band"][data-band="hf"]').click();
+      await expect(win.locator(".spt-radiobase.band-hf")).toHaveCount(1);
+      await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("4.630");
+      await expect.poll(async () => (await flag(gm, mil)).band).toBe("hf");
+      // CHANNEL: the next shortwave frequency; right click, the previous one.
+      await win.locator('[data-action="channelNext"]').click();
+      await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("6.630");
+      await win.locator('[data-action="channelNext"]').click({ button: "right" });
+      await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("4.630");
+      await win.locator('[data-action="channelNext"]').click();
+      await expect.poll(async () => (await flag(gm, mil)).hf).toBe(6.63);
+      // The handset's switch held down: the table reads who talks, on which set, on which frequency.
+      const ptt = win.locator(".spt-radiobase-handset .spt-radiobase-ptt");
+      const box = await ptt.boundingBox();
+      await bob.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await bob.mouse.down();
+      try {
+        await expect(win.locator(".spt-radiobase.tx")).toHaveCount(1);
+        await expect(gm.locator(".spt-walkie-toast", { hasText: "PRC-77 Base (Bunker) · Ondes courtes · 6.630 MHz" })).toHaveCount(1);
+      } finally {
+        await bob.mouse.up();
+      }
+      await expect(win.locator(".spt-radiobase.tx")).toHaveCount(0);
+    } finally {
+      await gm.evaluate(async (uuid) => (await window.spt("walkie.js")).setWalkie(fromUuidSync(uuid), { band: "vhf", hf: 4.63 }), mil);
+      await bob.evaluate(() => [...Object.values(ui.windows), ...foundry.applications.instances.values()].forEach((w) => w.close?.()));
+    }
+    await expect.poll(async () => (await flag(gm, mil)).band).toBe("vhf");
+  });
+
+  test("GM floating button, right click: picks the call channel; held down, the radio bases switch to it", async () => {
+    const { gm, bob } = s;
+    const radio = gm.locator("#spt-phone-fab .spt-fab-gmradio");
+    await expect(radio).toBeVisible();
+    await open(bob, base);
+    const win = bob.locator(".spt-base-window").filter({ has: bob.locator(".look-base") });
+    await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("155.160");
+    try {
+      await radio.click({ button: "right" });
+      const dlg = gm.locator(".application").filter({ has: gm.locator('select[name="channel"]') });
+      await expect(dlg).toBeVisible();
+      await dlg.locator('select[name="channel"]').selectOption("hf:3");
+      await dlg.locator('button[data-action="ok"]').click();
+      await expect(dlg).toHaveCount(0);
+      await expect.poll(() => gm.evaluate(async () => (await window.spt("radiobase.js")).gmCallChannel())).toBe("hf:3");
+      // The button's hint names the chosen channel.
+      await expect(radio).toHaveAttribute("title", /11\.175 MHz/);
+      // Nothing moved yet: the stations switch when the GM talks.
+      await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("155.160");
+      const box = await radio.boundingBox();
+      await gm.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await gm.mouse.down();
+      try {
+        await expect(win.locator(".spt-radiobase.rx")).toHaveCount(1);
+        await expect(win.locator(".spt-radiobase-lcd b")).toHaveText("11.175");
+      } finally {
+        await gm.mouse.up();
+      }
+      // Cancel leaves the choice as it was.
+      await radio.click({ button: "right" });
+      await dlg.locator('select[name="channel"]').selectOption("");
+      await dlg.locator('button[data-action="cancel"]').click();
+      await expect(dlg).toHaveCount(0);
+      expect(await gm.evaluate(async () => (await window.spt("radiobase.js")).gmCallChannel())).toBe("hf:3");
+    } finally {
+      await gm.evaluate(async () => {
+        const w = await window.spt("radiobase.js");
+        w.setGmCallChannel("");
+        await w.tuneBasesForGmCall("vhf:0");
+      });
+      await bob.evaluate(() => [...Object.values(ui.windows), ...foundry.applications.instances.values()].forEach((w) => w.close?.()));
+    }
+  });
+
+  test("New device, \"Radio base\" tile: a place, the two installed looks; created in the Bunker", async () => {
+    const { gm } = s;
+    await gm.evaluate(async () => {
+      (await window.spt("dialogs.js")).newPhoneDialog();
+    });
+    const tile = gm.locator('.spt-new-device [data-kind="radiobase"]');
+    await expect(tile).toContainText("Base radio");
+    await tile.click();
+    const form = gm.locator(".application").filter({ has: gm.locator('button[data-action="create"]') });
+    await expect(form).toBeVisible();
+    // Installed: a place, no holder; its looks are the two installed ones.
+    await expect(form.locator('select[name="scene"]')).toHaveCount(1);
+    await expect(form.locator('input[name="holder"]')).toHaveCount(0);
+    expect((await form.locator('input[name="theme"]').evaluateAll((els) => els.map((e) => e.value))).sort()).toEqual(["base", "basemil"]);
+    await form.locator('select[name="scene"]').selectOption(scenes.Bunker);
+    await form.locator("label.spt-chip", { has: gm.locator('input[name="theme"][value="basemil"]') }).click();
+    await form.locator('input[name="label"]').fill("Outpost 2");
+    await form.locator('button[data-action="create"]').click();
+    await expect(form).toHaveCount(0);
+    const made = await gm.evaluate(() => {
+      const item = game.items.find((i) => i.getFlag("soren-phones-computers", "phone")?.label === "Outpost 2");
+      return item ? { uuid: item.uuid, ...item.getFlag("soren-phones-computers", "phone") } : null;
+    });
+    try {
+      expect(made).toMatchObject({ model: "radiobase", theme: "basemil", sceneId: scenes.Bunker });
+      // Bob, in the Bunker, has it in his room squares.
+      await expect(s.bob.locator(`#spt-phone-fab .spt-fab-room[data-uuid="${made.uuid}"]`)).toHaveCount(1);
+    } finally {
+      if (made) await gm.evaluate((uuid) => fromUuidSync(uuid).delete(), made.uuid);
+    }
+  });
+
   // Catalog pictures (SHOTS=1): only the set, about 1200 px high, on a transparent background.
   test("Catalog pictures of the installed looks", async () => {
     test.skip(!process.env.SHOTS, "pictures only with SHOTS=1");
