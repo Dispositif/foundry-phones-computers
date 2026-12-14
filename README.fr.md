@@ -52,6 +52,8 @@ Un appareil est un objet porté par un personnage, ou installé dans un lieu (un
 - **Univers** (réglage du monde) : Vintage, Moderne, Cyberpunk ou Space opera.
 - **Appareils sci-fi :** Neuro HUD (Cyberpunk), galet de communication (Space opera), pad et console, avec le vocabulaire en jeu assorti.
 - **Talkies-walkies** (Vintage, Moderne) : appuyer pour parler, entendu dans toute la scène ; le MJ peut parler sur la radio.
+- **Base radio** (Vintage, Moderne) : un poste installé, VHF et ondes courtes, sur les mêmes ondes que les talkies. Clic droit sur le bouton radio du MJ pour choisir le canal sur lequel les bases basculent quand vous parlez.
+- **Radio morse** (Vintage, Moderne) : un coffret morse ou une station installée ; messages codés avec le MJ, captés par toutes les radios sur la même fréquence.
 - **Apps :** Actualités, des articles de presse que le MJ publie depuis un journal, et Notes.
 - **Catalogue :** tous les appareils de chaque univers sur le [site Soren](https://soren-phones.netlify.app/fr/), et dans votre monde avec le journal MJ *Appareils Soren*.
 - **Fichiers** (laptop, terminal) : glissez des pages de journal ou des images sur l'appareil. Les joueurs les lisent dans l'écran, sans accès à vos journaux Foundry. Chaque fichier peut être verrouillé ou masqué.
