@@ -1,7 +1,7 @@
 import { ApplicationV2, DialogV2, MODULE_ID, JAM_SRC, SOCKET } from "./constants.js";
 import { allJammers, getPhoneData, holders, isJammer, isJamming, jammedScenes, skinOf } from "./devices.js";
 import { senderHolds } from "./gm-actions.js";
-import { esc, isActiveGM, playLocal } from "./util.js";
+import { esc, flagPatch, isActiveGM, playLocal } from "./util.js";
 import { t } from "./i18n.js";
 import { CarriedWindow } from "./carried-window.js";
 import { placeOnce } from "./window-pos.js";
@@ -65,10 +65,6 @@ function jamSound() {
 
 export function onJamSound() {
   playLocal(JAM_SRC);
-}
-
-function flagPatch(patch) {
-  return Object.fromEntries(Object.entries(patch).map(([k, v]) => [`flags.${MODULE_ID}.phone.${k}`, v]));
 }
 
 /** GM: the jammer fails (or works again). Its light keeps blinking either way. */

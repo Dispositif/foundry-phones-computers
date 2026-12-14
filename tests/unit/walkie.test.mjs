@@ -60,7 +60,7 @@ test("walkies: kept out of the phones, never a carried phone, a hidden id instea
 });
 
 test("VHF base station (base radio): two installed looks; VHF channels (renamed by the GM if he likes) and shortwave", async () => {
-  const { cbChannels, cbChannel, baseTuning, VHF_FREQS, HF_FREQS } = await load("walkie.js");
+  const { cbChannels, cbChannel, baseTuning, VHF_FREQS, HF_FREQS } = await load("radiobase.js");
   const { fixedLook, themeFits } = await load("devices.js");
   for (const look of ["base", "basemil"]) assert.equal(fixedLook("radiobase", look), true, look);
   assert.equal(fixedLook("walkie", "military"), false);
@@ -80,7 +80,7 @@ test("VHF base station (base radio): two installed looks; VHF channels (renamed 
 
 test("looks keep a device carried or installed: the radio's suitcase vs its fixed station; the base radio is its own model", async () => {
   const { lookMobility, THEMES, MODELS, isFixed, isWalkie, themeChoices } = await load("devices.js");
-  const { isBaseStation } = await load("walkie.js");
+  const { isBaseStation } = await load("radiobase.js");
   assert.deepEqual(["suitcase", "station"].filter(lookMobility("radio", false)), ["suitcase"]);
   assert.deepEqual(["suitcase", "station"].filter(lookMobility("radio", true)), ["station"]);
   // Type: a Morse suitcase, or a Morse station when installed.
@@ -100,7 +100,7 @@ test("looks keep a device carried or installed: the radio's suitcase vs its fixe
 });
 
 test("GM call channel: the stations switch to it (VHF channel by position, shortwave, none)", async () => {
-  const { gmCallOptions, cbChannels } = await load("walkie.js");
+  const { gmCallOptions, cbChannels } = await load("radiobase.js");
   const opts = gmCallOptions();
   assert.equal(opts[0].value, "");
   const vhf = cbChannels({}).map((_, i) => `vhf:${i}`);

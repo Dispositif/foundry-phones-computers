@@ -5,6 +5,11 @@ import { universe } from "./universes.js";
 /*  Utilities                                   */
 /* -------------------------------------------- */
 
+/** An update of the device's flag: { channel: 3 } -> { "flags.<module>.phone.channel": 3 }. */
+export function flagPatch(patch) {
+  return Object.fromEntries(Object.entries(patch).map(([k, v]) => [`flags.${MODULE_ID}.phone.${k}`, v]));
+}
+
 export function esc(str) {
   const div = document.createElement("div");
   div.textContent = String(str ?? "");

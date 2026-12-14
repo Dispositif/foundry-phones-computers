@@ -166,7 +166,7 @@ test.describe("Installed stations", () => {
       });
     } finally {
       await gm.evaluate(async () => {
-        const w = await window.spt("walkie.js");
+        const w = await window.spt("radiobase.js");
         w.setGmCallChannel("");
         await w.tuneBasesForGmCall("vhf:0");
       });
