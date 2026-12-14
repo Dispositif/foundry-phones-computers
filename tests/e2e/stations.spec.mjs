@@ -283,6 +283,8 @@ test.describe("Installed stations", () => {
     // Installed: a place, no holder; its looks are the two installed ones.
     await expect(form.locator('select[name="scene"]')).toHaveCount(1);
     await expect(form.locator('input[name="holder"]')).toHaveCount(0);
+    // Its own help text, not the walkie-talkie's.
+    await expect(form.locator("p.hint", { hasText: "Une base radio installée dans un lieu" })).toHaveCount(1);
     expect((await form.locator('input[name="theme"]').evaluateAll((els) => els.map((e) => e.value))).sort()).toEqual(["base", "basemil"]);
     await form.locator('select[name="scene"]').selectOption(scenes.Bunker);
     await form.locator("label.spt-chip", { has: gm.locator('input[name="theme"][value="basemil"]') }).click();

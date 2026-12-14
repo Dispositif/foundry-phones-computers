@@ -434,7 +434,7 @@ function kindForm(kind, { actor = null } = {}) {
           <input type="text" name="number" value="${esc(randomAddress(kind.model, { name: fixed ? null : first?.name }))}">
           <button type="button" class="spt-dice" data-dice="number" title="${t("NewDev.OtherNumber")}"><i class="fas fa-dice"></i></button></div><p class="hint">${t("Form.NumberHint")}</p></div>
         ${model.jammer ? `<p class="hint">${t("Jammer.NewHint")}</p>` : ""}
-        ${model.radio ? `<p class="hint">${t("Walkie.NewHint")}</p>` : ""}
+        ${model.radio ? `<p class="hint">${t(kind.model === "radiobase" ? "Walkie.NewHintBase" : "Walkie.NewHint")}</p>` : ""}
         ${model.morse ? `<p class="hint">${t("Radio.NewHint")}</p>` : ""}
         ${lookRow}
         ${model.callOption ? callsRow(true) : ""}

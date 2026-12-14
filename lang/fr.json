@@ -1237,6 +1237,7 @@
       "Keybinding": "Talkie-walkie : appuyer pour parler",
       "KeybindingHint": "Maintenir pour parler sur la fenêtre de talkie-walkie au premier plan.",
       "NewHint": "Pas de numéro. Tous les talkies allumés dans la même scène entendent celui qui appuie. Un brouilleur en fait du bruit. Le talkie d'un PNJ (ou de personne) est la radio du MJ : il atteint toutes les scènes.",
+      "NewHintBase": "Une base radio installée dans un lieu : tous les joueurs présents dans la scène l'utilisent, sur les mêmes ondes que les talkies.",
       "Open": "Ouvrir le talkie-walkie",
       "Speaks": "{name} parle dans son talkie",
       "GmVoice": "Une voix (MJ)",
