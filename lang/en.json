@@ -1241,12 +1241,10 @@
       "Open": "Open the walkie-talkie",
       "Speaks": "{name} talks on the walkie-talkie",
       "GmVoice": "A voice (GM)",
-      "GmSpeaks": "A voice (GM) talks on the walkie-talkie",
+      "GmSpeaks": "A voice (GM) talks on the radio",
       "GmRadio": "Walkie-talkies",
       "GmTalk": "Talk on the walkie-talkies",
       "GmTalkHint": "Hold to talk on the players' walkie-talkies, as an unnamed voice",
-      "SpeaksChannel": "{name} talks on the walkie-talkie (channel {channel})",
-      "GmSpeaksChannel": "A voice (GM) talks on the walkie-talkie (channel {channel})",
       "GmTalkChannel": "Talk · channel {channel}",
       "Channels": "VHF channels",
       "ChannelsDefault": "Ops 1, Relay, Police, Rescue, Weather",
@@ -1256,7 +1254,6 @@
       "ChannelHint": "Channel: click for the next one, right click for the previous one",
       "Signal": "Signal",
       "Microphone": "Hold the bar to talk (or Space)",
-      "SpeaksBase": "{name} talks on the radio ({place})",
       "BandVhf": "VHF",
       "BandHf": "Shortwave",
       "Band": "Band",
@@ -1265,7 +1262,9 @@
       "GmCallTitle": "Your calls on the VHF stations",
       "GmCallLabel": "Channel the stations switch to",
       "GmCallHint": "When you talk, the VHF base stations that are on switch to this channel: the players see where the call comes from.",
-      "GmCallRight": "Right click: the channel for your calls ({channel})"
+      "GmCallRight": "Right click: the channel for your calls ({channel})",
+      "TalksOn": "{name} talks on {device}",
+      "ChannelShort": "channel {channel}"
     },
     "Bank": {
       "DefaultName": "Bank",

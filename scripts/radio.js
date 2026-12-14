@@ -184,7 +184,11 @@ function notifyGm({ uuid, code, userId }) {
 /** Someone transmits (a player, or the GM): every browser hears it, the windows on that radio show it. */
 export function onMorse(data) {
   if (data.action === "play") {
-    if (data.dir === "out" && !data.replay) notifyGm(data);
+    if (data.dir === "out" && !data.replay) {
+      notifyGm(data);
+      // Every radio on that frequency picks it up (written by the active GM).
+      if (isActiveGM()) intercept(data.uuid, decode(data.code ?? ""), { freq: data.freq, decoded: true });
+    }
     return startLive(data.uuid, data);
   }
   if (data.action === "reveal") return startLive(data.uuid, { entryId: data.entryId, dir: "in", write: true, sound: false });
@@ -215,7 +219,7 @@ export async function transmit(uuid, raw) {
   if (!game.users.activeGM) return deviceNotice(t("Net.GmAbsent"), { warn: true }), false;
   const entry = { id: foundry.utils.randomID(), t: Date.now(), kind: "morse", dir: "out", text, freq: radioFreq(p.phone), seen: false };
   const code = encode(text);
-  broadcast(uuid, { entryId: entry.id, dir: "out", code, unit: fitUnit(code) }, { text });
+  broadcast(uuid, { entryId: entry.id, dir: "out", code, unit: fitUnit(code), freq: entry.freq }, { text });
   // The holder writes the history; an installed station (a world item) is written by the GM.
   if (p.item.isOwner) await mutateLog(p.item, (log) => [entry, ...log]);
   else game.socket.emit(SOCKET, { type: "morse", action: "tx", itemUuid: uuid, entry, userId: game.user.id });
@@ -286,7 +290,32 @@ export async function gmTransmit(uuid, raw, { decoded = true } = {}) {
   const code = encode(text);
   // Decoded: each letter shows under its code as the code ends (no writing afterwards).
   broadcast(uuid, { entryId: entry.id, dir: "in", code, unit: fitUnit(code) });
+  // The other radios tuned to that frequency pick it up too.
+  intercept(uuid, text, { freq: entry.freq, decoded: !!decoded });
   return true;
+}
+
+/**
+ * Interception (active GM): a transmission on a frequency reaches every other Morse radio tuned to it, a
+ * box or a station. Each one gets it on its pad as a message received (decoded, or dots and dashes as the
+ * GM sent it), pencilled live; the table already hears the beeps, so no sound again.
+ */
+export async function intercept(fromUuid, text, { freq, decoded = true } = {}) {
+  if (!game.user.isGM || !text || !Number.isFinite(Number(freq))) return [];
+  const code = encode(text);
+  const got = [];
+  for (const p of interceptors(fromUuid, Number(freq))) {
+    const entry = { id: foundry.utils.randomID(), t: Date.now(), kind: "morse", dir: "in", text, freq: Number(freq), decoded: !!decoded, intercepted: true };
+    await mutateLog(p.item, (log) => [entry, ...log]);
+    broadcast(p.item.uuid, { entryId: entry.id, dir: "in", code, unit: fitUnit(code), sound: false });
+    got.push(p.item.uuid);
+  }
+  return got;
+}
+
+/** The other Morse radios tuned to that frequency. */
+export function interceptors(fromUuid, freq) {
+  return allRadios().filter((p) => p.item.uuid !== fromUuid && radioFreq(p.phone) === freq);
 }
 
 /**

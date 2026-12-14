@@ -82,7 +82,9 @@ test.describe("Installed stations", () => {
     await bob.mouse.down();
     try {
       await expect(win.locator(".spt-cb.tx")).toHaveCount(1);
-      await expect(gm.locator(".spt-walkie-toast")).toHaveText(/Agent Bob.*Bunker/);
+      // Who talks, on which radio, tuned to what; the GM also sees which player holds the key.
+      await expect(gm.locator(".spt-walkie-toast")).toHaveText(/Agent Bob .*Halvik HX-800 \(Bunker\) · VHF · Relais · 155\.700 — /);
+      await expect(alice.locator(".spt-walkie-toast")).toHaveText(/Agent Bob .*Halvik HX-800 \(Bunker\) · VHF · Relais · 155\.700$/);
       await expect.poll(() => alice.evaluate(async (uuid) => (await window.spt("walkie.js")).airOf(uuid), walkie)).toEqual({ state: "rx", name: "Agent Bob" });
     } finally {
       await bob.mouse.up();
@@ -143,6 +145,8 @@ test.describe("Installed stations", () => {
         await expect(win.locator(".spt-cb.rx")).toHaveCount(1);
         await expect(win.locator(".spt-cb-lcd span")).toContainText("Police");
         await expect(win.locator(".spt-cb-lcd b")).toHaveText("155.475");
+        // The notice says which channel the GM's call is on.
+        await expect(bob.locator(".spt-walkie-toast").last()).toContainText("Police · 155.475");
       });
       await expect(win.locator(".spt-cb-lcd span")).toContainText("Police");
       expect((await flag(gm, mil)).cb).toBe("Police");

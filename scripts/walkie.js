@@ -125,6 +125,21 @@ function radioState(p) {
   return { on: modeOf(p.phone) !== "off", channel: channelOf(p.phone), scene: sceneOf(p) };
 }
 
+/** What the notice says the radio is tuned to: a radio base's band, channel and frequency; a walkie's channel. */
+export function tuneLabel(phone) {
+  if (isBaseStation(phone)) {
+    const tune = baseTuning(phone);
+    return tune.band === "hf" ? `${t("Walkie.BandHf")} · ${tune.freq.toFixed(3)} MHz` : `VHF · ${tune.name} · ${tune.freq.toFixed(3)}`;
+  }
+  return USE_CHANNELS ? t("Walkie.ChannelShort", { channel: String(channelOf(phone)).padStart(2, "0") }) : "";
+}
+
+/** The GM's call: the channel the radio bases switch to, if one is chosen. */
+function gmCallTune() {
+  const o = gmCallOptions().find((x) => x.selected && x.value);
+  return o ? o.label : "";
+}
+
 /** Name heard on the air: the carrier's, otherwise the device's. */
 function callSign(p) {
   return p.actor?.name ?? p.phone.label ?? t("Model.walkie");
@@ -285,7 +300,7 @@ export function startGmTalk(channel) {
   rerenderWalkies();
   // The stations switch to the GM's call channel first, then the call reaches them (unless already released).
   tuneBasesForGmCall().then(() => {
-    if (sending.has(uuid)) game.socket.emit(SOCKET, { type: "walkie", action: "start", uuid, channel, scene: null, gm: true, name: t("Walkie.GmVoice"), userId: game.user.id });
+    if (sending.has(uuid)) game.socket.emit(SOCKET, { type: "walkie", action: "start", uuid, channel, scene: null, gm: true, name: t("Walkie.GmVoice"), tune: gmCallTune(), userId: game.user.id });
   });
 }
 
@@ -306,7 +321,7 @@ export function startTalk(uuid) {
   const fixed = isFixed(phone);
   const name = fixed ? game.user.character?.name ?? game.user.name : callSign(p);
   const place = fixed ? game.scenes.get(phone.sceneId)?.name ?? "" : undefined;
-  game.socket.emit(SOCKET, { type: "walkie", action: "start", uuid, channel: st.channel, scene: st.scene, name, place, userId: game.user.id });
+  game.socket.emit(SOCKET, { type: "walkie", action: "start", uuid, channel: st.channel, scene: st.scene, name, place, device: phone.label ?? "", tune: tuneLabel(phone), userId: game.user.id });
   rerenderWalkies();
 }
 
@@ -379,13 +394,29 @@ function talkToast(data) {
   const div = document.createElement("div");
   div.className = "spt-walkie-toast";
   div.dataset.uuid = data.uuid;
-  const channel = String(data.channel).padStart(2, "0");
-  const key = data.place !== undefined && !data.gm ? "Walkie.SpeaksBase" : (data.gm ? "Walkie.GmSpeaks" : "Walkie.Speaks") + (USE_CHANNELS ? "Channel" : "");
-  div.innerHTML = `<i class="fas fa-walkie-talkie"></i> ${t(key, { name: esc(data.name ?? ""), channel, place: esc(data.place ?? "") })}`;
+  div.innerHTML = `<i class="fas ${data.place !== undefined && !data.gm ? "fa-microphone-lines" : "fa-walkie-talkie"}"></i> ${esc(talkNotice(data))}`;
   div.dataset.start = String(Date.now());
   host.append(div);
   // A lost release: gone with the sender's own time limit.
   setTimeout(() => div.remove(), MAX_TX_MS + TOAST_MS);
+}
+
+/**
+ * Who talks, on which radio and what it is tuned to: "Agent Alice talks on Relay", "Agent Bob talks on
+ * Halvik HX-800 (Bunker) · VHF · Police · 155.475", "A voice (GM) talks on the radio · VHF · Police · 155.475".
+ * The GM also sees which player holds the key, when it is not already the name shown.
+ */
+export function talkNotice(data, { gmView = game.user?.isGM } = {}) {
+  let text;
+  if (data.gm) text = t("Walkie.GmSpeaks");
+  else {
+    const device = data.device ? (data.place ? `${data.device} (${data.place})` : data.device) : data.place ?? "";
+    text = device ? t("Walkie.TalksOn", { name: data.name ?? "", device }) : t("Walkie.Speaks", { name: data.name ?? "" });
+  }
+  if (data.tune) text += ` · ${data.tune}`;
+  const user = !data.gm && gmView ? game.users?.get(data.userId)?.name : null;
+  if (user && user !== data.name) text += ` — ${user}`;
+  return text;
 }
 
 /** Key released: the notice fades out, once shown long enough. */

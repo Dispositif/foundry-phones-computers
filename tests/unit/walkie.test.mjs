@@ -106,3 +106,14 @@ test("GM call channel: the stations switch to it (VHF channel by position, short
   const vhf = cbChannels({}).map((_, i) => `vhf:${i}`);
   assert.deepEqual(opts.slice(1).map((o) => o.value), [...vhf, "hf:0", "hf:1", "hf:2", "hf:3", "hf:4"]);
 });
+
+test("who talks: the radio, what it is tuned to; the GM also sees the player", async () => {
+  const { talkNotice } = await load("walkie.js");
+  const base = { name: "Agent Bob", device: "Halvik HX-800", place: "Bunker", tune: "VHF · Police · 155.475", userId: "u1" };
+  const seen = talkNotice(base, { gmView: false });
+  // (Untranslated here: the key stands for "{name} talks on {device}".)
+  assert.ok(seen.endsWith("· VHF · Police · 155.475"), seen);
+  const gm = talkNotice({ gm: true, name: "x", tune: "VHF · Police · 155.475" }, { gmView: false });
+  assert.ok(gm.endsWith("· VHF · Police · 155.475"), gm);
+  assert.ok(!talkNotice({ gm: true }, { gmView: false }).includes("·"));
+});

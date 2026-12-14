@@ -386,4 +386,34 @@ test.describe("Morse radio", () => {
     await expect.poll(async () => (await morseLog(alice, radio)).some((e) => e.id === second)).toBe(false);
     await expect(mine.locator(".spt-radio-nav small")).toHaveText(new RegExp(`/${pages.length - 1}$`));
   });
+
+  test("Interception: a radio tuned to the same frequency picks up what the GM or a player sends; another frequency gets nothing", async () => {
+    const { gm, alice, bob } = s;
+    const onAir = (uuid) => expect.poll(() => gm.evaluate(async (uuid) => (await window.spt("radio.js")).onAir(uuid), uuid), { timeout: 40_000 }).toBe(false);
+    const tune = (uuid, f) => gm.evaluate(async ([uuid, f]) => fromUuidSync(uuid).update({ "flags.soren-phones-computers.phone.postit": `${f.toFixed(3)}`, "flags.soren-phones-computers.phone.freq": f }), [uuid, f]);
+    const texts = async (uuid) => (await morseLog(gm, uuid)).filter((e) => e.intercepted).map((e) => [e.text, e.decoded, e.freq]);
+    await onAir(radio);
+    await onAir(station);
+    // Bob's station on Alice's frequency.
+    const freq = await gm.evaluate(async (uuid) => (await window.spt("radio.js")).radioFreq((await window.spt("devices.js")).getPhoneData(fromUuidSync(uuid))), radio);
+    await tune(station, freq);
+    await bob.evaluate(async (uuid) => (await window.spt("main.js")).openPhone(uuid), station);
+    // The GM sends to Alice (undecoded): Bob's station picks it up, as dots and dashes, pencilled live.
+    expect(await gm.evaluate(async (uuid) => (await window.spt("radio.js")).gmTransmit(uuid, "QRV", { decoded: false }), radio)).toBe(true);
+    await expect.poll(() => texts(station)).toEqual([["QRV", false, freq]]);
+    await expect(radioWin(bob).locator(".spt-radio-sheet.in.live")).toHaveCount(1);
+    await onAir(radio);
+    await onAir(station);
+    // Alice transmits: the GM still gets it from her radio; Bob's station picks it up, decoded.
+    expect(await alice.evaluate(async (uuid) => (await window.spt("radio.js")).transmit(uuid, "QSL"), radio)).toBe(true);
+    await expect.poll(() => texts(station)).toEqual([["QRV", false, freq], ["QSL", true, freq]]);
+    await expect.poll(async () => (await morseLog(gm, radio)).some((e) => e.dir === "out" && e.text === "QSL")).toBe(true);
+    await onAir(radio);
+    await onAir(station);
+    // Another frequency: nothing.
+    await tune(station, 4.2);
+    expect(await gm.evaluate(async (uuid) => (await window.spt("radio.js")).gmTransmit(uuid, "QRT", { decoded: true }), radio)).toBe(true);
+    await onAir(radio);
+    expect((await texts(station)).map((x) => x[0])).toEqual(["QRV", "QSL"]);
+  });
 });
