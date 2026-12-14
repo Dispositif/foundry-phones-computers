@@ -11,7 +11,8 @@ import { JammerWindow, myActiveJammers } from "./jammer.js";
 import { airOf, gmRadioChannels, myWalkies, playersOnAir, startGmTalk, stopGmTalk, WalkieWindow } from "./walkie.js";
 import { gmCallChannelDialog, gmCallLabel, hasBaseStations } from "./radiobase.js";
 import { frameKind } from "./frames.js";
-import { RadioWindow, myRadios, onAir, unseenMorse } from "./radio.js";
+import { RadioWindow, onAir } from "./radio.js";
+import { myRadios, unseenMorse } from "./radio-transmit.js";
 import { gmIcon } from "./universes.js";
 /* -------------------------------------------- */
 /*  Floating button (players, and GM network)   */

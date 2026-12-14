@@ -3,7 +3,7 @@ import { MASKED, MODULE_ID } from "../constants.js";
 import { allRadios, callsOn, carriedPhone, isRadio, createPhone, findNpc, getLog, getPhoneData, hasSignal, holders, iconOf, isFixed, isNpcHeld, isSatellite, isSecure, landlineUsers, modelLabel, modelOf, modeOf, msgOn, newTheme, npcDirectory, npcLabel, phoneLabel, randomAddress, saveNpc, userDeadZone, viaSatellite } from "../devices.js";
 import { startGmTalk, stopGmTalk } from "../walkie.js";
 import { setGmCallChannel } from "../radiobase.js";
-import { gmTransmit } from "../radio.js";
+import { gmTransmit } from "../radio-transmit.js";
 import { newPhoneDialog, quickKinds } from "../dialogs.js";
 import { copyJournalLink } from "../journal-links.js";
 import { sendSms } from "../messages.js";

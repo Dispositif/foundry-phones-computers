@@ -2,7 +2,7 @@ import { ApplicationV2, HandlebarsApplicationMixin, MODULE_ID, moduleVersion } f
 import { allPhones, allRadios, deadZoneScenes, getLog, isComputer, jammedScenes, phoneLabel } from "./devices.js";
 import { USE_CHANNELS, gmRadioChannels } from "./walkie.js";
 import { gmCallOptions, hasBaseStations } from "./radiobase.js";
-import { unseenMorse } from "./radio.js";
+import { unseenMorse } from "./radio-transmit.js";
 import { newPhoneDialog } from "./dialogs.js";
 import { openPhone } from "./main.js";
 import { hangUpAll, pendingCalls } from "./ring.js";

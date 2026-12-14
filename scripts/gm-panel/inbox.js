@@ -7,7 +7,8 @@ import { esc, isMasked, nl2br, norm } from "../util.js";
 import { currentLang, t } from "../i18n.js";
 import { OPERATORS, SAT_OPERATORS } from "../names.js";
 import { bindDrop, THREAD_PAGE, pinnedDevices } from "./shared.js";
-import { deleteMorse, freqLabel, markMorseSeen, morseLog, onAir, replay, reveal, unseenMorse } from "../radio.js";
+import { onAir } from "../radio.js";
+import { deleteMorse, freqLabel, markMorseSeen, morseLog, replay, reveal, unseenMorse } from "../radio-transmit.js";
 import { encode } from "../morse.js";
 
 /** Morse messages shown per radio in the Messages tab. */

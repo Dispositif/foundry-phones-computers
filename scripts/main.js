@@ -15,7 +15,8 @@ import { MODELS, allPhones, createPhone, freeNpcNumber, freezeLooks, migrateMode
 import { openPager } from "./pager.js";
 import { myJammers, openJammer, registerJammerHooks } from "./jammer.js";
 import { myWalkies, openWalkie, registerWalkie } from "./walkie.js";
-import { myRadios, openRadio, registerRadio } from "./radio.js";
+import { openRadio, registerRadio } from "./radio.js";
+import { myRadios } from "./radio-transmit.js";
 import { editPhoneDialog, giveDialog, newPhoneDialog, transferPhone } from "./dialogs.js";
 import { myPhones, updateFab } from "./fab.js";
 import { PhonePanel } from "./gm-panel.js";

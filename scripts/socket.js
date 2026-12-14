@@ -11,7 +11,7 @@ import { receiveShow } from "./share.js";
 import { onDocRequest, onFileContent, onFileRequest } from "./files.js";
 import { onJamSound, onJammerRequest } from "./jammer.js";
 import { onWalkie, onWalkieSet } from "./walkie.js";
-import { onMorse } from "./radio.js";
+import { onMorse } from "./radio-transmit.js";
 import { onNewsRequest } from "./newsfeed.js";
 import { onPlayerNote } from "./notes.js";
 import { onBankPay } from "./bank.js";
