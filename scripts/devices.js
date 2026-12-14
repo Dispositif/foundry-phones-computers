@@ -55,6 +55,8 @@ export const MODELS = {
   walkie: { get label() { return t("Model.walkie"); }, icon: "fa-walkie-talkie", radio: true, noNumber: true, sms: false, noCalls: true, callerId: false, attachments: false },
   // Morse radio set (HF transmitter): exchanges coded messages with the GM. Carried (suitcase) or
   // installed (fixed station): its look decides (see THEMES). Stores a post-it, and its messages in the log.
+  // VHF base station: an installed radio on the walkie-talkies' frequency (push to talk, VHF and shortwave).
+  radiobase: { get label() { return t("Model.radiobase"); }, icon: "fa-microphone-lines", radio: true, fixed: true, newLook: "base", defaultLook: "base", noNumber: true, sms: false, noCalls: true, callerId: false, attachments: false },
   radio: { get label() { return t("Model.radio"); }, icon: "spt-ico-radio", morse: true, newLook: "suitcase", defaultLook: "suitcase", noNumber: true, sms: false, noCalls: true, callerId: false, attachments: false }
 };
 
@@ -104,9 +106,15 @@ export function isSatellite(phone) {
   return !!model.satAlways || !!phone?.satellite;
 }
 
-/** Model name as the GM and players see it. */
+/** Model name as the GM and players see it (the Morse radio: a suitcase, or an installed station). */
 export function modelLabel(phone) {
-  return modelOf(phone).label;
+  return typeLabel(phone?.model, isFixed(phone));
+}
+
+/** A model's name as a type, carried or installed: the Morse radio is a "Morse suitcase" or a "Morse station". */
+export function typeLabel(model, fixed = false) {
+  if (model === "radio" && fixed) return t("Model.radioStation");
+  return (MODELS[model] ?? MODELS.smartphone).label;
 }
 
 /**
@@ -245,9 +253,11 @@ export const THEMES = {
   // Room is kept for a WWII clandestine suitcase look.
   suitcase: { models: ["radio"] },
   station: { models: ["radio"], fixed: true },
-  // CB base station (1980s): a walkie-talkie installed in a place, on a desk with its microphone.
-  // lines: the device form asks for the names of its channels, this text's key labels the field.
-  base: { models: ["walkie"], fixed: true, lines: "Walkie.Channels", linesDefault: "Walkie.ChannelsDefault" }
+  // VHF base station: a walkie-talkie installed in a place, on a desk with its microphone (VHF and
+  // shortwave bands); military look: an olive case and a handset.
+  // lines: the device form may rename its VHF channels (optional), this text's key labels the field.
+  base: { models: ["radiobase"], lines: "Walkie.Channels", linesDefault: "Walkie.ChannelsDefault" },
+  basemil: { models: ["radiobase"], lines: "Walkie.Channels", linesDefault: "Walkie.ChannelsDefault" }
 };
 export const SKINS = [...new Set([...Object.keys(MODELS), ...Object.keys(THEMES), ...Object.values(THEMES).map((x) => x.skin).filter(Boolean)])];
 
@@ -435,6 +445,17 @@ export function isLandline(phone) {
 /** Device installed in a place (landline, terminal) rather than carried. */
 export function isFixed(phone) {
   return fixedLook(phone?.model, phone?.theme);
+}
+
+/**
+ * Looks a device keeps when its look changes: for a model with both carried and installed looks (the radio's
+ * suitcase and fixed station, the walkie-talkie and the VHF base station), only those of the same kind; any
+ * look of the other models. Returns a filter on look keys.
+ */
+export function lookMobility(model, fixed) {
+  const looks = Object.keys(THEMES).filter((k) => themeFits(k, model));
+  const mixed = !MODELS[model]?.fixed && looks.some((k) => THEMES[k].fixed) && looks.some((k) => !THEMES[k].fixed);
+  return (k) => !mixed || fixedLook(model, k) === !!fixed;
 }
 
 /** Is a device of this model and look installed? The model says so, or its look (the radio's fixed station). */
@@ -1067,6 +1088,8 @@ export function conversations(phone, { team = true } = {}) {
 export function iconOf(phone) {
   // Neural jack: a network plug rather than a terminal.
   if (isJack(phone)) return "fa-ethernet";
+  // VHF base station: its microphone rather than a handheld.
+  if (phone?.model === "radiobase") return "fa-microphone-lines";
   return modelOf(phone).icon;
 }
 

@@ -330,3 +330,7 @@ body #spt-phone-panel .spt-gm .spt-gm-radio button.spt-gm-talk.tx { background: 
 #spt-phone-fab .spt-fab-gmradio.rx { background: #1f7a35; color: #fff; animation: spt-fab-jam 1.2s ease-out infinite; }
 #spt-phone-fab .spt-fab-gmradio.tx { background: #8e1b14; color: #fff; border-color: #ff5a4f; }
 .application:is(.spt-walkie-window.spt-walkie-player, .spt-jammer-window.spt-device-player, .spt-pager-window.spt-device-player).spt-framed > .window-header .header-control[data-action="close"] { display: none; }
+/* GM's call channel: the VHF base stations switch to it when the GM talks. */
+.spt-gm-callch { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 2px 2px 10px; font-size: 12px; }
+.spt-gm-callch span { opacity: 0.75; }
+.spt-gm-callch select { flex: 0 1 60%; min-width: 0; height: 26px; font-size: 12px; }

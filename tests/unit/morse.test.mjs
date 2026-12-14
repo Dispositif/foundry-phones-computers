@@ -101,7 +101,7 @@ test("radio looks: the suitcase and the fixed station; the CB base station in Vi
   const { UNIVERSES } = await load("universes.js");
   for (const u of ["retro", "modern"]) {
     assert.deepEqual(UNIVERSES[u].themes.radio, ["suitcase", "station"], u);
-    assert.ok(UNIVERSES[u].themes.walkie.includes("base"), u);
+    assert.ok(UNIVERSES[u].themes.radiobase.includes("base"), u);
   }
 });
 

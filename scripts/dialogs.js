@@ -1,6 +1,6 @@
 import { feature } from "./features.js";
 import { DialogV2, MODULE_ID, SOCKET } from "./constants.js";
-import { DEFAULT_THEME, MODELS, THEMES, themeFits, directoryText, fixedLook, isFixed, saveNpc, createPhone, newTheme, getPhoneData, markPhone, modeOf, modelImg, npcDirectory, npcLabel, phoneUsers, phonesByNumber, randomAddress, shownTheme, themeChoices, themeLabel } from "./devices.js";
+import { DEFAULT_THEME, MODELS, THEMES, themeFits, directoryText, fixedLook, lookMobility, typeLabel, isFixed, saveNpc, createPhone, newTheme, getPhoneData, markPhone, modeOf, modelImg, npcDirectory, npcLabel, phoneUsers, phonesByNumber, randomAddress, shownTheme, themeChoices, themeLabel } from "./devices.js";
 import { modelAllowed, satellitePolicy, universeKey } from "./universes.js";
 import { deviceName } from "./names.js";
 import { esc, isMailAddress, norm, shieldIcon } from "./util.js";
@@ -22,14 +22,16 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
   number ??= randomAddress(model, { name: holder });
   // Satellite-only model (satellite phone): nothing to tick.
   const forcedSat = (m) => satellitePolicy(m) === "forced" || !!MODELS[m]?.satAlways;
-  // Models of the universe (plus the device's own, kept even if the universe does not offer it).
-  const modelOpts = Object.entries(MODELS)
-    .filter(([k]) => k === model || (modelAllowed(k) && (k !== "jammer" || feature("jammer"))))
-    .map(([k, m]) => `<option value="${k}" ${k === model ? "selected" : ""}>${m.label}</option>`)
-    .join("");
   // Looks: every look offered for some model, tagged with the models it is offered for.
   const choices = Object.fromEntries(Object.keys(MODELS).map((m) => [m, themeChoices(m)]));
   const shown = shownTheme(theme ?? newTheme(model), model);
+  // Carried or installed: the device stays so whatever look is picked.
+  const fixedNow = fixedLook(model, shown);
+  // Models of the universe (plus the device's own, kept even if the universe does not offer it).
+  const modelOpts = Object.entries(MODELS)
+    .filter(([k]) => k === model || (modelAllowed(k) && (k !== "jammer" || feature("jammer"))))
+    .map(([k]) => `<option value="${k}" ${k === model ? "selected" : ""}>${esc(typeLabel(k, fixedNow))}</option>`)
+    .join("");
   // The device keeps its own look, even one the universe does not offer.
   if (!choices[model]?.includes(shown)) choices[model] = [shown, ...(choices[model] ?? [])];
   // One option per look and name: a look named differently for some models (the tablet's "Pure") gets its own option.
@@ -133,7 +135,7 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         // A new radio: the sample note on a suitcase, a blank post-it on an installed set (until written).
         const note = root.querySelector("[name=postit]");
         if (note && !note.dataset.touched && postit === null) note.value = landline ? "" : t("Radio.PostitDefault");
-        // Channels of the CB base station: names the GM gives them.
+        // VHF channels of the base station: names the GM may give them (optional).
         const look = THEMES[root.querySelector("[name=theme]")?.value];
         const named = look?.lines && themeFits(root.querySelector("[name=theme]")?.value, select?.value ?? model) ? look : null;
         root.querySelector(".spt-lines-row")?.classList.toggle("hidden", !named);
@@ -146,12 +148,16 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
         root.querySelector(".spt-tag-signal")?.classList.toggle("hidden", landline);
         // Satellite: smartphone, pager and laptop (option), satellite phone (always); nothing to tick when the model is satellite-only.
         root.querySelector(".spt-satellite-row")?.classList.toggle("hidden", !MODELS[select?.value ?? model]?.satellite || forcedSat(select?.value ?? model));
-        // Looks: only those that fit the chosen model.
+        // Looks: only those that fit the chosen model, and keep the device carried or installed (a walkie-talkie
+        // does not become a VHF base station, nor a radio suitcase a fixed station, through its look).
         const m = select?.value ?? model;
         const themeSel = root.querySelector("[name=theme]");
+        const sameMobility = lookMobility(m, fixedNow);
         let lost = false;
+        let offered = 0;
         for (const o of themeSel?.options ?? []) {
-          const ok = !o.dataset.models || o.dataset.models.split(" ").includes(m);
+          const ok = (!o.dataset.models || o.dataset.models.split(" ").includes(m)) && sameMobility(o.value);
+          if (ok) offered++;
           o.hidden = o.disabled = !ok;
           if (!ok && o.selected) lost = true;
         }
@@ -161,10 +167,9 @@ export async function phoneFormDialog({ title, selectHtml = "", label = null, nu
           if (next) next.selected = true;
         }
         // A single look: nothing to choose.
-        root.querySelector(".spt-if-themes")?.classList.toggle("hidden", (choices[m]?.length ?? 0) < 2);
+        root.querySelector(".spt-if-themes")?.classList.toggle("hidden", offered < 2);
       };
       select?.addEventListener("change", sync);
-      // The radio's look moves it between carried and installed.
       root.querySelector("[name=theme]")?.addEventListener("change", sync);
       root.querySelector("[name=postit]")?.addEventListener("input", (ev) => (ev.target.dataset.touched = "1"));
       sync();
@@ -304,9 +309,10 @@ const NEW_KINDS = [
   { key: "rotary", model: "landline", theme: "vintage", icon: "rotary" },
   { key: "desktop", model: "desktop" },
   { key: "shipconsole", model: "shipconsole" },
-  { key: "radiostation", model: "radio", theme: "station", icon: "radio" }
+  { key: "radiostation", model: "radio", theme: "station", icon: "radio" },
+  { key: "radiobase", model: "radiobase", icon: "walkie" }
 ];
-const kindLabel = (k) => (["landline", "rotary", "radiostation"].includes(k.key) ? t(`NewDev.${k.key}`) : MODELS[k.model].label);
+const kindLabel = (k) => (["landline", "rotary"].includes(k.key) ? t(`NewDev.${k.key}`) : typeLabel(k.model, !k.carried));
 const kindCaps = (k) => t(`NewDev.Caps.${k.key}`);
 const kindIcon = (k) => `modules/${MODULE_ID}/icons/${k.icon ?? k.model}.svg`;
 
@@ -381,12 +387,14 @@ function kindForm(kind, { actor = null } = {}) {
         .map((a) => `<option value="${esc(a.name)}">`)
         .join("")}</datalist>${model.noNumber ? "" : `<p class="hint">${t("NewDev.NpcHint")}</p>
         <button type="button" class="spt-to-directory"><i class="fas fa-address-book"></i> ${t("NewDev.ToDirectory")}</button>`}</div></div>`;
-  // Looks: only when the model has a choice (a landline's look is its tile). The first one is the default.
-  const looks = kind.theme ? [] : themeChoices(kind.model);
+  // Looks: only when the model has a choice, among the carried looks for a carried tile and the installed
+  // ones for an installed tile (a landline's look is its tile). The tile's look, or the first, is the default.
+  const looks = kind.theme && MODELS[kind.model]?.fixed ? [] : themeChoices(kind.model).filter(lookMobility(kind.model, fixed));
+  const firstLook = looks.includes(kind.theme) ? kind.theme : looks[0];
   const lookRow =
     looks.length > 1
       ? `<div class="spt-row"><label>${t("Form.Theme")}</label><div class="spt-chips">${looks
-          .map((k, i) => `<label class="spt-chip plain"><input type="radio" name="theme" value="${k}" ${i === 0 ? "checked" : ""}>${esc(themeLabel(k, kind.model))}</label>`)
+          .map((k) => `<label class="spt-chip plain"><input type="radio" name="theme" value="${k}" ${k === firstLook ? "checked" : ""}>${esc(themeLabel(k, kind.model))}</label>`)
           .join("")}</div></div>`
       : "";
   const read = (form, open) => {
@@ -401,7 +409,7 @@ function kindForm(kind, { actor = null } = {}) {
       label: f.label.value.trim() || randomName(),
       number: model.noNumber ? randomAddress(kind.model) : f.number.value.trim() || randomAddress(kind.model, { name: actor?.name }),
       model: kind.model,
-      theme: kind.theme ?? f.theme?.value ?? DEFAULT_THEME,
+      theme: f.theme?.value ?? kind.theme ?? firstLook ?? DEFAULT_THEME,
       sceneId: fixed ? f.scene?.value || null : undefined,
       pub: !!f.pub?.checked,
       secure: !!f.secure?.checked,

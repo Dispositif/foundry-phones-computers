@@ -44,7 +44,9 @@
       "neural": "Neural HUD",
       "shipconsole": "Console",
       "walkie": "Walkie-talkie",
-      "radio": "Radio"
+      "radio": "Morse box",
+      "radiobase": "Radio base",
+      "radioStation": "Morse station"
     },
     "NoPlace": "No location (network access)",
     "NoHolder": "No holder",
@@ -790,9 +792,10 @@
       "Confidential": "Confidential",
       "vintage": "Rotary dial",
       "jack": "Neural jack",
-      "suitcase": "Suitcase",
+      "suitcase": "Box",
       "station": "Fixed station",
-      "base": "CB base station"
+      "base": "Service",
+      "basemil": "Military"
     },
     "Sheet": {
       "Label": "Phones & Computers device",
@@ -915,7 +918,8 @@
         "shipconsole": "Calls, chat, documents",
         "walkie": "Channel, push to talk",
         "radio": "Morse messages with the GM",
-        "radiostation": "Morse messages with the GM"
+        "radiostation": "Morse messages with the GM",
+        "radiobase": "VHF and shortwave, push to talk"
       },
       "Npc": "NPC…",
       "NpcName": "NPC name",
@@ -927,8 +931,7 @@
       "OtherNumber": "Another number",
       "Change": "Change",
       "Create": "Create",
-      "CreateOpen": "Create and open",
-      "radiostation": "Radio, fixed station"
+      "CreateOpen": "Create and open"
     },
     "Live": {
       "Title": "Call in progress",
@@ -1245,15 +1248,24 @@
       "SpeaksChannel": "{name} talks on the walkie-talkie (channel {channel})",
       "GmSpeaksChannel": "A voice (GM) talks on the walkie-talkie (channel {channel})",
       "GmTalkChannel": "Talk · channel {channel}",
-      "Channels": "Channels",
-      "ChannelsDefault": "19 Truckers, 9 Emergency, 27, 4, 14",
+      "Channels": "VHF channels",
+      "ChannelsDefault": "Ops 1, Relay, Police, Rescue, Weather",
       "Volume": "Volume",
       "Squelch": "Squelch",
       "ChannelKnob": "Channel",
       "ChannelHint": "Channel: click for the next one, right click for the previous one",
       "Signal": "Signal",
       "Microphone": "Hold the bar to talk (or Space)",
-      "SpeaksBase": "{name} talks on the CB ({place})"
+      "SpeaksBase": "{name} talks on the radio ({place})",
+      "BandVhf": "VHF",
+      "BandHf": "Shortwave",
+      "Band": "Band",
+      "Handset": "Hold the handset's switch to talk (or Space)",
+      "GmCallNone": "Leave the stations as they are",
+      "GmCallTitle": "Your calls on the VHF stations",
+      "GmCallLabel": "Channel the stations switch to",
+      "GmCallHint": "When you talk, the VHF base stations that are on switch to this channel: the players see where the call comes from.",
+      "GmCallRight": "Right click: the channel for your calls ({channel})"
     },
     "Bank": {
       "DefaultName": "Bank",

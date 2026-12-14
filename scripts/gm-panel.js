@@ -1,6 +1,6 @@
 import { ApplicationV2, HandlebarsApplicationMixin, MODULE_ID, moduleVersion } from "./constants.js";
 import { allPhones, allRadios, deadZoneScenes, getLog, isComputer, jammedScenes, phoneLabel } from "./devices.js";
-import { USE_CHANNELS, gmRadioChannels } from "./walkie.js";
+import { USE_CHANNELS, gmCallOptions, gmRadioChannels, hasBaseStations } from "./walkie.js";
 import { unseenMorse } from "./radio.js";
 import { newPhoneDialog } from "./dialogs.js";
 import { openPhone } from "./main.js";
@@ -144,7 +144,7 @@ export class PhonePanel extends HandlebarsApplicationMixin(ApplicationV2) {
     // Only the tab shown is computed (its own part of the state is settled when it shows: recipient, mode…).
     // The tab bar's badges and counts are computed every time.
     // Radio: a talk button per channel a connected PC's walkie is on.
-    const send = tab === "send" ? { ...this._sendContext(phones), radio: gmRadioChannels(), radioChannels: USE_CHANNELS } : {};
+    const send = tab === "send" ? { ...this._sendContext(phones), radio: gmRadioChannels(), radioChannels: USE_CHANNELS, radioBases: hasBaseStations(), radioCall: gmCallOptions() } : {};
     return {
       ...this._statusContext(phones),
       tab,

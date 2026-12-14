@@ -8,7 +8,7 @@ import { openPanel, openPhone } from "./main.js";
 import { activeCall } from "./player-calls.js";
 import { hideDevice, shownDevice } from "./player-phone.js";
 import { JammerWindow, myActiveJammers } from "./jammer.js";
-import { airOf, gmRadioChannels, myWalkies, playersOnAir, startGmTalk, stopGmTalk, WalkieWindow } from "./walkie.js";
+import { airOf, gmCallChannelDialog, gmCallLabel, gmRadioChannels, hasBaseStations, myWalkies, playersOnAir, startGmTalk, stopGmTalk, WalkieWindow } from "./walkie.js";
 import { frameKind } from "./frames.js";
 import { RadioWindow, myRadios, onAir, unseenMorse } from "./radio.js";
 import { gmIcon } from "./universes.js";
@@ -85,7 +85,7 @@ export function updateFab() {
   // A jammer switched on gets its own red satellite (click = its window, to switch it off).
   const jammers = myActiveJammers();
   // Walkie-talkies: a satellite each (click = the radio window), lit while receiving.
-  // A CB base station (an installed walkie) is a room square instead.
+  // A VHF base station (an installed walkie) is a room square instead.
   const allMyWalkies = myWalkies();
   const walkies = allMyWalkies.filter((p) => !isFixed(p.phone));
   const roomWalkies = allMyWalkies.filter((p) => isFixed(p.phone));
@@ -398,7 +398,7 @@ function roomButtons(fab, rooms, { unread, ringing = () => false, live = () => n
       fab.appendChild(b);
     }
     b.querySelector("i").className = `fas ${iconOf(p.phone)}`;
-    // A fixed Morse station, a CB base station: lit while it transmits or receives.
+    // A fixed Morse station, a VHF base station: lit while it transmits or receives.
     const radio = isRadio(p.phone) || isWalkie(p.phone);
     const air = isRadio(p.phone) ? onAir(p.item.uuid) : isWalkie(p.phone) && modeOf(p.phone) !== "off" && !!airOf(p.item.uuid).state;
     b.classList.toggle("spt-fab-radio-room", radio);
@@ -488,7 +488,8 @@ function gmRadioButton(fab) {
   }
   b.classList.toggle("rx", playersOnAir());
   b.title = `${t("Walkie.GmTalkHint")}
-${radio.names}`;
+${radio.names}${hasBaseStations() ? `
+${t("Walkie.GmCallRight", { channel: gmCallLabel() })}` : ""}`;
 }
 
 /** GM: the incoming call window comes forward (closing it would mean "no answer"). */
@@ -514,7 +515,7 @@ export function createFab() {
     drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, moved: false, btn: ev.target.closest(".spt-fab") };
     fab.setPointerCapture(ev.pointerId);
     // GM radio: held down to talk in the players' walkies (no drag from it).
-    if (drag.btn?.classList.contains("spt-fab-gmradio")) {
+    if (drag.btn?.classList.contains("spt-fab-gmradio") && ev.button === 0) {
       drag.talk = true;
       drag.btn.classList.add("tx");
       startGmTalk(1);
@@ -536,6 +537,13 @@ export function createFab() {
     return true;
   };
   fab.addEventListener("pointercancel", release);
+  // GM radio, right click: the channel the VHF base stations switch to when the GM talks.
+  fab.addEventListener("contextmenu", (ev) => {
+    if (!ev.target.closest(".spt-fab-gmradio") || !hasBaseStations()) return;
+    ev.preventDefault();
+    drag = null;
+    gmCallChannelDialog().then(() => updateFab());
+  });
   fab.addEventListener("pointerup", () => {
     if (!drag || release()) return;
     if (drag.moved) {

@@ -1,4 +1,6 @@
-/* Phones & Computers — CB base station (1980s): a walkie-talkie installed on a desk. Pure CSS. */
+/* Phones & Computers — VHF base station: a walkie-talkie installed on a desk (VHF and shortwave). Pure CSS.
+   Service look: a dark steel set, a green display, a desk microphone. Military look (.look-basemil): an olive
+   steel case, an amber display, a handset. */
 
 /* Transparent window and title bar: only the set and its microphone show. Its width zooms the content (--cb-zoom). */
 .application.spt-base-window:not(.minimized) { background: transparent; border: none; box-shadow: none; overflow: visible; }
@@ -6,21 +8,23 @@
 .spt-base-window:not(.minimized) > .window-header .header-control { text-shadow: inherit; }
 .spt-base-window:not(.minimized) > .window-content { padding: 0; overflow: visible; background: transparent; }
 .spt-base-window .window-resize-handle { filter: drop-shadow(0 0 2px #000); }
+/* Player: no title bar, as the other carried-style devices (drag by the body; the floating button
+   opens and closes it). The GM keeps the bar (gear, close). */
+.spt-base-window.spt-walkie-player:not(.minimized) > .window-header { display: none; }
 
-.spt-cb { display: flex; gap: 26px; align-items: flex-end; padding: 6px 16px 18px; user-select: none; zoom: var(--cb-zoom, 1); }
+/* The microphone (or the handset) rests on the desk in front of the set, over its lower right part. */
+.spt-cb { position: relative; display: flex; padding: 6px 16px 48px; user-select: none; zoom: var(--cb-zoom, 1); }
 
-/* The set: brushed faceplate between two wooden sides. */
+/* The set: a dark steel case and a charcoal faceplate. */
 .spt-cb-set {
-  flex: 0 0 600px; padding: 12px 22px; border-radius: 8px;
-  background:
-    linear-gradient(90deg, #5b3a1f 0 20px, transparent 20px calc(100% - 20px), #5b3a1f calc(100% - 20px)),
-    linear-gradient(180deg, #2e2e30, #19191b);
-  box-shadow: inset 0 0 0 1px #0c0c0d, 0 16px 28px rgba(0,0,0,0.65), inset 22px 0 10px -12px rgba(0,0,0,0.5), inset -22px 0 10px -12px rgba(0,0,0,0.5);
+  flex: 0 0 600px; padding: 12px 14px; border-radius: 8px;
+  background: linear-gradient(180deg, #3a3d40, #1d1f21);
+  box-shadow: inset 0 0 0 1px #0b0c0d, inset 0 1px 0 rgba(255,255,255,0.12), 0 16px 28px rgba(0,0,0,0.65);
 }
 .spt-cb-face {
-  position: relative; padding: 26px 18px 14px; border-radius: 4px; color: #222;
-  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 3px), linear-gradient(180deg, #dcdcd8, #a7a8a4);
-  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 #777;
+  position: relative; padding: 26px 18px 14px; border-radius: 4px; color: #c9cdd0;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px), linear-gradient(180deg, #34383b, #25282a);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.15), inset 0 -2px 0 #111;
 }
 .spt-cb-brand { position: absolute; left: 18px; top: 8px; font: 700 11px/1 sans-serif; letter-spacing: 3px; text-transform: uppercase; }
 .spt-cb-row { display: grid; grid-template-columns: 130px 1fr auto; gap: 18px; align-items: center; }
@@ -28,7 +32,7 @@
 .spt-cb-row.low small { font: 9px/1 sans-serif; letter-spacing: 1px; }
 
 /* Signal meter: the needle rises while someone talks. */
-.spt-cb-meter { position: relative; height: 84px; border-radius: 4px; overflow: hidden;
+.spt-cb-meter { position: relative; height: 84px; border-radius: 4px; overflow: hidden; color: #222;
   background: linear-gradient(180deg, #f6e7a7, #e2c86a); box-shadow: inset 0 0 0 2px #333, inset 0 0 14px rgba(255,170,0,0.4); }
 .spt-cb-scale { position: absolute; left: 0; right: 0; top: 10px; display: flex; justify-content: space-around; padding: 0 8px; font: 9px/1 monospace; }
 .spt-cb-scale b { font-weight: normal; }
@@ -40,12 +44,16 @@
 .spt-cb-meter small { position: absolute; bottom: 6px; left: 8px; font: 8px/1 sans-serif; letter-spacing: 1px; }
 
 /* Channel display: two red LED digits and the channel's name. */
-.spt-cb-lcd { height: 60px; border-radius: 4px; background: #110505; box-shadow: inset 0 0 0 2px #333; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 10px; overflow: hidden; }
-.spt-cb-lcd b { font: 700 40px/1 "Courier New", monospace; color: #ff3b2b; text-shadow: 0 0 8px rgba(255,60,40,0.8); letter-spacing: 3px; }
-.spt-cb-lcd span { display: flex; flex-direction: column; font: 12px/1.2 "Courier New", monospace; color: #ff8a7a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
-.spt-cb-lcd em { font-style: normal; font-size: 9px; letter-spacing: 2px; color: #b8564a; }
-.spt-cb.off .spt-cb-lcd { background: #1a1212; }
-.spt-cb-status { height: 14px; margin-top: 4px; text-align: center; font: 10px/14px sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #333; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.spt-cb-lcd { height: 60px; border-radius: 4px; background: #04140a; box-shadow: inset 0 0 0 2px #333; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 10px; overflow: hidden; }
+.spt-cb-lcd b { font: 700 30px/1 "Courier New", monospace; color: #6dff8f; text-shadow: 0 0 8px rgba(80,255,120,0.6); letter-spacing: 1px; }
+.spt-cb-lcd span { display: flex; flex-direction: column; font: 12px/1.2 "Courier New", monospace; color: #8fe8a4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+.spt-cb-lcd em { font-style: normal; font-size: 9px; letter-spacing: 2px; color: #4f9a62; }
+.spt-cb.off .spt-cb-lcd { background: #101411; }
+/* Switched off: the meter's backlight goes out (a dim, unlit dial). */
+.spt-cb.off .spt-cb-meter { background: linear-gradient(180deg, #5d574a, #4a4538); box-shadow: inset 0 0 0 2px #333, inset 0 0 14px rgba(0,0,0,0.5); }
+.spt-cb.off .spt-cb-meter, .spt-cb.off .spt-cb-scale { color: #2a2720; }
+.spt-cb.off .spt-cb-scale i { background: #2a2720; }
+.spt-cb-status { height: 14px; margin-top: 4px; text-align: center; font: 10px/14px sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #aeb3b6; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 /* Knobs */
 .spt-cb-knobs { display: flex; gap: 14px; }
@@ -61,16 +69,19 @@
   flex: none; width: auto; height: auto; min-height: 0; margin: 0; padding: 5px 9px; border: none; border-radius: 3px; line-height: 1;
   background: linear-gradient(180deg, #333, #111); color: #ddd; font: 10px/1 sans-serif; letter-spacing: 1px; box-shadow: 0 2px 0 #000;
 }
-.spt-cb .spt-cb-power { cursor: pointer; }
+.spt-cb .spt-cb-power, .spt-cb .spt-cb-btn[data-action] { cursor: pointer; }
+.spt-cb .spt-cb-btn:disabled { cursor: default; opacity: 0.6; }
+/* Off: no key looks pressed or lit (no active border, no colored label). */
+.spt-cb.off .spt-cb-btn, .spt-cb.off .spt-cb-power { border-color: transparent; outline: none; }
 .spt-cb .spt-cb-power.active, .spt-cb-btn.active { color: #7dff8a; }
 .spt-cb-lamp { width: 10px; height: 10px; border-radius: 50%; background: #3a0d0a; box-shadow: inset 0 0 0 1px #000; }
 .spt-cb.rx .spt-cb-lamp.rx { background: #2aff4a; box-shadow: 0 0 8px 2px rgba(40,255,80,0.6); }
 .spt-cb.jam .spt-cb-lamp.rx { background: #ffcc00; box-shadow: 0 0 8px 2px rgba(255,204,0,0.6); }
 .spt-cb.tx .spt-cb-lamp.tx { background: #ff2a1a; box-shadow: 0 0 8px 2px rgba(255,40,20,0.7); }
-.spt-cb-grille { margin-left: auto; width: 150px; height: 32px; border-radius: 3px; background: radial-gradient(circle, #111 1.4px, transparent 1.6px) 0 0 / 6px 6px, #555; }
+.spt-cb-grille { margin-left: auto; width: 150px; height: 32px; border-radius: 3px; background: radial-gradient(circle, #0c0c0c 1.4px, transparent 1.6px) 0 0 / 6px 6px, #3d4144; }
 
 /* Desk microphone: its bar is held to talk. */
-.spt-cb-mic { display: flex; flex-direction: column; align-items: center; width: 160px; }
+.spt-cb-mic { position: absolute; z-index: 2; right: 40px; bottom: 2px; display: flex; flex-direction: column; align-items: center; width: 160px; transform: scale(0.6); transform-origin: 50% 100%; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.5)); }
 .spt-cb-mic-head { width: 76px; height: 96px; border-radius: 38px 38px 20px 20px; background: radial-gradient(circle, #111 1.4px, transparent 1.6px) 0 0 / 5px 5px, linear-gradient(180deg, #c8c8c4, #8d8d89); box-shadow: inset 0 0 0 4px #6d6d6a, 0 4px 6px rgba(0,0,0,0.6); }
 .spt-cb-mic-stem { width: 14px; height: 54px; background: linear-gradient(90deg, #777, #ddd, #777); }
 .spt-cb-mic-foot { position: relative; width: 150px; height: 42px; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, #444, #1a1a1a); box-shadow: 0 6px 10px rgba(0,0,0,0.6); }
@@ -80,3 +91,34 @@
 }
 .spt-cb .spt-cb-ptt:disabled { cursor: default; filter: grayscale(0.8) brightness(0.7); }
 .spt-cb.tx .spt-cb-ptt { transform: translateY(2px); box-shadow: none; background: linear-gradient(180deg, #ff3b2b, #a3170c); }
+
+/* ---------- Military look: olive drab steel case, amber display, toggles, a handset ---------- */
+.look-basemil .spt-cb-set { background: linear-gradient(180deg, #59612f, #3b4120); box-shadow: inset 0 0 0 2px #2a2e16, inset 0 1px 0 rgba(255,255,255,0.15), 0 16px 28px rgba(0,0,0,0.65); }
+.look-basemil .spt-cb-face { color: #e6e0c4; background: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.05), transparent 60%), linear-gradient(180deg, #4d5428, #3c421f); box-shadow: inset 0 0 0 1px #262a12, inset 0 -2px 0 #22260f; }
+.look-basemil .spt-cb-face::before, .look-basemil .spt-cb-face::after { content: ""; position: absolute; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8b9258, #2a2e16); }
+.look-basemil .spt-cb-face::before { right: 10px; } .look-basemil .spt-cb-face::after { right: 26px; }
+.look-basemil .spt-cb-brand { font: 700 12px/1 "Courier New", monospace; letter-spacing: 4px; color: #efe9cf; }
+.look-basemil .spt-cb-meter { box-shadow: inset 0 0 0 3px #1c1f0e, inset 0 0 14px rgba(255,170,0,0.4); }
+.look-basemil .spt-cb-lcd { background: #160e02; box-shadow: inset 0 0 0 3px #1c1f0e; }
+.look-basemil .spt-cb-lcd b { color: #ffb21e; text-shadow: 0 0 8px rgba(255,160,20,0.6); }
+.look-basemil .spt-cb-lcd span { color: #f0c46a; }
+.look-basemil .spt-cb-lcd em { color: #a6782a; }
+.look-basemil.off .spt-cb-lcd { background: #17130b; }
+.look-basemil .spt-cb-status { color: #d8d1b0; }
+.look-basemil .spt-cb-knob span { background: radial-gradient(circle at 35% 30%, #4a4a44, #111 70%); box-shadow: 0 3px 5px rgba(0,0,0,0.6), inset 0 0 0 3px #1c1f0e; }
+/* Toggles: the power and band keys as lever switches. */
+.look-basemil .spt-cb-power, .look-basemil .spt-cb-btn { position: relative; padding: 18px 8px 5px; background: #23260f; color: #e6e0c4; box-shadow: inset 0 0 0 1px #121407; font-family: "Courier New", monospace; font-weight: 700; }
+.look-basemil .spt-cb-power::before, .look-basemil .spt-cb-btn::before { content: ""; position: absolute; left: calc(50% - 3px); top: 3px; width: 6px; height: 12px; border-radius: 3px; background: linear-gradient(90deg, #888, #eee, #888); transform: rotate(-25deg); transform-origin: 50% 100%; }
+.look-basemil .spt-cb-power.active::before, .look-basemil .spt-cb-btn.active::before { transform: rotate(25deg); }
+.look-basemil .spt-cb-power.active, .look-basemil .spt-cb-btn.active { color: #ffb21e; }
+.look-basemil .spt-cb-grille { background: repeating-linear-gradient(180deg, #23260f 0 3px, #3c421f 3px 6px); }
+
+/* The handset, lying on the desk in front of the set: ear cup, grip with its press-to-talk switch, mouth
+   cup; a coiled cord back to the set. */
+.spt-cb-handset { position: absolute; z-index: 2; right: 40px; bottom: 4px; width: 250px; height: 66px; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.55)); }
+.spt-cb-cord { position: absolute; right: -22px; top: 22px; width: 34px; height: 14px; border-radius: 7px; background: repeating-linear-gradient(90deg, #111 0 3px, #2b2b2b 3px 6px); }
+.spt-cb-handset-body { position: absolute; left: 0; right: 0; top: 10px; height: 46px; border-radius: 23px; background: linear-gradient(180deg, #1a1a17, #3a3c2f 45%, #1a1a17); }
+.spt-cb-handset-body .ear, .spt-cb-handset-body .mouth { position: absolute; top: -10px; width: 62px; height: 66px; border-radius: 30px; background: radial-gradient(circle, #0a0a0a 1.6px, transparent 1.9px) 0 0 / 7px 7px, radial-gradient(circle at 40% 35%, #3e4031, #141410); box-shadow: inset 0 0 0 4px #22231c; }
+.spt-cb-handset-body .ear { left: 0; } .spt-cb-handset-body .mouth { right: 0; }
+.spt-cb .spt-cb-handset .spt-cb-ptt { left: calc(50% - 30px); right: auto; top: -12px; width: 60px; height: 18px; border-radius: 5px; font: 700 9px/18px "Courier New", monospace; letter-spacing: 2px; color: #e6e0c4; background: linear-gradient(180deg, #59612f, #2b2e16); box-shadow: 0 2px 0 #111; }
+.spt-cb.tx .spt-cb-handset .spt-cb-ptt { transform: translateY(3px); box-shadow: none; background: linear-gradient(180deg, #8a944a, #3b4120); }

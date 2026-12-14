@@ -44,7 +44,9 @@
       "neural": "Neuro HUD",
       "shipconsole": "Console",
       "walkie": "Talkie-walkie",
-      "radio": "Radio"
+      "radio": "Coffret morse",
+      "radiobase": "Base radio",
+      "radioStation": "Station morse"
     },
     "NoPlace": "Sans lieu (accès réseau)",
     "NoHolder": "Sans possesseur",
@@ -790,9 +792,10 @@
       "Confidential": "Confidentiel",
       "vintage": "Cadran rotatif",
       "jack": "Prise neurale",
-      "suitcase": "Valise",
+      "suitcase": "Coffret",
       "station": "Poste fixe",
-      "base": "Station de base CB"
+      "base": "Service",
+      "basemil": "Militaire"
     },
     "Sheet": {
       "Label": "Appareil Phones & Computers",
@@ -915,7 +918,8 @@
         "shipconsole": "Appels, messages, documents",
         "walkie": "Canal, appuyer pour parler",
         "radio": "Messages en morse avec le MJ",
-        "radiostation": "Messages en morse avec le MJ"
+        "radiostation": "Messages en morse avec le MJ",
+        "radiobase": "VHF et ondes courtes, appuyer pour parler"
       },
       "Npc": "PNJ…",
       "NpcName": "Nom du PNJ",
@@ -927,8 +931,7 @@
       "OtherNumber": "Autre numéro",
       "Change": "Changer",
       "Create": "Créer",
-      "CreateOpen": "Créer et ouvrir",
-      "radiostation": "Radio, poste fixe"
+      "CreateOpen": "Créer et ouvrir"
     },
     "Live": {
       "Title": "Appel en cours",
@@ -1245,15 +1248,24 @@
       "SpeaksChannel": "{name} parle dans son talkie (canal {channel})",
       "GmSpeaksChannel": "Une voix (MJ) parle dans le talkie (canal {channel})",
       "GmTalkChannel": "Parler · canal {channel}",
-      "Channels": "Canaux",
-      "ChannelsDefault": "19 Routiers, 9 Urgences, 27, 4, 14",
+      "Channels": "Canaux VHF",
+      "ChannelsDefault": "Ops 1, Relais, Police, Secours, Météo",
       "Volume": "Volume",
       "Squelch": "Squelch",
       "ChannelKnob": "Canal",
       "ChannelHint": "Canal : clic pour le suivant, clic droit pour le précédent",
       "Signal": "Signal",
       "Microphone": "Maintenir la barre pour parler (ou Espace)",
-      "SpeaksBase": "{name} parle à la CB ({place})"
+      "SpeaksBase": "{name} parle à la radio ({place})",
+      "BandVhf": "VHF",
+      "BandHf": "Ondes courtes",
+      "Band": "Bande",
+      "Handset": "Maintenez le bouton du combiné pour parler (ou Espace)",
+      "GmCallNone": "Laisser les stations telles quelles",
+      "GmCallTitle": "Vos appels sur les stations VHF",
+      "GmCallLabel": "Canal sur lequel les stations basculent",
+      "GmCallHint": "Quand vous parlez, les stations VHF allumées basculent sur ce canal : les joueurs voient d'où vient l'appel.",
+      "GmCallRight": "Clic droit : le canal de vos appels ({channel})"
     },
     "Bank": {
       "DefaultName": "Banque",

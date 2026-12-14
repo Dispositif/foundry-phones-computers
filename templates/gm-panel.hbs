@@ -63,6 +63,7 @@
       {{#if radio.length}}
       <div class="spt-gm-radio" aria-label="{{spt "Walkie.GmRadio"}}">
         {{#each radio}}<div class="spt-gm-radio-row"><span><b>{{#if ../radioChannels}}{{spt "Walkie.GmTalkChannel" channel=label}}{{else}}{{spt "Walkie.GmTalk"}}{{/if}}</b> <small>{{names}}</small></span><button type="button" class="spt-gm-talk" data-spt-gm-talk="{{channel}}" title="{{spt "Walkie.GmTalkHint"}}" aria-label="{{spt "Walkie.GmTalkHint"}}"><i class="fas fa-walkie-talkie"></i></button></div>{{/each}}
+        {{#if radioBases}}<label class="spt-gm-callch"><span>{{spt "Walkie.GmCallLabel"}}</span><select name="gmCallChannel" data-spt-gm-callch title="{{spt "Walkie.GmCallHint"}}">{{#each radioCall}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>{{/if}}
       </div>
       {{/if}}
       <div class="spt-send-to">
