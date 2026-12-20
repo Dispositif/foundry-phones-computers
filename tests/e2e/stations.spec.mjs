@@ -308,15 +308,20 @@ test.describe("Installed stations", () => {
   test("Catalog pictures of the installed looks", async () => {
     test.skip(!process.env.SHOTS, "pictures only with SHOTS=1");
     const { gm, bob } = s;
+    // English labels on the sets, whatever the test world's language.
+    await bob.evaluate(async () => {
+      const en = await (await fetch("modules/soren-phones-computers/lang/en.json")).json();
+      foundry.utils.mergeObject(game.i18n.translations, foundry.utils.expandObject(en));
+    });
     // A suitcase for Bob and a station in the Bunker, each with a handwritten note, as in a game.
     const { suitcase, station } = await gm.evaluate(async ({ bunker }) => {
       const d = await window.spt("devices.js");
       const suitcase = await d.createPhone(game.actors.getName("Agent Bob"), { model: "radio", theme: "suitcase", label: "Sparrow" });
-      const station = await d.createPhone(null, { model: "radio", theme: "station", sceneId: bunker, label: "Sparrow Base", postit: "Vacation 22h00 - 5.810" });
+      const station = await d.createPhone(null, { model: "radio", theme: "station", sceneId: bunker, label: "Sparrow Base", postit: "Every night 22:00 - 5.810" });
       return { suitcase: suitcase.uuid, station: station.uuid };
     }, { bunker: scenes.Bunker });
     await bob.evaluate(() => [...Object.values(ui.windows), ...foundry.applications.instances.values()].forEach((w) => w.close?.()));
-    const shoot = async (uuid, root, name) => {
+    const shoot = async (uuid, root, name, below = 0) => {
       await open(bob, uuid);
       const el = bob.locator(root).first();
       await expect(el).toBeVisible();
@@ -339,13 +344,15 @@ test.describe("Installed stations", () => {
         document.head.append(css);
       }, { root, scale });
       const r = await el.evaluate((e) => { const b = e.getBoundingClientRect(); return { x: Math.max(0, b.x), y: Math.max(0, b.y), width: b.width, height: b.height }; });
+      r.height += below; // the edge and shadow under the box
       await bob.screenshot({ path: `_shots/catalog-${name}.png`, omitBackground: true, clip: r });
       await bob.evaluate(() => document.getElementById("spt-shot-style")?.remove());
       await bob.setViewportSize(viewport);
       await bob.evaluate(() => [...Object.values(ui.windows), ...foundry.applications.instances.values()].forEach((w) => w.close?.()));
     };
     await shoot(suitcase, ".spt-radio.look-suitcase .spt-radio-face", "radio-default");
-    await shoot(station, ".spt-radio.look-station .spt-radio-face", "radio-station");
+    // The station with its code card and its note: the box alone is the carried one.
+    await shoot(station, ".spt-radio.look-station .spt-radio-set", "radio-station", 60);
     await shoot(base, ".spt-base-window .spt-radiobase", "radiobase-base");
     await shoot(mil, ".spt-base-window .spt-radiobase", "radiobase-basemil");
   });

@@ -1137,7 +1137,7 @@
       "Changelog": "Full changelog",
       "Catalog": "Soren catalog",
       "Feedback": "Your feedback (short survey)",
-      "Lines": "## 1.8 — On Air\n**News** app: the GM publishes press articles from a journal, page by page.\n**Notes** app on the devices.\nNew devices: **walkie-talkie** (Vintage and Modern) and **flip phones**."
+      "Lines": "## 1.9 — Radios & bank\n**Morse radio**: a Morse box or an installed station, coded messages with the GM.\n**Radio base**: an installed VHF and shortwave set that talks with the walkie-talkies.\n**Bank** app (GM panel, Apps tab, off by default): an account per character, payments to the GM, a team fund."
     },
     "Satellite": {
       "Device": "Satellite device",

@@ -1,12 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.9.0 - Radios & Bank app
 - **Morse radio**: a Morse box (carried) or a Morse station (installed) to exchange coded messages with the GM.
-- Morse interception: every radio on the same frequency picks up the message.
 - **Radio base**: an installed VHF and shortwave set, on the walkie-talkies' air.
-- GM call channel: the radio bases switch to the channel the GM picks.
 - Who is talking: a banner names the speaker, the radio and its frequency.
-- Message replay: the radio opens on the message; a torn-off sheet comes back.
+- **Bank app** (GM panel, Apps tab; off by default, not in Vintage): one account per character, payments to the GM with a Refund button, money sent or taken by the GM.
+- Fix: a device window closed during an incoming message no longer freezes.
 
 ## 1.8.0 - On Air
 - **News app**: press articles from a GM journal, published on smartphones, pads and laptops (option on terminals).

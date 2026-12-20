@@ -1137,7 +1137,7 @@
       "Changelog": "Toutes les modifications (en anglais)",
       "Catalog": "Catalogue Soren",
       "Feedback": "Votre avis (court sondage)",
-      "Lines": "## 1.8 — On Air\nApp **Actualités** : le MJ publie des articles de presse depuis un journal, page par page.\nApp **Notes** sur les appareils.\nNouveaux appareils : **talkie-walkie** (Vintage et Moderne) et **téléphones à clapet**."
+      "Lines": "## 1.9 — Radios & Banks\n**Radio morse** : un coffret morse ou une station installée, des messages codés avec le MJ.\n**Base radio** : un poste installé, VHF et ondes courtes, qui parle avec les talkies-walkies.\nApp **Banque** (panneau MJ, onglet Apps, désactivée par défaut) : un compte par personnage, des paiements au MJ, une caisse partagée."
     },
     "Satellite": {
       "Device": "Appareil satellite",

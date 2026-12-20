@@ -52,7 +52,7 @@ A device is an item carried by a character, or installed in a place (a scene) an
 - **Walkie-talkies** (Vintage, Modern): push to talk, heard across the scene; the GM can speak on the radio.
 - **Radio base** (Vintage, Modern): an installed VHF and shortwave set, on the walkie-talkies' air. Right-click the GM's radio button to choose the channel the bases switch to when you talk.
 - **Morse radio** (Vintage, Modern): a Morse box or an installed station; coded messages with the GM, picked up by every radio on the same frequency.
-- **Apps:** News, press articles the GM publishes from a journal, and Notes.
+- **Apps:** News, Bank.
 - **Catalog:** every device of each universe on the [Soren website](https://soren-phones.netlify.app/), and in your world as the GM journal *Soren devices*.
 - **Files** (laptop, terminal): drop journal pages or images on the device. Players read them inside the screen, without access to your Foundry journals. Lock or hide each file.
 - **Shared devices:** give a device from the Items sidebar to several players. A terminal with no location becomes a database they reach from anywhere.
